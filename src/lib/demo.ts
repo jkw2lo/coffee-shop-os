@@ -1,6 +1,6 @@
 /**
- * Demo mode, for a public portfolio site with sample data. Turned on with
- * DEMO_MODE=1 on the host. Visitors sign in by tapping a person, and anything
+ * Demo mode, for showing the app with sample data (the Codespaces setup turns
+ * it on with DEMO_MODE=1). Visitors sign in by tapping a person, and anything
  * that could lock others out, publish uploads or use an API key is turned off.
  */
 export const DEMO = process.env.DEMO_MODE === "1";

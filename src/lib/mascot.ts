@@ -69,15 +69,24 @@ export type ShopPulse = {
  * What the mascot says and how it looks, from what's happening in the shop.
  * Returns English text plus values; the caller translates.
  */
+/** Greetings that depend on a count, as one/many pairs (translated where shown). */
+export const MASCOT_COUNTED_LINES = {
+  late: { one: "Psst, {name}: a checklist is running late.", many: "Psst, {name}: {n} checklists are running late." },
+  problems: { one: "A machine needs some love. There's a problem reported.", many: "Some machines need love: {n} problems reported." },
+  orders: { one: "Don't forget: one order is due today.", many: "Don't forget: {n} orders are due today." },
+  due: { one: "One checklist to go, {name}. You've got this.", many: "{n} checklists to go, {name}. You've got this." },
+  low: { one: "One item is running low. I'm keeping an eye on it.", many: "{n} items are running low. I'm keeping an eye on them." },
+} as const;
+
 export function mascotLine(p: ShopPulse, name: string): { mood: MascotMood; text: string; vars: Record<string, string | number> } {
   const vars = { name, n: 0 };
-  if (p.checklistsLate > 0) return { mood: "worried", text: p.checklistsLate === 1 ? "Psst, {name}: a checklist is running late." : "Psst, {name}: {n} checklists are running late.", vars: { ...vars, n: p.checklistsLate } };
-  if (p.problems > 0) return { mood: "worried", text: p.problems === 1 ? "A machine needs some love. There's a problem reported." : "Some machines need love: {n} problems reported.", vars: { ...vars, n: p.problems } };
+  if (p.checklistsLate > 0) return { mood: "worried", text: p.checklistsLate === 1 ? MASCOT_COUNTED_LINES.late.one : MASCOT_COUNTED_LINES.late.many, vars: { ...vars, n: p.checklistsLate } };
+  if (p.problems > 0) return { mood: "worried", text: p.problems === 1 ? MASCOT_COUNTED_LINES.problems.one : MASCOT_COUNTED_LINES.problems.many, vars: { ...vars, n: p.problems } };
   if (p.checklistsTotal > 0 && p.checklistsDone === p.checklistsTotal) return { mood: "cheer", text: "Every checklist is done today. Nice work, team!", vars };
   if (p.hour < 7) return { mood: "sleepy", text: "Early start, {name}. Coffee first, then the opening list.", vars };
-  if (p.ordersDue > 0) return { mood: "happy", text: p.ordersDue === 1 ? "Don't forget: one order is due today." : "Don't forget: {n} orders are due today.", vars: { ...vars, n: p.ordersDue } };
-  if (p.checklistsDue > 0) return { mood: "happy", text: p.checklistsDue === 1 ? "One checklist to go, {name}. You've got this." : "{n} checklists to go, {name}. You've got this.", vars: { ...vars, n: p.checklistsDue } };
-  if (p.lowStock > 0) return { mood: "happy", text: p.lowStock === 1 ? "One item is running low. I'm keeping an eye on it." : "{n} items are running low. I'm keeping an eye on them.", vars: { ...vars, n: p.lowStock } };
+  if (p.ordersDue > 0) return { mood: "happy", text: p.ordersDue === 1 ? MASCOT_COUNTED_LINES.orders.one : MASCOT_COUNTED_LINES.orders.many, vars: { ...vars, n: p.ordersDue } };
+  if (p.checklistsDue > 0) return { mood: "happy", text: p.checklistsDue === 1 ? MASCOT_COUNTED_LINES.due.one : MASCOT_COUNTED_LINES.due.many, vars: { ...vars, n: p.checklistsDue } };
+  if (p.lowStock > 0) return { mood: "happy", text: p.lowStock === 1 ? MASCOT_COUNTED_LINES.low.one : MASCOT_COUNTED_LINES.low.many, vars: { ...vars, n: p.lowStock } };
   if (p.hour >= 21) return { mood: "sleepy", text: "Long day, {name}. Lights off, alarm on, home you go.", vars };
   return { mood: "happy", text: "All calm here, {name}. Enjoy the shift!", vars };
 }

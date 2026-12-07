@@ -33,7 +33,7 @@ fi
 
 if [ "$1" = "--follow" ]; then
   echo "Shop OS runs on port $PORT. Open it from the Ports tab (globe icon)."
-  echo "Sign in as Casey, PIN 1234. This terminal shows the app's log."
+  echo "Tap anyone to sign in (Casey is the owner). This terminal shows the app's log."
   echo
   tail -n +1 -f "$LOG"
 fi

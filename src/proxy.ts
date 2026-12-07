@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/cookie";
 
-const PUBLIC_PATHS = ["/login", "/setup"];
+// The app icons must load signed out: phones fetch them when adding to the home screen.
+const PUBLIC_PATHS = ["/login", "/setup", "/icon", "/apple-icon"];
 
 /**
  * Sends visitors without a session cookie to sign-in. This is only a quick

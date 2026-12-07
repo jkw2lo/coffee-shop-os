@@ -4,6 +4,9 @@
   "features": {
     "ghcr.io/devcontainers/features/sshd:1": {}
   },
+  "containerEnv": {
+    "DEMO_MODE": "1"
+  },
   "hostRequirements": {
     "cpus": 2,
     "memory": "4gb"

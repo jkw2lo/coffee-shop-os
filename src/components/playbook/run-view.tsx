@@ -289,7 +289,8 @@ function ItemRow({
         >
           {flagged ? <AlertTriangle className="size-5" /> : <Check className="size-5" strokeWidth={3} />}
         </span>
-        <div className="min-w-0 flex-1">
+        {/* Keeps the label readable on phones: the reading drops to its own line instead. */}
+        <div className="min-w-[10rem] flex-1">
           <span className="block text-stone-900">{item.label}</span>
           {(item.kind === "temperature" || item.kind === "number") && (
             <span className={cn("text-xs", flagged ? "font-medium text-red-700" : "text-stone-500")}>
@@ -395,7 +396,7 @@ function ReadingInput({
   const btn =
     "flex size-11 items-center justify-center rounded-lg bg-stone-100 text-lg font-semibold text-stone-700 hover:bg-stone-200 disabled:opacity-40";
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="ml-12 flex flex-col items-start gap-1 sm:ml-0 sm:items-end">
       <div className="flex items-center gap-1.5">
         {!disabled && (
           <button type="button" className={btn} onClick={() => nudge(-1)} aria-label={t("Lower {item}", { item: item.label })}>

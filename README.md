@@ -1,56 +1,78 @@
+<div align="center">
+
+<img src="docs/screenshots/icon.png" width="84" alt="" />
+
 # Shop OS
 
-One place to run an independent coffee shop (1–5 locations, single-location first):
-recipes, procedures, inventory, ordering, vendors and planning.
+**The back-of-house app for independent coffee shops.**
 
-Product spec: https://claude.ai/artifact/A6j5pTLNY9Ss5jWSctWfqM
-
-## Public demo
-
-A portfolio version runs with a sample coffee shop and `DEMO_MODE=1`:
-
-- Visitors tap any person to sign in, with no PIN, and a strip at the top says it's a demo.
-- Uploads, team and PIN changes, shop settings and the AI key are turned off. The AI
-  helper offers its copyable prompts instead of calling Claude.
-- The sample shop is created during the build. Render restores the deployed files
-  whenever the service restarts (after about 15 idle minutes on the free plan), so
-  visitors' changes don't last. The first visit after a quiet spell takes 30–60
-  seconds while it wakes.
-
-To host it on [Render](https://render.com):
-
-1. Sign in to Render with GitHub, then **New → Blueprint** and pick this repository. It
-   reads `render.yaml` and creates the `shop-os-demo` web service on the free plan.
-2. When the first deploy finishes, the demo is at `https://shop-os-demo.onrender.com`
-   (or the address Render shows).
-3. Optional, to keep the sample dates recent: in the service's **Settings**, copy the
-   **Deploy Hook** URL and add it to this repository as the Actions secret
-   `RENDER_DEPLOY_HOOK`. `.github/workflows/refresh-demo.yml` then rebuilds the demo
-   every Monday.
-
-## Run it in your browser
+Recipes, daily checklists, stock, ordering, menus and a time clock in one calm place,
+built for the iPad on the bar and the phone in your apron. In English and Simplified Chinese.
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/jkw2lo/coffee-shop-os?quickstart=1)
 
-1. Click the button (or **Code → Codespaces → Create codespace on main**). Works from a
-   laptop or an iPad.
-2. Wait a couple of minutes the first time while it installs and loads the demo shop.
-3. The app opens in a new tab once it's ready. If it doesn't, open the **Ports** tab and
-   click the globe next to port 3000.
-4. Sign in as **Casey**, PIN **1234** (owner). Other demo people are listed under
-   [Demo accounts](#demo-accounts-seed-data-only).
+<img src="docs/screenshots/today.webp" alt="The Today screen: a greeting from the shop mascot, the time clock, and a list of everything that needs attention" width="100%" />
 
-If the page says the codespace "is currently unable to handle this request", the app
-isn't up yet. Give it a minute (the first start installs everything), then reload. If it
-still fails, run `bash .devcontainer/start.sh --follow` in the codespace's terminal: it
-starts the app if it isn't running and shows its log.
+</div>
 
-The codespace keeps its data until you delete it; run `npm run db:reset` in its terminal
-to start the demo shop over. Codespaces stop after 30 idle minutes and only use your
-GitHub account's free monthly hours. The forwarded address is private to you unless you
-change the port's visibility.
+## Try it in two minutes
 
-## What's built
+1. Click **Open in GitHub Codespaces** above (free with any GitHub account), then
+   **Create codespace**.
+2. Give it a couple of minutes the first time while it installs and loads a sample
+   coffee shop. The app opens in a new tab when it's ready. If it doesn't, open the
+   **Ports** tab and click the globe next to port 3000.
+3. Tap anyone to sign in, no PIN needed. **Casey** (owner) sees everything; Maya,
+   Leo, Ana and Pat show what a manager, shift lead, barista and bookkeeper see.
+
+The codespace runs in demo mode: uploads, team and PIN changes, shop settings and the AI
+key are turned off. Run `npm run db:reset` in its terminal to start the sample shop over.
+
+## A look around
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/recipes.webp" alt="Recipe list grouped by category, with on-menu and sold-out badges" /><br /><sub><b>Recipes</b> with sizes, allergens and what's on today's menu</sub></td>
+    <td width="50%"><img src="docs/screenshots/recipe.webp" alt="Latte recipe with ingredients per size, cost per serving and margin" /><br /><sub><b>Costing</b> rolled up through sub-recipes, with margin per size</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/menu.webp" alt="Winter menu with board names, featured stars and a sold-out switch" /><br /><sub><b>Seasonal menus</b>: customer-facing names, featured items, sold out in one tap</sub></td>
+    <td><img src="docs/screenshots/menu-board.webp" alt="Menu board designer showing a chalkboard-style TV menu" /><br /><sub><b>Menu boards</b> that follow whatever's on, ready for a TV</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/bar-mode.webp" alt="Bar mode on a tablet: big recipe tiles on a dark background" /><br /><sub><b>Bar mode</b>: big, high-contrast recipes for the shared tablet</sub></td>
+    <td><img src="docs/screenshots/plan.webp" alt="Plan overview with net sales, food cost percentage, waste and a sales chart" /><br /><sub><b>Plan</b>: sales, food cost %, waste and top sellers from POS exports</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/appearance.webp" alt="Colour themes and the shop mascot designer" /><br /><sub><b>Make it yours</b>: colour themes, larger text and a mascot coworker</sub></td>
+    <td><img src="docs/screenshots/timeclock.webp" alt="Time clock with a weekly timesheet" /><br /><sub><b>Time clock</b> with breaks and weekly timesheets to check payroll against</sub></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/screenshots/today-phone.webp" alt="Today on a phone" /><br /><sub><b>On a phone</b>: only what needs attention</sub></td>
+    <td width="33%"><img src="docs/screenshots/checklist-phone.webp" alt="A checklist on a phone with temperature readings and plus/minus buttons" /><br /><sub><b>Checklists</b> with quick readings and "same as last"</sub></td>
+    <td width="33%"><img src="docs/screenshots/today-phone-zh.webp" alt="Today in Simplified Chinese" /><br /><sub><b>简体中文</b>: every screen, per person</sub></td>
+  </tr>
+</table>
+
+## Highlights
+
+- **Today shows only what needs doing**: late checklists, low stock, orders due,
+  equipment problems and changes to read, each one tap from where to act.
+- **Fast to use on touch screens**: −/+ nudges and "same as last" on readings, Enter jumps to
+  the next count, favourite waste entries, big touch targets. It installs to the home screen.
+- **Recipes and menus connected**: what staff call a drink and what the board calls it
+  can differ. Seasonal menus switch on and off by date, and the menu board follows.
+- **Roles that match a real shop**: owner, manager, shift lead, staff and bookkeeper each
+  see what they need, enforced on every page and action.
+- **Optional AI on top, never instead**: with an Anthropic API key, Claude finds trending
+  drinks on the web and runs a "pulse check" across the records. Without a key, it hands
+  you a ready-made prompt. The rule-based alerts never depend on it.
+
+<details>
+<summary><b>Everything that's built</b></summary>
 
 - **App shell** — sidebar on tablets and laptops, bottom tabs on phones, six sections
   (Today, Recipes, Playbook, Stock, Plan, Brand). Unbuilt sections show their planned scope.
@@ -192,6 +214,8 @@ change the port's visibility.
   plus menu price and margin. Shop-defined units (e.g. 1 pump = 7.5 ml) let costing
   convert recipe amounts. Costs are hidden from roles that can't see them.
 
+</details>
+
 ## Stack
 
 Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4,
@@ -224,7 +248,7 @@ A fresh database with no accounts opens a first-run setup page for the owner.
 
 The demo password for the email accounts is `demo-password-123`.
 
-## Getting started (on your own computer)
+## Run it on your own computer
 
 Needs Node.js 20.9 or newer.
 

@@ -14,7 +14,7 @@ import { STARTER_CHECKLISTS } from "@/lib/setup/starter-checklists";
 import { WEEKDAY_LABELS } from "@/lib/stock/format";
 import { COMPLIANCE_KIND_LABELS, EQUIPMENT_KIND_LABELS, EXPIRY_LABEL } from "@/lib/equipment/labels";
 import { STATUS_LABEL } from "@/lib/inventory/format";
-import { MASCOT_CHATTER } from "@/lib/mascot";
+import { MASCOT_CHATTER, MASCOT_COUNTED_LINES } from "@/lib/mascot";
 import { ATTENTION_TEXT } from "@/lib/today";
 import { extraStrings } from "./extra-strings";
 import { zhCN } from "./zh-CN";
@@ -120,6 +120,7 @@ function tableStrings(): string[] {
     ]),
     ...STARTER_CHECKLISTS.flatMap((c) => [c.name, c.description, ...c.items.map((i) => i.label)]),
     ...MASCOT_CHATTER,
+    ...Object.values(MASCOT_COUNTED_LINES).flatMap((l) => [l.one, l.many]),
     ...Object.values(ATTENTION_TEXT).flatMap((a) => [a.one, a.many]),
     ...extraStrings,
   ];
