@@ -18,7 +18,7 @@ import { getCurrentUser } from "@/lib/session";
 
 export default async function TodayPage({ searchParams }: PageProps<"/">) {
   const t = await getT();
-  const [user, { denied }, { on }] = await Promise.all([getCurrentUser(), searchParams, getFeatures()]);
+  const [user, { on }] = await Promise.all([getCurrentUser(), getFeatures()]);
 
   return (
     <>
@@ -33,9 +33,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         }
       />
 
-      {denied && (
-        <p className="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200"><Tr text={"Your role can't open that page. Ask the owner if you need access."} /></p>
-      )}
+      <Suspense fallback={null}>
+        <DeniedNotice searchParams={searchParams} />
+      </Suspense>
 
       {user.can.editRecipes && (
         <Suspense fallback={null}>
@@ -92,5 +92,16 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         </div>
       </div>
     </>
+  );
+}
+
+/** Shown after a redirect from a page this person's role can't open. */
+async function DeniedNotice({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const { denied } = await searchParams;
+  if (!denied) return null;
+  return (
+    <p className="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
+      <Tr text={"Your role can't open that page. Ask the owner if you need access."} />
+    </p>
   );
 }

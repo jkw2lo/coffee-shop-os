@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { PrintToolbar } from "@/components/print/print-toolbar";
 import { getLocale, getT } from "@/i18n/server";
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: "Procedures binder" };
 
 export default async function ProceduresBinder() {
   await requireCapability("viewPlaybook");
+  await connection(); // the page is stamped with today's date
   const [list, t, locale, shop, features] = await Promise.all([getSopList(), getT(), getLocale(), getMainLocation(), getFeatures()]);
   if (!features.on.procedures) redirect("/data");
   const sops = (await Promise.all(list.filter((s) => s.status === "active").map((s) => getSop(s.id)))).filter((s) => s !== null);

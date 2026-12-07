@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { PrintToolbar } from "@/components/print/print-toolbar";
 import { getLocale, getT } from "@/i18n/server";
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "Recipe binder" };
 
 export default async function RecipeBinder() {
   await requireCapability("viewRecipes");
+  await connection(); // the page is stamped with today's date
   const [list, t, locale, shop] = await Promise.all([getRecipeList(), getT(), getLocale(), getMainLocation()]);
   const active = list.filter((r) => r.status === "active");
   const recipes = (await Promise.all(active.map((r) => getRecipe(r.id)))).filter((r) => r !== null);
