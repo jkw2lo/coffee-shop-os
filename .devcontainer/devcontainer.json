@@ -9,7 +9,7 @@
     "memory": "4gb"
   },
   "postCreateCommand": "npm ci && npm run db:reset",
-  "postStartCommand": "bash .devcontainer/start.sh",
+  "postStartCommand": "bash .devcontainer/start.sh --serve",
   "postAttachCommand": {
     "app": "bash .devcontainer/start.sh --follow"
   },
