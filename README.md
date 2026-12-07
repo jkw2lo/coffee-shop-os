@@ -5,6 +5,23 @@ recipes, procedures, inventory, ordering, vendors and planning.
 
 Product spec: https://claude.ai/artifact/A6j5pTLNY9Ss5jWSctWfqM
 
+## Run it in your browser
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/jkw2lo/coffee-shop-os?quickstart=1)
+
+1. Click the button (or **Code → Codespaces → Create codespace on main**). Works from a
+   laptop or an iPad.
+2. Wait a couple of minutes the first time while it installs and loads the demo shop.
+3. The app opens in a new tab. If it doesn't, open the **Ports** tab and click the globe
+   next to port 3000.
+4. Sign in as **Casey**, PIN **1234** (owner). Other demo people are listed under
+   [Demo accounts](#demo-accounts-seed-data-only).
+
+The codespace keeps its data until you delete it; run `npm run db:reset` in its terminal
+to start the demo shop over. Codespaces stop after 30 idle minutes and only use your
+GitHub account's free monthly hours. The forwarded address is private to you unless you
+change the port's visibility.
+
 ## What's built
 
 - **App shell** — sidebar on tablets and laptops, bottom tabs on phones, six sections
@@ -179,7 +196,9 @@ A fresh database with no accounts opens a first-run setup page for the owner.
 
 The demo password for the email accounts is `demo-password-123`.
 
-## Getting started
+## Getting started (on your own computer)
+
+Needs Node.js 20.9 or newer.
 
 ```bash
 npm install
