@@ -1,3 +1,7 @@
+import { LocalDate, ShopDate } from "@/components/local-date";
+import { Tr } from "@/components/tr";
+import { getLocale, getT } from "@/i18n/server";
+import { formatTime } from "@/i18n/translate";
 import { InfoTip } from "@/components/info-tip";
 import { AlertTriangle } from "lucide-react";
 import type { Metadata } from "next";
@@ -8,7 +12,7 @@ import { PrintButton } from "@/components/print-button";
 import { Badge, Card, cn, EmptyState, Skeleton } from "@/components/ui";
 import { formatReading } from "@/lib/playbook/format";
 import { getReadings, getRunSummaries } from "@/lib/playbook/queries";
-import { addDays, formatShopDate, shopNow } from "@/lib/playbook/time";
+import { addDays, shopNow } from "@/lib/playbook/time";
 import { getShopTimezone } from "@/lib/shop";
 
 export const metadata: Metadata = { title: "Logs" };
@@ -30,11 +34,10 @@ export default function LogsPage() {
   );
 }
 
-function time(ms: number) {
-  return new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-}
 
 async function Logs() {
+  const t = await getT();
+  const locale = await getLocale();
   await connection();
   const today = shopNow(await getShopTimezone()).date;
   const from = addDays(today, -(DAYS - 1));
@@ -50,41 +53,38 @@ async function Logs() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-stone-600">
-          The last {DAYS} days: {formatShopDate(from, { year: true })} to{" "}
-          {formatShopDate(today, { year: true })}. <InfoTip id="playbook.logs" />
+        <p className="text-sm text-stone-600"><Tr text={"The last {DAYS} days:"} vars={{ DAYS }} />{" "}<ShopDate date={from} year />{" "}<Tr text={"to"} />{" "}
+          <ShopDate date={today} year />. <InfoTip id="playbook.logs" />
           {flagged > 0 && (
-            <span className="ml-1 font-medium text-red-700">
-              {flagged} reading{flagged > 1 ? "s" : ""} out of range.
-            </span>
+            <span className="ml-1 font-medium text-red-700">{flagged > 1 ? <Tr text={"{flagged} readings"} vars={{ flagged }} /> : <Tr text={"{flagged} reading"} vars={{ flagged }} />}{" "}<Tr text={"out of range."} /></span>
           )}
         </p>
-        <PrintButton label="Print for inspection" />
+        <PrintButton label={t("Print for inspection")} />
       </div>
 
       <section>
-        <h2 className="mb-3 font-semibold text-stone-900">Temperature & readings log</h2>
+        <h2 className="mb-3 font-semibold text-stone-900"><Tr text={"Temperature & readings log"} /></h2>
         {readings.length === 0 ? (
-          <EmptyState title="No readings yet" description="Readings recorded on checklists appear here." />
+          <EmptyState title={t("No readings yet")} description={t("Readings recorded on checklists appear here.")} />
         ) : (
           <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-stone-200">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
                 <tr className="border-b border-stone-100 bg-stone-50 text-left text-xs text-stone-500">
-                  <th className="px-4 py-2 font-medium">Date</th>
-                  <th className="px-3 py-2 font-medium">What</th>
-                  <th className="px-3 py-2 text-right font-medium">Reading</th>
-                  <th className="px-3 py-2 font-medium">Limits</th>
-                  <th className="px-3 py-2 font-medium">By</th>
-                  <th className="px-4 py-2 font-medium">Action taken</th>
+                  <th className="px-4 py-2 font-medium"><Tr text={"Date"} /></th>
+                  <th className="px-3 py-2 font-medium"><Tr text={"What"} /></th>
+                  <th className="px-3 py-2 text-right font-medium"><Tr text={"Reading"} /></th>
+                  <th className="px-3 py-2 font-medium"><Tr text={"Limits"} /></th>
+                  <th className="px-3 py-2 font-medium"><Tr text={"By"} /></th>
+                  <th className="px-4 py-2 font-medium"><Tr text={"Action taken"} /></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
                 {readings.map((r, i) => (
                   <tr key={`${r.runId}-${i}`} className={cn(r.outOfRange && "bg-red-50/70")}>
                     <td className="px-4 py-2 whitespace-nowrap text-stone-600">
-                      {formatShopDate(r.date)}
-                      <span className="block text-xs text-stone-400">{time(r.recordedAt)}</span>
+                      <ShopDate date={r.date} />
+                      <span className="block text-xs text-stone-400"><LocalDate value={r.recordedAt} kind="time" /></span>
                     </td>
                     <td className="px-3 py-2">
                       <span className="text-stone-900">{r.label}</span>
@@ -119,15 +119,15 @@ async function Logs() {
       </section>
 
       <section>
-        <h2 className="mb-3 font-semibold text-stone-900">Checklist history</h2>
+        <h2 className="mb-3 font-semibold text-stone-900"><Tr text={"Checklist history"} /></h2>
         {runs.length === 0 ? (
-          <EmptyState title="No checklists run yet" />
+          <EmptyState title={t("No checklists run yet")} />
         ) : (
           <div className="space-y-4">
             {[...byDate].map(([date, list]) => (
               <Card key={date} className="overflow-hidden">
                 <h3 className="border-b border-stone-100 bg-stone-50 px-4 py-2 text-sm font-medium text-stone-700">
-                  {formatShopDate(date, { year: true })}
+                  <ShopDate date={date} year />
                 </h3>
                 <ul className="divide-y divide-stone-100">
                   {list.map((r) => (
@@ -140,18 +140,12 @@ async function Logs() {
                           {r.checklistName}
                         </span>
                         {r.outOfRange.length > 0 && (
-                          <Badge tone="red">
-                            {r.outOfRange.length} out of range
-                          </Badge>
+                          <Badge tone="red"><Tr text={"{length} out of range"} vars={{ length: r.outOfRange.length }} /></Badge>
                         )}
                         {r.completedAt ? (
-                          <span className="text-stone-600">
-                            Signed off by {r.completedBy} at {time(r.completedAt)}
-                          </span>
+                          <span className="text-stone-600"><Tr text={"Signed off by {completedBy} at {completedAt}"} vars={{ completedBy: r.completedBy, completedAt: formatTime(locale, r.completedAt) }} /></span>
                         ) : (
-                          <Badge tone="amber">
-                            Not signed off · {r.doneCount}/{r.totalCount}
-                          </Badge>
+                          <Badge tone="amber"><Tr text={"Not signed off · {doneCount}/{totalCount}"} vars={{ doneCount: r.doneCount, totalCount: r.totalCount }} /></Badge>
                         )}
                       </Link>
                     </li>

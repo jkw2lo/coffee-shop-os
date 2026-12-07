@@ -1,3 +1,5 @@
+import { getT } from "@/i18n/server";
+import { Tr } from "@/components/tr";
 import { AlertTriangle, BadgeCheck, Wrench } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -10,11 +12,12 @@ import { getMainLocation } from "@/lib/shop";
 
 /** Reported problems, maintenance due this week, and expiries within 30 days. */
 export async function TodayUpkeep() {
+  const t = await getT();
   await connection();
   const loc = await getMainLocation();
   const a = await getUpkeepAlerts(loc.id, shopNow(loc.timezone).date);
   if (!a.issues.length && !a.tasks.length && !a.expiring.length) {
-    return <Card className="p-4 text-sm text-stone-500">No maintenance or renewals due this week.</Card>;
+    return <Card className="p-4 text-sm text-stone-500"><Tr text={"No maintenance or renewals due this week."} /></Card>;
   }
   return (
     <Card className="divide-y divide-stone-100">
@@ -22,19 +25,19 @@ export async function TodayUpkeep() {
         <Link key={i.id} href={`/playbook/equipment/${i.equipmentId}`} className="flex gap-3 px-4 py-2.5 text-sm hover:bg-stone-50">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-red-600" />
           <span className="min-w-0 flex-1">
-            <span className="block font-medium text-stone-900">{i.equipmentName}: problem reported</span>
+            <span className="block font-medium text-stone-900"><Tr text={"{equipmentName}: problem reported"} vars={{ equipmentName: i.equipmentName }} /></span>
             <span className="block truncate text-xs text-stone-500">{i.description}</span>
           </span>
         </Link>
       ))}
-      {a.tasks.slice(0, 5).map((t) => (
-        <Link key={t.id} href={`/playbook/equipment/${t.equipmentId}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-stone-50">
+      {a.tasks.slice(0, 5).map((task) => (
+        <Link key={task.id} href={`/playbook/equipment/${task.equipmentId}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-stone-50">
           <Wrench className="size-4 shrink-0 text-stone-400" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-medium text-stone-900">{t.title}</span>
-            <span className="text-xs text-stone-500">{t.equipmentName}</span>
+            <span className="block truncate font-medium text-stone-900">{task.title}</span>
+            <span className="text-xs text-stone-500">{task.equipmentName}</span>
           </span>
-          <Badge tone={DUE_TONE[t.status]}>{t.status === "overdue" ? "Overdue" : t.status === "due" ? "Today" : describeDays(t.daysLeft)}</Badge>
+          <Badge tone={DUE_TONE[task.status]}>{task.status === "overdue" ? <Tr text={"Overdue"} /> : task.status === "due" ? <Tr text={"Today"} /> : describeDays(task.daysLeft, t)}</Badge>
         </Link>
       ))}
       {a.expiring.map((c) => (
@@ -42,10 +45,10 @@ export async function TodayUpkeep() {
           <BadgeCheck className="size-4 shrink-0 text-stone-400" />
           <span className="min-w-0 flex-1">
             <span className="block truncate font-medium text-stone-900">{c.name}</span>
-            <span className="text-xs text-stone-500">{c.holder || "Shop"}</span>
+            <span className="text-xs text-stone-500">{c.holder || <Tr text={"Shop"} />}</span>
           </span>
           <Badge tone={c.status === "expired" ? "red" : "amber"}>
-            {c.status === "expired" ? "Expired" : `Expires ${describeDays(c.daysLeft ?? 0)}`}
+            {c.status === "expired" ? <Tr text={"Expired"} /> : t("Expires {when}", { when: describeDays(c.daysLeft ?? 0, t) })}
           </Badge>
         </Link>
       ))}

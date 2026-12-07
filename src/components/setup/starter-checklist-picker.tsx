@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { Tr } from "@/components/tr";
 import { Check, Thermometer } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Badge, Button, Card, LinkButton, cn } from "@/components/ui";
@@ -12,7 +14,9 @@ const time = (hhmm: string) => {
 };
 
 export function StarterChecklistPicker({ existing }: { existing: string[] }) {
-  const have = new Set(existing.map((n) => n.toLowerCase()));
+  const t = useT();
+  const haveSet = new Set(existing.map((n) => n.toLowerCase()));
+  const have = { has: (n: string) => haveSet.has(n) || haveSet.has(t(STARTER_CHECKLISTS.find((c) => c.name.toLowerCase() === n)?.name ?? n).toLowerCase()) };
   const [picked, setPicked] = useState<Set<string>>(
     new Set(STARTER_CHECKLISTS.filter((c) => !have.has(c.name.toLowerCase()) && c.name !== "Weekly deep clean").map((c) => c.name)),
   );
@@ -26,17 +30,12 @@ export function StarterChecklistPicker({ existing }: { existing: string[] }) {
         <span className="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-emerald-600 text-white">
           <Check className="size-5" />
         </span>
-        <p className="font-semibold text-stone-900">
-          Added {added} checklist{added === 1 ? "" : "s"}
+        <p className="font-semibold text-stone-900">{added === 1 ? <Tr text={"Added {added} checklist"} vars={{ added }} /> : <Tr text={"Added {added} checklists"} vars={{ added }} />}
         </p>
-        <p className="mt-1 text-sm text-stone-600">
-          They show up on Today at their times. Edit the items and times to fit your shop.
-        </p>
+        <p className="mt-1 text-sm text-stone-600"><Tr text={"They show up on Today at their times. Edit the items and times to fit your shop."} /></p>
         <div className="mt-4 flex justify-center gap-2">
-          <LinkButton href="/playbook/checklists">Edit checklists</LinkButton>
-          <LinkButton href="/start" variant="primary">
-            Back to setup
-          </LinkButton>
+          <LinkButton href="/playbook/checklists"><Tr text={"Edit checklists"} /></LinkButton>
+          <LinkButton href="/start" variant="primary"><Tr text={"Back to setup"} /></LinkButton>
         </div>
       </Card>
     );
@@ -71,13 +70,13 @@ export function StarterChecklistPicker({ existing }: { existing: string[] }) {
                     })
                   }
                 />
-                <span className="font-semibold text-stone-900">{c.name}</span>
-                {already && <Badge>Already added</Badge>}
+                <span className="font-semibold text-stone-900">{t(c.name)}</span>
+                {already && <Badge><Tr text={"Already added"} /></Badge>}
               </span>
               <span className="mt-1 text-sm text-stone-500">
-                {c.description}
+                {t(c.description)}
                 {c.windowStart && c.windowEnd && ` ${time(c.windowStart)}–${time(c.windowEnd)}.`}
-                {c.days && " Mondays."}
+                {c.days && <Tr text={" Mondays."} />}
               </span>
               <ul className="mt-3 space-y-1 text-sm text-stone-700">
                 {c.items.map((i) => (
@@ -88,7 +87,7 @@ export function StarterChecklistPicker({ existing }: { existing: string[] }) {
                       <span className="mt-1.5 size-2 shrink-0 rounded-sm ring-1 ring-stone-400" />
                     )}
                     <span>
-                      {i.label}
+                      {t(i.label)}
                       {i.min != null && i.max != null && (
                         <span className="text-stone-400">
                           {" "}
@@ -104,7 +103,7 @@ export function StarterChecklistPicker({ existing }: { existing: string[] }) {
         })}
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-600"><Tr text={error} /></p>}
         <Button
           variant="primary"
           disabled={pending || picked.size === 0}
@@ -117,7 +116,7 @@ export function StarterChecklistPicker({ existing }: { existing: string[] }) {
             })
           }
         >
-          {pending ? "Adding…" : `Add ${picked.size} checklist${picked.size === 1 ? "" : "s"}`}
+          {pending ? <Tr text={"Adding…"} /> : t(picked.size === 1 ? "Add {n} checklist" : "Add {n} checklists", { n: picked.size })}
         </Button>
       </div>
     </>

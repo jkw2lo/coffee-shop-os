@@ -6,6 +6,9 @@ import type { RecipeInput } from "@/lib/recipes/validation";
 import { parseRecipeCsv, planRecipeImport } from "./recipe-import";
 import { planStarterRecipes, TEMPLATE_ITEMS } from "./recipe-templates";
 import { STARTER_CHECKLISTS } from "./starter-checklists";
+import type { T } from "@/i18n/translate";
+
+const same: T = (s) => s;
 
 const key = (s: string) => s.trim().toLowerCase();
 
@@ -13,7 +16,8 @@ const key = (s: string) => s.trim().toLowerCase();
  * Adds the picked starter recipes, plus the sub-recipes and items they need.
  * Skips anything the shop already has by name. Framework-free for scripts and tests.
  */
-export async function createStarterRecipes(db: Db, picked: string[], changedBy: string) {
+/** `tr` translates names, steps and notes so the recipes are created in the shop's language. */
+export async function createStarterRecipes(db: Db, picked: string[], changedBy: string, tr: T = same) {
   const [recipeRows, itemRows] = await Promise.all([
     db.select({ id: recipes.id, name: recipes.name, status: recipes.status }).from(recipes),
     db.select({ id: items.id, name: items.name }).from(items),
@@ -23,8 +27,11 @@ export async function createStarterRecipes(db: Db, picked: string[], changedBy: 
     picked,
     live.map((r) => r.name),
     itemRows.map((i) => i.name),
+    (n) => tr(n),
   );
   if (plan.create.length === 0) return { recipes: 0, items: 0 };
+  // Look things up by English or local name.
+  const lookup = <V,>(map: Map<string, V>, english: string) => map.get(key(tr(english))) ?? map.get(key(english));
 
   const itemId = new Map(itemRows.map((i) => [key(i.name), i.id]));
   const recipeId = new Map(live.map((r) => [key(r.name), r.id]));
@@ -35,7 +42,7 @@ export async function createStarterRecipes(db: Db, picked: string[], changedBy: 
         plan.newItems.map((name) => {
           const t = TEMPLATE_ITEMS[name];
           return {
-            name,
+            name: tr(name),
             category: t.category,
             unit: t.unit,
             allergens: t.allergens ?? [],
@@ -51,18 +58,18 @@ export async function createStarterRecipes(db: Db, picked: string[], changedBy: 
     const sizes = t.sizes ?? ["Standard"];
     const variants = sizes.map((name, i) => ({
       id: crypto.randomUUID(),
-      name,
+      name: tr(name),
       price: t.prices?.[i] ?? null,
     }));
     const input: RecipeInput = {
-      name: t.name,
+      name: tr(t.name),
       type: t.type,
-      category: t.category,
-      description: t.description ?? "",
+      category: tr(t.category),
+      description: t.description ? tr(t.description) : "",
       yieldQty: t.yieldQty ?? null,
       yieldUnit: t.yieldUnit ?? null,
       prepMinutes: t.prepMinutes ?? null,
-      notes: t.notes ?? "",
+      notes: t.notes ? tr(t.notes) : "",
       status: "active",
       changeNote: "Added from the starter library",
       variants,
@@ -75,28 +82,30 @@ export async function createStarterRecipes(db: Db, picked: string[], changedBy: 
         });
         return {
           id: crypto.randomUUID(),
-          itemId: line.item ? (itemId.get(key(line.item)) ?? null) : null,
-          subRecipeId: line.recipe ? (recipeId.get(key(line.recipe)) ?? null) : null,
+          itemId: line.item ? (lookup(itemId, line.item) ?? null) : null,
+          subRecipeId: line.recipe ? (lookup(recipeId, line.recipe) ?? null) : null,
           unit: line.unit,
-          note: line.note ?? "",
+          note: line.note ? tr(line.note) : "",
           amounts,
         };
       }),
-      steps: t.steps.map((text) => ({ id: crypto.randomUUID(), text })),
+      steps: t.steps.map((text) => ({ id: crypto.randomUUID(), text: tr(text) })),
     };
     const id = await writeRecipe(db, input, { changedBy, edges: await loadEdges() });
-    recipeId.set(key(t.name), id);
+    recipeId.set(key(tr(t.name)), id);
   }
 
   return { recipes: plan.create.length, items: plan.newItems.length };
 }
 
 /** Adds the named starter checklists the shop doesn't already have. Returns how many. */
-export async function createStarterChecklists(db: Db, names: string[]) {
+export async function createStarterChecklists(db: Db, names: string[], tr: T = same) {
   const existing = new Set(
     (await db.select({ name: checklists.name }).from(checklists)).map((c) => key(c.name)),
   );
-  const toAdd = STARTER_CHECKLISTS.filter((c) => names.includes(c.name) && !existing.has(key(c.name)));
+  const toAdd = STARTER_CHECKLISTS.filter(
+    (c) => names.includes(c.name) && !existing.has(key(c.name)) && !existing.has(key(tr(c.name))),
+  );
   if (toAdd.length === 0) return 0;
   await db.transaction(async (tx) => {
     let order = existing.size;
@@ -104,8 +113,8 @@ export async function createStarterChecklists(db: Db, names: string[]) {
       const id = crypto.randomUUID();
       await tx.insert(checklists).values({
         id,
-        name: c.name,
-        description: c.description,
+        name: tr(c.name),
+        description: tr(c.description),
         windowStart: c.windowStart,
         windowEnd: c.windowEnd,
         ...(c.days ? { days: c.days } : {}),
@@ -115,7 +124,7 @@ export async function createStarterChecklists(db: Db, names: string[]) {
         c.items.map((item, i) => ({
           checklistId: id,
           sortOrder: i,
-          label: item.label,
+          label: tr(item.label),
           kind: item.kind ?? "check",
           unit: item.unit ?? "",
           min: item.min ?? null,

@@ -1,5 +1,8 @@
 "use client";
 
+import { LocalDate } from "@/components/local-date";
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { InfoTip } from "@/components/info-tip";
 import {
   Archive,
@@ -38,6 +41,7 @@ export function RecipeView({
   /** Present only for people allowed to see costs. */
   cost: RecipeCost | null;
 }) {
+  const t = useT();
   const router = useRouter();
   const [variantId, setVariantId] = useState(recipe.variants[0]?.id ?? "");
   const [showAllSizes, setShowAllSizes] = useState(false);
@@ -79,9 +83,7 @@ export function RecipeView({
   return (
     <article>
       <nav className="mb-3 flex items-center gap-1 text-sm text-stone-500 print:hidden">
-        <Link href="/recipes" className="hover:text-stone-800">
-          Recipes
-        </Link>
+        <Link href="/recipes" className="hover:text-stone-800"><Tr text={"Recipes"} /></Link>
         {recipe.category && (
           <>
             <ChevronRight className="size-4" />
@@ -93,9 +95,9 @@ export function RecipeView({
       <header className="mb-6 flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap items-center gap-1.5">
-            <Badge tone="brand">{RECIPE_TYPE_LABELS[recipe.type]}</Badge>
-            {recipe.status === "draft" && <Badge tone="amber">Draft</Badge>}
-            {archived && <Badge>Archived</Badge>}
+            <Badge tone="brand"><Tr text={RECIPE_TYPE_LABELS[recipe.type]} /></Badge>
+            {recipe.status === "draft" && <Badge tone="amber"><Tr text={"Draft"} /></Badge>}
+            {archived && <Badge><Tr text={"Archived"} /></Badge>}
           </div>
           <h1 className="text-3xl font-semibold tracking-tight text-stone-900">
             {recipe.name}
@@ -107,31 +109,25 @@ export function RecipeView({
         <div className="flex flex-wrap gap-2 print:hidden">
           {canEdit && !archived && (
             <LinkButton href={`/recipes/${recipe.id}/edit`} variant="primary">
-              <Pencil className="size-4" /> Edit
-            </LinkButton>
+              <Pencil className="size-4" />{" "}<Tr text={"Edit"} /></LinkButton>
           )}
           {!archived && (
             <LinkButton href={`/bar/${recipe.id}`} variant="secondary">
-              <MonitorPlay className="size-4" /> Bar mode
-            </LinkButton>
+              <MonitorPlay className="size-4" />{" "}<Tr text={"Bar mode"} /></LinkButton>
           )}
           <Button variant="secondary" onClick={() => window.print()}>
-            <Printer className="size-4" /> Print
-          </Button>
+            <Printer className="size-4" />{" "}<Tr text={"Print"} /></Button>
           {canEdit && (
             <>
               <Button variant="secondary" onClick={onDuplicate} disabled={pending}>
-                <Copy className="size-4" /> Duplicate
-              </Button>
+                <Copy className="size-4" />{" "}<Tr text={"Duplicate"} /></Button>
               <Button variant="ghost" onClick={onArchive} disabled={pending}>
                 {archived ? (
                   <>
-                    <ArchiveRestore className="size-4" /> Restore
-                  </>
+                    <ArchiveRestore className="size-4" />{" "}<Tr text={"Restore"} /></>
                 ) : (
                   <>
-                    <Archive className="size-4" /> Archive
-                  </>
+                    <Archive className="size-4" />{" "}<Tr text={"Archive"} /></>
                 )}
               </Button>
             </>
@@ -140,14 +136,13 @@ export function RecipeView({
       </header>
 
       {error && (
-        <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+        <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"><Tr text={error} /></p>
       )}
 
       <div className="mb-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-stone-600">
         {recipe.yieldQty !== null && (
           <span className="flex items-center gap-1.5">
-            <Layers className="size-4 text-stone-400" />
-            Makes{" "}
+            <Layers className="size-4 text-stone-400" /><Tr text={"Makes"} />{" "}
             <strong className="font-semibold text-stone-900">
               {formatAmount(recipe.yieldQty, recipe.yieldUnit ?? "", scale)}
             </strong>
@@ -155,14 +150,10 @@ export function RecipeView({
         )}
         {recipe.prepMinutes !== null && (
           <span className="flex items-center gap-1.5">
-            <Clock className="size-4 text-stone-400" />
-            {recipe.prepMinutes} min hands-on
-          </span>
+            <Clock className="size-4 text-stone-400" /><Tr text={"{prepMinutes} min hands-on"} vars={{ prepMinutes: recipe.prepMinutes }} /></span>
         )}
         <span className="flex items-center gap-1.5">
-          <History className="size-4 text-stone-400" />
-          Version {recipe.version}
-        </span>
+          <History className="size-4 text-stone-400" /><Tr text={"Version {version}"} vars={{ version: recipe.version }} /></span>
       </div>
 
       <AllergenPanel allergens={recipe.allergens} />
@@ -171,10 +162,10 @@ export function RecipeView({
         <div className="space-y-6 lg:col-span-2">
           <Card className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 px-4 py-3">
-              <h2 className="font-semibold text-stone-900">Ingredients</h2>
+              <h2 className="font-semibold text-stone-900"><Tr text={"Ingredients"} /></h2>
               <div className="flex flex-wrap items-center gap-2 print:hidden">
                 {canScale && (
-                  <div className="flex items-center gap-1" aria-label="Scale batch">
+                  <div className="flex items-center gap-1" aria-label={t("Scale batch")}>
                     <Scale className="mr-1 size-4 text-stone-400" />
                     {SCALE_PRESETS.map((s) => (
                       <button
@@ -200,7 +191,7 @@ export function RecipeView({
                     onClick={() => setShowAllSizes((v) => !v)}
                     className="h-8 rounded-md px-2 text-sm font-medium text-brand-700 hover:bg-brand-50"
                   >
-                    {showAllSizes ? "One size" : "Compare sizes"}
+                    {showAllSizes ? <Tr text={"One size"} /> : <Tr text={"Compare sizes"} />}
                   </button>
                 )}
               </div>
@@ -210,7 +201,7 @@ export function RecipeView({
               <div
                 className="flex gap-1 overflow-x-auto border-b border-stone-100 px-3 py-2 print:hidden"
                 role="tablist"
-                aria-label="Size"
+                aria-label={t("Size")}
               >
                 {recipe.variants.map((v) => (
                   <button
@@ -233,7 +224,7 @@ export function RecipeView({
             )}
 
             {recipe.components.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-stone-500">No ingredients added yet.</p>
+              <p className="px-4 py-6 text-sm text-stone-500"><Tr text={"No ingredients added yet."} /></p>
             ) : showAllSizes ? (
               <SizeGrid recipe={recipe} scale={scale} cost={cost} />
             ) : (
@@ -246,9 +237,7 @@ export function RecipeView({
                 />
                 {packaging.some((c) => c.amounts[variantId] !== undefined) && (
                   <>
-                    <h3 className="border-t border-stone-100 bg-stone-50/60 px-4 py-2 text-xs font-semibold tracking-wider text-stone-500 uppercase">
-                      Packaging
-                    </h3>
+                    <h3 className="border-t border-stone-100 bg-stone-50/60 px-4 py-2 text-xs font-semibold tracking-wider text-stone-500 uppercase"><Tr text={"Packaging"} /></h3>
                     <ComponentList
                       components={packaging}
                       variantId={variantId}
@@ -262,9 +251,9 @@ export function RecipeView({
           </Card>
 
           <Card className="p-4 sm:p-5">
-            <h2 className="mb-3 font-semibold text-stone-900">Steps</h2>
+            <h2 className="mb-3 font-semibold text-stone-900"><Tr text={"Steps"} /></h2>
             {recipe.steps.length === 0 ? (
-              <p className="text-sm text-stone-500">No steps added yet.</p>
+              <p className="text-sm text-stone-500"><Tr text={"No steps added yet."} /></p>
             ) : (
               <ol className="space-y-3">
                 {recipe.steps.map((s, i) => (
@@ -274,7 +263,7 @@ export function RecipeView({
                     </span>
                     <div className="pt-0.5">
                       <p className="text-stone-800">{s.text}</p>
-                      {s.photo && <StepPhoto name={s.photo} alt={`Step ${i + 1}: ${s.text}`} />}
+                      {s.photo && <StepPhoto name={s.photo} alt={t("Step {n}: {text}", { n: i + 1, text: s.text })} />}
                     </div>
                   </li>
                 ))}
@@ -294,17 +283,14 @@ export function RecipeView({
           )}
           {recipe.notes && (
             <Card className="bg-amber-50/60 p-4 ring-amber-200/70">
-              <h2 className="mb-1.5 text-sm font-semibold text-amber-900">
-                Standards & tips
-              </h2>
+              <h2 className="mb-1.5 text-sm font-semibold text-amber-900"><Tr text={"Standards & tips"} /></h2>
               <p className="text-sm whitespace-pre-line text-amber-950/80">{recipe.notes}</p>
             </Card>
           )}
 
           {recipe.usedIn.length > 0 && (
             <Card className="p-4">
-              <h2 className="mb-2 text-sm font-semibold text-stone-900">
-                Used in {recipe.usedIn.length} recipe{recipe.usedIn.length > 1 && "s"}
+              <h2 className="mb-2 text-sm font-semibold text-stone-900">{recipe.usedIn.length > 1 ? <Tr text={"Used in {length} recipes"} vars={{ length: recipe.usedIn.length }} /> : <Tr text={"Used in {length} recipe"} vars={{ length: recipe.usedIn.length }} />}
               </h2>
               <ul className="space-y-1">
                 {recipe.usedIn.map((u) => (
@@ -318,30 +304,28 @@ export function RecipeView({
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-stone-500">
-                Changes to this recipe flow into each of these.
-              </p>
+              <p className="mt-2 text-xs text-stone-500"><Tr text={"Changes to this recipe flow into each of these."} /></p>
             </Card>
           )}
 
           <Card className="p-4 print:hidden">
-            <h2 className="mb-2 text-sm font-semibold text-stone-900">History</h2>
+            <h2 className="mb-2 text-sm font-semibold text-stone-900"><Tr text={"History"} /></h2>
             <ol className="space-y-2.5">
               {recipe.history.map((h) => (
                 <li key={h.id} className="text-sm">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-medium text-stone-800">v{h.version}</span>
+                    <span className="font-medium text-stone-800"><Tr text={"v{version}"} vars={{ version: h.version }} /></span>
                     <span className="text-xs text-stone-500">
-                      {new Date(h.createdAt).toLocaleDateString("en-US", {
+                      <LocalDate value={h.createdAt} options={{
                         month: "short",
                         day: "numeric",
                         year: "numeric",
-                      })}
+                      }} />
                     </span>
                   </div>
                   <p className="text-stone-600">{h.changeNote}</p>
                   {h.changedBy && (
-                    <p className="text-xs text-stone-400">by {h.changedBy}</p>
+                    <p className="text-xs text-stone-400"><Tr text={"by {changedBy}"} vars={{ changedBy: h.changedBy }} /></p>
                   )}
                 </li>
               ))}
@@ -356,21 +340,18 @@ export function RecipeView({
 function AllergenPanel({ allergens }: { allergens: string[] }) {
   if (allergens.length === 0) {
     return (
-      <p className="text-sm text-stone-500">
-        No major allergens on the ingredients listed. Check for cross-contact before
-        telling a customer it&apos;s allergen-free.
-      </p>
+      <p className="text-sm text-stone-500"><Tr text={"No major allergens on the ingredients listed. Check for cross-contact before telling a customer it's allergen-free."} /></p>
     );
   }
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl bg-red-50/70 px-4 py-3 ring-1 ring-red-100">
-      <span className="flex items-center gap-1 text-sm font-semibold text-red-800">Contains <InfoTip id="recipe.allergens" /></span>
+      <span className="flex items-center gap-1 text-sm font-semibold text-red-800"><Tr text={"Contains"} />{" "}<InfoTip id="recipe.allergens" /></span>
       {allergens.map((a) => (
         <Badge key={a} tone="red" className="bg-white">
-          {a}
+          <Tr text={a} />
         </Badge>
       ))}
-      <span className="text-xs text-red-700/70">From ingredients and sub-recipes</span>
+      <span className="text-xs text-red-700/70"><Tr text={"From ingredients and sub-recipes"} /></span>
     </div>
   );
 }
@@ -402,7 +383,7 @@ function ComponentList({
 }) {
   const rows = components.filter((c) => c.amounts[variantId] !== undefined);
   if (rows.length === 0) {
-    return <p className="px-4 py-4 text-sm text-stone-500">Nothing for this size.</p>;
+    return <p className="px-4 py-4 text-sm text-stone-500"><Tr text={"Nothing for this size."} /></p>;
   }
   return (
     <ul className="divide-y divide-stone-100">
@@ -414,7 +395,7 @@ function ComponentList({
           <span className="min-w-0">
             <ComponentName c={c} />
             {c.kind === "recipe" && (
-              <span className="ml-2 text-xs text-stone-400">sub-recipe</span>
+              <span className="ml-2 text-xs text-stone-400"><Tr text={"sub-recipe"} /></span>
             )}
             {c.note && <span className="block text-sm text-stone-500">{c.note}</span>}
           </span>
@@ -426,7 +407,7 @@ function ComponentList({
               {lineCosts.get(c.id)?.cost != null ? (
                 formatMoney(lineCosts.get(c.id)!.cost! * scale)
               ) : (
-                <span className="text-amber-600">no cost</span>
+                <span className="text-amber-600"><Tr text={"no cost"} /></span>
               )}
             </span>
           )}
@@ -451,7 +432,7 @@ function SizeGrid({
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-stone-100 text-left text-xs text-stone-500">
-            <th className="px-4 py-2 font-medium">Ingredient</th>
+            <th className="px-4 py-2 font-medium"><Tr text={"Ingredient"} /></th>
             {recipe.variants.map((v) => (
               <th key={v.id} className="px-3 py-2 text-right font-medium whitespace-nowrap">
                 {v.name}
@@ -483,7 +464,7 @@ function SizeGrid({
         {cost && (
           <tfoot className="border-t-2 border-stone-200 text-stone-700">
             <tr>
-              <th className="px-4 py-2 text-left font-medium">Cost per serving</th>
+              <th className="px-4 py-2 text-left font-medium"><Tr text={"Cost per serving"} /></th>
               {recipe.variants.map((v) => {
                 const vc = byVariant.get(v.id);
                 return (
@@ -495,7 +476,7 @@ function SizeGrid({
               })}
             </tr>
             <tr>
-              <th className="px-4 py-2 text-left font-medium">Menu price</th>
+              <th className="px-4 py-2 text-left font-medium"><Tr text={"Menu price"} /></th>
               {recipe.variants.map((v) => (
                 <td key={v.id} className="px-3 py-2 text-right tabular-nums">
                   {formatMoney(v.price)}
@@ -503,7 +484,7 @@ function SizeGrid({
               ))}
             </tr>
             <tr>
-              <th className="px-4 py-2 text-left font-medium">Margin</th>
+              <th className="px-4 py-2 text-left font-medium"><Tr text={"Margin"} /></th>
               {recipe.variants.map((v) => (
                 <td key={v.id} className="px-3 py-2 text-right font-semibold tabular-nums">
                   {formatPercent(byVariant.get(v.id)?.margin)}
@@ -528,22 +509,22 @@ function CostCard({
   scale: number;
   sizeName?: string;
 }) {
+  const t = useT();
   const problems = [...new Set(cost.lines.map((l) => l.problem).filter(Boolean))];
   const isBatch = recipe.type === "batch";
   const perServingLabel =
-    cost.servings > 1 ? `Cost per ${recipe.yieldUnit ?? "serving"}` : "Cost per serving";
+    cost.servings > 1 ? t("Cost per {unit}", { unit: recipe.yieldUnit ?? t("serving") }) : t("Cost per serving");
 
   return (
     <Card className="p-4 print:hidden">
       <h2 className="mb-2 flex items-baseline justify-between text-sm font-semibold text-stone-900">
-        <span className="flex items-center gap-1">Cost <InfoTip id="recipe.cost" /></span>
+        <span className="flex items-center gap-1"><Tr text={"Cost"} />{" "}<InfoTip id="recipe.cost" /></span>
         {sizeName && <span className="font-normal text-stone-500">{sizeName}</span>}
       </h2>
       <dl className="divide-y divide-stone-100 text-sm">
         {(isBatch || cost.servings > 1 || scale !== 1) && (
           <div className="flex justify-between py-1.5">
-            <dt className="text-stone-500">
-              Batch cost{scale !== 1 && ` (×${scale})`}
+            <dt className="text-stone-500"><Tr text={"Batch cost"} />{scale !== 1 && ` (×${scale})`}
             </dt>
             <dd className="font-medium text-stone-900 tabular-nums">
               {formatMoney(cost.batchCost * scale)}
@@ -552,7 +533,7 @@ function CostCard({
         )}
         {isBatch && recipe.yieldQty ? (
           <div className="flex justify-between py-1.5">
-            <dt className="text-stone-500">Per {recipe.yieldUnit ?? "batch"}</dt>
+            <dt className="text-stone-500"><Tr text={"Per"} />{" "}{recipe.yieldUnit ?? <Tr text={"batch"} />}</dt>
             <dd className="font-medium text-stone-900 tabular-nums">
               {formatMoney(cost.batchCost / recipe.yieldQty)}
             </dd>
@@ -568,35 +549,31 @@ function CostCard({
         {cost.price !== null && (
           <>
             <div className="flex justify-between py-1.5">
-              <dt className="text-stone-500">Menu price</dt>
+              <dt className="text-stone-500"><Tr text={"Menu price"} /></dt>
               <dd className="text-stone-900 tabular-nums">{formatMoney(cost.price)}</dd>
             </div>
             <div className="flex justify-between py-1.5">
-              <dt className="text-stone-500">Margin</dt>
+              <dt className="text-stone-500"><Tr text={"Margin"} /></dt>
               <dd className="font-semibold text-stone-900 tabular-nums">
                 {formatPercent(cost.margin)}
-                <span className="ml-1.5 font-normal text-stone-500">
-                  ({formatPercent(cost.costRatio)} cost)
-                </span>
+                <span className="ml-1.5 font-normal text-stone-500"><Tr text={"({costRatio} cost)"} vars={{ costRatio: formatPercent(cost.costRatio) }} /></span>
               </dd>
             </div>
           </>
         )}
       </dl>
       {!isBatch && cost.price === null && (
-        <p className="mt-2 text-xs text-stone-500">Add a menu price when editing to see margin.</p>
+        <p className="mt-2 text-xs text-stone-500"><Tr text={"Add a menu price when editing to see margin."} /></p>
       )}
       {!cost.complete && (
         <div className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          <p className="font-medium">Partial cost. Missing:</p>
+          <p className="font-medium"><Tr text={"Partial cost. Missing:"} /></p>
           <ul className="mt-1 list-disc pl-4">
             {problems.map((p) => (
               <li key={p}>{p}</li>
             ))}
           </ul>
-          <Link href="/stock/items" className="mt-1 inline-block font-medium underline">
-            Add prices in Stock
-          </Link>
+          <Link href="/stock/items" className="mt-1 inline-block font-medium underline"><Tr text={"Add prices in Stock"} /></Link>
         </div>
       )}
     </Card>

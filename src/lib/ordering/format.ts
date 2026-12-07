@@ -1,34 +1,41 @@
+import { fill, type T } from "@/i18n/translate";
 import { formatMoney } from "@/lib/money";
 import { formatShopDate } from "@/lib/playbook/time";
 import { formatNumber } from "@/lib/recipes/format";
 
-/** Plain-text order a shop can email or read over the phone. */
-export function buildOrderText(o: {
-  shopName: string;
-  vendorName: string;
-  repName: string;
-  accountNumber: string;
-  expectedDate: string | null;
-  note: string;
-  lines: { itemName: string; sku: string; packDescription: string; packsOrdered: number; packPrice: number }[];
-}): string {
+/** Plain-text order a shop can email or read over the phone, in the sender's language. */
+export function buildOrderText(
+  o: {
+    shopName: string;
+    vendorName: string;
+    repName: string;
+    accountNumber: string;
+    expectedDate: string | null;
+    note: string;
+    lines: { itemName: string; sku: string; packDescription: string; packsOrdered: number; packPrice: number }[];
+  },
+  t: T = (s, v) => fill(s, v),
+  locale?: string,
+): string {
   const lines = o.lines.filter((l) => l.packsOrdered > 0);
   const total = lines.reduce((s, l) => s + l.packsOrdered * l.packPrice, 0);
+  const first = o.repName ? o.repName.split(" ")[0] : "";
+  const intro = [t("Here's our order from {shop}", { shop: o.shopName })];
+  if (o.accountNumber) intro.push(t("(account {account})", { account: o.accountNumber }));
+  if (o.expectedDate) intro.push(t("for delivery {date}", { date: formatShopDate(o.expectedDate, { locale }) }));
   return [
-    `Hi${o.repName ? ` ${o.repName.split(" ")[0]}` : ""},`,
+    first ? t("Hi {name},", { name: first }) : t("Hi,"),
     "",
-    `Here's our order from ${o.shopName}${o.accountNumber ? ` (account ${o.accountNumber})` : ""}${
-      o.expectedDate ? ` for delivery ${formatShopDate(o.expectedDate)}` : ""
-    }:`,
+    `${intro.join(" ")}:`,
     "",
     ...lines.map(
       (l) =>
         `- ${formatNumber(l.packsOrdered)} × ${l.itemName} (${l.packDescription})${l.sku ? ` #${l.sku}` : ""}`,
     ),
     "",
-    `Estimated total: ${formatMoney(total)}`,
+    t("Estimated total: {total}", { total: formatMoney(total) }),
     ...(o.note ? ["", o.note] : []),
     "",
-    "Please confirm. Thank you!",
+    t("Please confirm. Thank you!"),
   ].join("\n");
 }

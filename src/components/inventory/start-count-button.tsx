@@ -1,5 +1,6 @@
 "use client";
 
+import { Tr } from "@/components/tr";
 import { ClipboardList } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -23,9 +24,9 @@ export function StartCountButton({ resume }: { resume: boolean }) {
           })
         }
       >
-        <ClipboardList className="size-4" /> {resume ? "Continue count" : "Start a count"}
+        <ClipboardList className="size-4" /> {resume ? <Tr text={"Continue count"} /> : <Tr text={"Start a count"} />}
       </Button>
-      {error && <span className="text-sm text-red-600">{error}</span>}
+      {error && <span className="text-sm text-red-600"><Tr text={error} /></span>}
     </>
   );
 }

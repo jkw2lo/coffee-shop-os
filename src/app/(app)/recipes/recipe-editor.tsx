@@ -1,5 +1,8 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
+import type { T } from "@/i18n/translate";
 import { InfoTip } from "@/components/info-tip";
 import {
   ArrowDown,
@@ -121,17 +124,17 @@ function parseNum(s: string): number | null {
   return Number.isFinite(n) ? n : NaN;
 }
 
-function toInput(s: State, id?: string): RecipeInput | string {
+function toInput(s: State, t: T, id?: string): RecipeInput | string {
   const yieldQty = parseNum(s.yieldQty);
   const prep = parseNum(s.prepMinutes);
-  if (Number.isNaN(yieldQty)) return "Yield must be a number.";
-  if (Number.isNaN(prep)) return "Prep time must be a number of minutes.";
+  if (Number.isNaN(yieldQty)) return t("Yield must be a number.");
+  if (Number.isNaN(prep)) return t("Prep time must be a number of minutes.");
 
   const variants: RecipeInput["variants"] = [];
   for (const v of s.variants) {
     const price = parseNum(v.price.replace(/^\$/, ""));
     if (Number.isNaN(price) || (price !== null && price < 0)) {
-      return `The price for ${v.name || "a size"} must be a dollar amount.`;
+      return t("The price for {size} must be a dollar amount.", { size: v.name || t("a size") });
     }
     variants.push({ id: v.id, name: v.name, price });
   }
@@ -139,13 +142,13 @@ function toInput(s: State, id?: string): RecipeInput | string {
   const rows = s.rows.filter((r) => r.ref || r.note || Object.values(r.amounts).some(Boolean));
   const components: RecipeInput["components"] = [];
   for (const [i, r] of rows.entries()) {
-    if (!r.ref) return `Row ${i + 1}: pick an ingredient or sub-recipe.`;
+    if (!r.ref) return t("Row {n}: pick an ingredient or sub-recipe.", { n: i + 1 });
     const [kind, refId] = r.ref.split(":");
     const amounts: Record<string, number> = {};
     for (const v of s.variants) {
       const n = parseNum(r.amounts[v.id] ?? "");
       if (n === null) continue;
-      if (Number.isNaN(n) || n < 0) return `Row ${i + 1}: amounts must be numbers.`;
+      if (Number.isNaN(n) || n < 0) return t("Row {n}: amounts must be numbers.", { n: i + 1 });
       amounts[v.id] = n;
     }
     components.push({
@@ -196,6 +199,7 @@ export function RecipeEditor({
   recipeOptions: RecipeOption[];
   categories: string[];
 }) {
+  const t = useT();
   const router = useRouter();
   const [state, setState] = useState<State>(() => initialState(recipe));
   const [items, setItems] = useState(initialItems);
@@ -278,7 +282,7 @@ export function RecipeEditor({
     e.preventDefault();
     setError(null);
     setFieldErrors({});
-    const input = toInput(state, recipe?.id);
+    const input = toInput(state, t, recipe?.id);
     if (typeof input === "string") {
       setError(input);
       return;
@@ -301,26 +305,26 @@ export function RecipeEditor({
     <form onSubmit={onSubmit} className="space-y-6 pb-24">
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+          <Tr text={error} />
         </p>
       )}
 
       {/* Basics */}
       <Card className="p-5">
-        <h2 className="mb-4 font-semibold text-stone-900">Basics</h2>
+        <h2 className="mb-4 font-semibold text-stone-900"><Tr text={"Basics"} /></h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Name" error={fieldErrors.name} className="sm:col-span-2">
+          <Field label={t("Name")} error={fieldErrors.name} className="sm:col-span-2">
             <input
               className={inputClass}
               value={state.name}
               onChange={(e) => update({ name: e.target.value })}
-              placeholder="e.g. Honey oat latte"
+              placeholder={t("e.g. Honey oat latte")}
               autoFocus={!recipe}
               required
             />
           </Field>
           <div className="sm:col-span-2">
-            <span className="mb-1 block text-sm font-medium text-stone-700">Type</span>
+            <span className="mb-1 block text-sm font-medium text-stone-700"><Tr text={"Type"} /></span>
             <div className="inline-flex rounded-lg bg-stone-100 p-1">
               {RECIPE_TYPES.map((t) => (
                 <button
@@ -335,21 +339,19 @@ export function RecipeEditor({
                       : "text-stone-600 hover:text-stone-900",
                   )}
                 >
-                  {RECIPE_TYPE_LABELS[t]}
+                  <Tr text={RECIPE_TYPE_LABELS[t]} />
                 </button>
               ))}
             </div>
-            <p className="mt-1 text-xs text-stone-500">
-              Batch recipes (syrups, cold brew, sauces) can be used inside other recipes.
-            </p>
+            <p className="mt-1 text-xs text-stone-500"><Tr text={"Batch recipes (syrups, cold brew, sauces) can be used inside other recipes."} /></p>
           </div>
-          <Field label="Category" hint="Groups recipes on the menu, e.g. Espresso, Pastry">
+          <Field label={t("Category")} hint={t("Groups recipes on the menu, e.g. Espresso, Pastry")}>
             <input
               className={inputClass}
               value={state.category}
               onChange={(e) => update({ category: e.target.value })}
               list="recipe-categories"
-              placeholder="e.g. Espresso"
+              placeholder={t("e.g. Espresso")}
             />
             <datalist id="recipe-categories">
               {categories.map((c) => (
@@ -357,54 +359,54 @@ export function RecipeEditor({
               ))}
             </datalist>
           </Field>
-          <Field label="Status">
+          <Field label={t("Status")}>
             <select
               className={inputClass}
               value={state.status}
               onChange={(e) => update({ status: e.target.value as State["status"] })}
             >
-              <option value="active">Published: visible to staff</option>
-              <option value="draft">Draft: still testing</option>
+              <option value="active">{t("Published: visible to staff")}</option>
+              <option value="draft">{t("Draft: still testing")}</option>
             </select>
           </Field>
-          <Field label="Description" className="sm:col-span-2">
+          <Field label={t("Description")} className="sm:col-span-2">
             <textarea
               className={cn(inputClass, "min-h-16")}
               value={state.description}
               onChange={(e) => update({ description: e.target.value })}
-              placeholder="One line staff and customers can read"
+              placeholder={t("One line staff and customers can read")}
               rows={2}
             />
           </Field>
           {showYield ? (
             <>
               <div className="grid grid-cols-2 gap-2">
-                <Field label="Yield" error={fieldErrors.yieldQty}>
+                <Field label={t("Yield")} error={fieldErrors.yieldQty}>
                   <input
                     className={inputClass}
                     inputMode="decimal"
                     value={state.yieldQty}
                     onChange={(e) => update({ yieldQty: e.target.value })}
-                    placeholder="e.g. 1.6"
+                    placeholder={t("e.g. 1.6")}
                   />
                 </Field>
-                <Field label="Unit">
+                <Field label={t("Unit")}>
                   <input
                     className={inputClass}
                     value={state.yieldUnit}
                     onChange={(e) => update({ yieldUnit: e.target.value })}
                     list="units"
-                    placeholder="L, each"
+                    placeholder={t("L, each")}
                   />
                 </Field>
               </div>
-              <Field label="Hands-on time (minutes)">
+              <Field label={t("Hands-on time (minutes)")}>
                 <input
                   className={inputClass}
                   inputMode="numeric"
                   value={state.prepMinutes}
                   onChange={(e) => update({ prepMinutes: e.target.value })}
-                  placeholder="e.g. 20"
+                  placeholder={t("e.g. 20")}
                 />
               </Field>
             </>
@@ -413,20 +415,15 @@ export function RecipeEditor({
               type="button"
               onClick={() => update({ yieldQty: "1", yieldUnit: "drink" })}
               className="justify-self-start text-sm font-medium text-brand-700 hover:text-brand-900"
-            >
-              + Add yield and prep time
-            </button>
+            ><Tr text={"+ Add yield and prep time"} /></button>
           )}
         </div>
       </Card>
 
       {/* Sizes */}
       <Card className="p-5">
-        <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Sizes & menu prices <InfoTip id="recipe.sizes" /></h2>
-        <p className="mb-4 text-sm text-stone-500">
-          Each size gets its own amounts below. Leave as one size if it&apos;s always made
-          the same way. Menu prices are optional and used to show margins.
-        </p>
+        <h2 className="flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Sizes & menu prices"} />{" "}<InfoTip id="recipe.sizes" /></h2>
+        <p className="mb-4 text-sm text-stone-500"><Tr text={"Each size gets its own amounts below. Leave as one size if it's always made the same way. Menu prices are optional and used to show margins."} /></p>
         <div className="flex flex-wrap items-center gap-2">
           {state.variants.map((v, i) => (
             <div
@@ -434,7 +431,7 @@ export function RecipeEditor({
               className="flex items-center rounded-lg bg-stone-100 ring-1 ring-stone-200 focus-within:ring-brand-500"
             >
               <input
-                aria-label={`Size ${i + 1} name`}
+                aria-label={t("Size {n} name", { n: i + 1 })}
                 value={v.name}
                 onChange={(e) =>
                   update((s) => ({
@@ -447,10 +444,10 @@ export function RecipeEditor({
               />
               <span className="text-sm text-stone-400">$</span>
               <input
-                aria-label={`${v.name || `Size ${i + 1}`} menu price`}
+                aria-label={t("{size} menu price", { size: v.name || t("Size {n}", { n: i + 1 }) })}
                 value={v.price}
                 inputMode="decimal"
-                placeholder="price"
+                placeholder={t("price")}
                 onChange={(e) =>
                   update((s) => ({
                     variants: s.variants.map((x) =>
@@ -464,7 +461,7 @@ export function RecipeEditor({
                 <button
                   type="button"
                   onClick={() => removeSize(v.id)}
-                  aria-label={`Remove ${v.name}`}
+                  aria-label={t("Remove {name}", { name: v.name })}
                   className="mr-1 rounded p-1 text-stone-400 hover:bg-stone-200 hover:text-stone-700"
                 >
                   <X className="size-3.5" />
@@ -482,18 +479,16 @@ export function RecipeEditor({
                   addSize(newSize);
                 }
               }}
-              placeholder="Add a size"
-              aria-label="New size name"
+              placeholder={t("Add a size")}
+              aria-label={t("New size name")}
               className={cn(inputClass, "h-9 w-32!")}
             />
-            <Button size="sm" onClick={() => addSize(newSize)} disabled={!newSize.trim()}>
-              Add
-            </Button>
+            <Button size="sm" onClick={() => addSize(newSize)} disabled={!newSize.trim()}><Tr text={"Add"} /></Button>
           </div>
         </div>
         {state.type === "drink" && (
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-stone-500">Quick add:</span>
+            <span className="text-xs text-stone-500"><Tr text={"Quick add:"} /></span>
             {DRINK_SIZE_PRESETS.filter(
               (p) => !state.variants.some((v) => v.name === p),
             ).map((p) => (
@@ -513,26 +508,23 @@ export function RecipeEditor({
       {/* Ingredients */}
       <Card className="overflow-hidden">
         <div className="p-5 pb-3">
-          <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Ingredients & packaging <InfoTip id="recipe.subRecipe" /></h2>
-          <p className="text-sm text-stone-500">
-            Leave an amount blank if that size doesn&apos;t use the item. Allergens are
-            filled in from the items you pick.
-          </p>
+          <h2 className="flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Ingredients & packaging"} />{" "}<InfoTip id="recipe.subRecipe" /></h2>
+          <p className="text-sm text-stone-500"><Tr text={"Leave an amount blank if that size doesn't use the item. Allergens are filled in from the items you pick."} /></p>
         </div>
         <div className="relative overflow-x-auto">
           <table className="w-full min-w-max text-sm">
             <thead>
               <tr className="border-y border-stone-100 bg-stone-50 text-left text-xs text-stone-500">
-                <th className="px-3 py-2 font-medium">Ingredient or sub-recipe</th>
-                <th className="px-2 py-2 font-medium">Unit</th>
+                <th className="px-3 py-2 font-medium"><Tr text={"Ingredient or sub-recipe"} /></th>
+                <th className="px-2 py-2 font-medium"><Tr text={"Unit"} /></th>
                 {state.variants.map((v) => (
                   <th key={v.id} className="px-2 py-2 font-medium whitespace-nowrap">
-                    {singleDefault ? "Amount" : v.name}
+                    {singleDefault ? <Tr text={"Amount"} /> : v.name}
                   </th>
                 ))}
-                <th className="px-2 py-2 font-medium">Note</th>
+                <th className="px-2 py-2 font-medium"><Tr text={"Note"} /></th>
                 <th className="px-2 py-2">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only"><Tr text={"Actions"} /></span>
                 </th>
               </tr>
             </thead>
@@ -541,17 +533,17 @@ export function RecipeEditor({
                 <tr key={row.id} className="align-top">
                   <td className="px-3 py-2">
                     <select
-                      aria-label={`Row ${i + 1} ingredient`}
+                      aria-label={t("Row {n} ingredient", { n: i + 1 })}
                       className={cn(inputClass, "w-56!", !row.ref && "text-stone-400")}
                       value={row.ref}
                       onChange={(e) => onPick(row, e.target.value)}
                     >
-                      <option value="">Choose…</option>
+                      <option value="">{t("Choose…")}</option>
                       {ITEM_CATEGORIES.map((cat) => {
                         const opts = items.filter((it) => it.category === cat);
                         if (!opts.length) return null;
                         return (
-                          <optgroup key={cat} label={ITEM_CATEGORY_LABELS[cat]}>
+                          <optgroup key={cat} label={t(ITEM_CATEGORY_LABELS[cat])}>
                             {opts.map((it) => (
                               <option key={it.id} value={`item:${it.id}`}>
                                 {it.name}
@@ -561,7 +553,7 @@ export function RecipeEditor({
                         );
                       })}
                       {subRecipeChoices.length > 0 && (
-                        <optgroup label="Sub-recipes">
+                        <optgroup label={t("Sub-recipes")}>
                           {subRecipeChoices.map((r) => (
                             <option key={r.id} value={`recipe:${r.id}`}>
                               {r.name}
@@ -569,12 +561,12 @@ export function RecipeEditor({
                           ))}
                         </optgroup>
                       )}
-                      <option value="__new">+ Add a new item…</option>
+                      <option value="__new">{t("+ Add a new item…")}</option>
                     </select>
                   </td>
                   <td className="px-2 py-2">
                     <input
-                      aria-label={`Row ${i + 1} unit`}
+                      aria-label={t("Row {n} unit", { n: i + 1 })}
                       className={cn(inputClass, "w-20!")}
                       value={row.unit}
                       onChange={(e) => updateRow(row.id, { unit: e.target.value })}
@@ -584,7 +576,7 @@ export function RecipeEditor({
                   {state.variants.map((v) => (
                     <td key={v.id} className="px-2 py-2">
                       <input
-                        aria-label={`Row ${i + 1} amount for ${v.name}`}
+                        aria-label={t("Row {n} amount for {size}", { n: i + 1, size: v.name })}
                         className={cn(inputClass, "w-20! text-right tabular-nums")}
                         inputMode="decimal"
                         value={row.amounts[v.id] ?? ""}
@@ -599,16 +591,16 @@ export function RecipeEditor({
                   ))}
                   <td className="px-2 py-2">
                     <input
-                      aria-label={`Row ${i + 1} note`}
+                      aria-label={t("Row {n} note", { n: i + 1 })}
                       className={cn(inputClass, "min-w-40 w-56!")}
                       value={row.note}
                       onChange={(e) => updateRow(row.id, { note: e.target.value })}
-                      placeholder="optional"
+                      placeholder={t("optional")}
                     />
                   </td>
                   <td className="px-2 py-2">
                     <RowActions
-                      label={`row ${i + 1}`}
+                      label={t("row {n}", { n: i + 1 })}
                       onUp={i > 0 ? () => update((s) => ({ rows: move(s.rows, i, -1) })) : undefined}
                       onDown={
                         i < state.rows.length - 1
@@ -633,8 +625,7 @@ export function RecipeEditor({
             size="sm"
             onClick={() => update((s) => ({ rows: [...s.rows, emptyRow()] }))}
           >
-            <Plus className="size-4" /> Add row
-          </Button>
+            <Plus className="size-4" />{" "}<Tr text={"Add row"} /></Button>
         </div>
         <datalist id="units">
           {COMMON_UNITS.map((u) => (
@@ -645,7 +636,7 @@ export function RecipeEditor({
 
       {/* Steps */}
       <Card className="p-5">
-        <h2 className="mb-4 font-semibold text-stone-900">Steps</h2>
+        <h2 className="mb-4 font-semibold text-stone-900"><Tr text={"Steps"} /></h2>
         <ol className="space-y-3">
           {state.steps.map((step, i) => (
             <li key={step.id} className="flex items-start gap-3">
@@ -654,7 +645,7 @@ export function RecipeEditor({
               </span>
               <div className="flex-1 space-y-2">
                 <textarea
-                  aria-label={`Step ${i + 1}`}
+                  aria-label={t("Step {n}", { n: i + 1 })}
                   className={cn(inputClass, "min-h-11")}
                   rows={1}
                   value={step.text}
@@ -665,10 +656,10 @@ export function RecipeEditor({
                       ),
                     }))
                   }
-                  placeholder={i === 0 ? "e.g. Pull a double shot into the cup" : ""}
+                  placeholder={i === 0 ? t("e.g. Pull a double shot into the cup") : ""}
                 />
                 <PhotoField
-                  label={`Step ${i + 1} photo`}
+                  label={t("Step {n} photo", { n: i + 1 })}
                   value={step.photo}
                   onChange={(photo) =>
                     update((s) => ({
@@ -678,7 +669,7 @@ export function RecipeEditor({
                 />
               </div>
               <RowActions
-                label={`step ${i + 1}`}
+                label={t("step {n}", { n: i + 1 })}
                 onUp={i > 0 ? () => update((s) => ({ steps: move(s.steps, i, -1) })) : undefined}
                 onDown={
                   i < state.steps.length - 1
@@ -703,22 +694,21 @@ export function RecipeEditor({
           className="mt-3"
           onClick={() => update((s) => ({ steps: [...s.steps, { id: uid(), text: "", photo: null }] }))}
         >
-          <Plus className="size-4" /> Add step
-        </Button>
+          <Plus className="size-4" />{" "}<Tr text={"Add step"} /></Button>
       </Card>
 
       {/* Notes */}
       <Card className="p-5">
         <Field
-          label="Standards & tips"
-          hint="Temperatures, quality checks, substitutions, shelf life"
+          label={t("Standards & tips")}
+          hint={t("Temperatures, quality checks, substitutions, shelf life")}
         >
           <textarea
             className={cn(inputClass, "min-h-20")}
             value={state.notes}
             onChange={(e) => update({ notes: e.target.value })}
             rows={3}
-            placeholder="e.g. Steam milk to 140–150°F. Sub any alt milk 1:1."
+            placeholder={t("e.g. Steam milk to 140–150°F. Sub any alt milk 1:1.")}
           />
         </Field>
       </Card>
@@ -728,11 +718,11 @@ export function RecipeEditor({
         <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center lg:px-6">
           {recipe && (
             <input
-              aria-label="What changed"
+              aria-label={t("What changed")}
               className={cn(inputClass, "sm:max-w-md")}
               value={state.changeNote}
               onChange={(e) => update({ changeNote: e.target.value })}
-              placeholder="What changed? e.g. Cut vanilla to 2 pumps in 12 oz"
+              placeholder={t("What changed? e.g. Cut vanilla to 2 pumps in 12 oz")}
               maxLength={300}
             />
           )}
@@ -743,19 +733,15 @@ export function RecipeEditor({
                 checked={state.notify}
                 onChange={(e) => update({ notify: e.target.checked })}
                 className="size-4 accent-brand-700"
-              />
-              Ask the team to read this change
-            </label>
+              /><Tr text={"Ask the team to read this change"} /></label>
           )}
           <div className="flex gap-2 sm:ml-auto">
             <Link
               href={recipe ? `/recipes/${recipe.id}` : "/recipes"}
               className={buttonClass("ghost")}
-            >
-              Cancel
-            </Link>
+            ><Tr text={"Cancel"} /></Link>
             <Button type="submit" variant="primary" disabled={pending}>
-              {pending ? "Saving…" : recipe ? "Save changes" : "Create recipe"}
+              {pending ? <Tr text={"Saving…"} /> : recipe ? <Tr text={"Save changes"} /> : <Tr text={"Create recipe"} />}
             </Button>
           </div>
         </div>
@@ -788,21 +774,22 @@ function RowActions({
   onDown?: () => void;
   onRemove: () => void;
 }) {
+  const t = useT();
   const btn =
     "rounded-md p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 disabled:opacity-30 disabled:hover:bg-transparent";
   return (
     <div className="flex shrink-0 items-center pt-1">
-      <button type="button" className={btn} onClick={onUp} disabled={!onUp} aria-label={`Move ${label} up`}>
+      <button type="button" className={btn} onClick={onUp} disabled={!onUp} aria-label={t("Move {label} up", { label })}>
         <ArrowUp className="size-4" />
       </button>
-      <button type="button" className={btn} onClick={onDown} disabled={!onDown} aria-label={`Move ${label} down`}>
+      <button type="button" className={btn} onClick={onDown} disabled={!onDown} aria-label={t("Move {label} down", { label })}>
         <ArrowDown className="size-4" />
       </button>
       <button
         type="button"
         className={cn(btn, "hover:text-red-600")}
         onClick={onRemove}
-        aria-label={`Remove ${label}`}
+        aria-label={t("Remove {label}", { label })}
       >
         <Trash2 className="size-4" />
       </button>
@@ -817,6 +804,7 @@ function NewItemDialog({
   onClose: () => void;
   onCreated: (item: ItemOption) => void;
 }) {
+  const t = useT();
   const [name, setName] = useState("");
   const [category, setCategory] = useState<ItemCategory>("ingredient");
   const [unit, setUnit] = useState("g");
@@ -851,25 +839,23 @@ function NewItemDialog({
         className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 id="new-item-title" className="text-lg font-semibold">
-            New item
-          </h2>
+          <h2 id="new-item-title" className="text-lg font-semibold"><Tr text={"New item"} /></h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="rounded-md p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
           >
             <X className="size-5" />
           </button>
         </div>
         <div className="space-y-4">
-          <Field label="Name">
+          <Field label={t("Name")}>
             <input
               className={inputClass}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Honey"
+              placeholder={t("e.g. Honey")}
               autoFocus
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -880,7 +866,7 @@ function NewItemDialog({
             />
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Type">
+            <Field label={t("Type")}>
               <select
                 className={inputClass}
                 value={category}
@@ -892,12 +878,12 @@ function NewItemDialog({
               >
                 {ITEM_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
-                    {ITEM_CATEGORY_LABELS[c]}
+                    {t(ITEM_CATEGORY_LABELS[c])}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="Measured in">
+            <Field label={t("Measured in")}>
               <input
                 className={inputClass}
                 value={unit}
@@ -907,9 +893,7 @@ function NewItemDialog({
             </Field>
           </div>
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-stone-700">
-              Contains allergens
-            </legend>
+            <legend className="mb-1.5 text-sm font-medium text-stone-700"><Tr text={"Contains allergens"} /></legend>
             <div className="flex flex-wrap gap-1.5">
               {ALLERGENS.map((a) => {
                 const on = allergens.includes(a);
@@ -930,19 +914,17 @@ function NewItemDialog({
                         : "bg-white text-stone-600 ring-stone-200 hover:bg-stone-50",
                     )}
                   >
-                    {a}
+                    <Tr text={a} />
                   </button>
                 );
               })}
             </div>
           </fieldset>
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-600"><Tr text={error} /></p>}
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={onClose}>
-              Cancel
-            </Button>
+            <Button variant="ghost" onClick={onClose}><Tr text={"Cancel"} /></Button>
             <Button variant="primary" onClick={submit} disabled={pending || !name.trim()}>
-              {pending ? "Adding…" : "Add item"}
+              {pending ? <Tr text={"Adding…"} /> : <Tr text={"Add item"} />}
             </Button>
           </div>
         </div>

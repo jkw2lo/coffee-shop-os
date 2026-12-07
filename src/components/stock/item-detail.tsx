@@ -1,5 +1,8 @@
 "use client";
 
+import { LocalDate } from "@/components/local-date";
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import {
   Archive,
   ArchiveRestore,
@@ -65,15 +68,13 @@ export function ItemDetailView({
   return (
     <div>
       <nav className="mb-3 flex items-center gap-1 text-sm text-stone-500">
-        <Link href="/stock/items" className="hover:text-stone-800">
-          Items
-        </Link>
+        <Link href="/stock/items" className="hover:text-stone-800"><Tr text={"Items"} /></Link>
         <ChevronRight className="size-4" />
         <span className="truncate">{item.name}</span>
       </nav>
 
       {error && (
-        <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+        <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"><Tr text={error} /></p>
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -90,19 +91,18 @@ export function ItemDetailView({
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <div className="mb-1.5 flex flex-wrap gap-1.5">
-                      <Badge tone="brand">{ITEM_CATEGORY_LABELS[item.category]}</Badge>
-                      {item.archived && <Badge>Archived</Badge>}
+                      <Badge tone="brand"><Tr text={ITEM_CATEGORY_LABELS[item.category]} /></Badge>
+                      {item.archived && <Badge><Tr text={"Archived"} /></Badge>}
                     </div>
                     <h2 className="text-2xl font-semibold tracking-tight text-stone-900">
                       {item.name}
                     </h2>
-                    <p className="mt-1 text-sm text-stone-500">Measured in {item.unit}</p>
+                    <p className="mt-1 text-sm text-stone-500"><Tr text={"Measured in {unit}"} vars={{ unit: item.unit }} /></p>
                   </div>
                   {canManage && (
                     <div className="flex gap-2">
                       <Button size="sm" onClick={() => setEditing(true)}>
-                        <Pencil className="size-4" /> Edit
-                      </Button>
+                        <Pencil className="size-4" />{" "}<Tr text={"Edit"} /></Button>
                       <Button
                         size="sm"
                         variant="ghost"
@@ -111,12 +111,10 @@ export function ItemDetailView({
                       >
                         {item.archived ? (
                           <>
-                            <ArchiveRestore className="size-4" /> Restore
-                          </>
+                            <ArchiveRestore className="size-4" />{" "}<Tr text={"Restore"} /></>
                         ) : (
                           <>
-                            <Archive className="size-4" /> Archive
-                          </>
+                            <Archive className="size-4" />{" "}<Tr text={"Archive"} /></>
                         )}
                       </Button>
                     </div>
@@ -125,15 +123,15 @@ export function ItemDetailView({
                 <div className="mt-4 flex flex-wrap items-center gap-1.5">
                   {item.allergens.length ? (
                     <>
-                      <span className="text-sm text-stone-600">Contains</span>
+                      <span className="text-sm text-stone-600"><Tr text={"Contains"} /></span>
                       {item.allergens.map((a) => (
                         <Badge key={a} tone="red">
-                          {a}
+                          <Tr text={a} />
                         </Badge>
                       ))}
                     </>
                   ) : (
-                    <span className="text-sm text-stone-500">No major allergens listed.</span>
+                    <span className="text-sm text-stone-500"><Tr text={"No major allergens listed."} /></span>
                   )}
                 </div>
                 {item.notes && (
@@ -146,39 +144,29 @@ export function ItemDetailView({
           <Card className="overflow-hidden">
             <div className="flex items-center justify-between gap-3 border-b border-stone-100 px-5 py-3">
               <div>
-                <h2 className="font-semibold text-stone-900">Vendors & prices</h2>
+                <h2 className="font-semibold text-stone-900"><Tr text={"Vendors & prices"} /></h2>
                 {showCosts && item.costExempt && (
-                  <p className="text-sm text-stone-500">
-                    Not costed: recipes count this item as free.
-                  </p>
+                  <p className="text-sm text-stone-500"><Tr text={"Not costed: recipes count this item as free."} /></p>
                 )}
                 {showCosts && !item.costExempt && costPack && (
-                  <p className="text-sm text-stone-500">
-                    Recipes use{" "}
+                  <p className="text-sm text-stone-500"><Tr text={"Recipes use"} />{" "}
                     <strong className="font-semibold text-stone-800">
                       {packUnitPrice(costPack)}
-                    </strong>{" "}
-                    from {costPack.vendorName}
-                    {item.packs.length > 1 &&
-                      (costPack.preferred ? " (preferred)" : " (cheapest)")}
+                    </strong>{" "}<Tr text={"from {vendorName}"} vars={{ vendorName: costPack.vendorName }} />{item.packs.length > 1 &&
+                      (costPack.preferred ? <Tr text={" (preferred)"} /> : <Tr text={" (cheapest)"} />)}
                     .
                   </p>
                 )}
               </div>
               {canManage && packForm === null && (
                 <Button size="sm" onClick={() => setPackForm("new")} disabled={!vendors.length}>
-                  <Plus className="size-4" /> Add vendor
-                </Button>
+                  <Plus className="size-4" />{" "}<Tr text={"Add vendor"} /></Button>
               )}
             </div>
 
             {!vendors.length && canManage && (
               <p className="px-5 py-3 text-sm text-stone-500">
-                <Link href="/stock/vendors/new" className="font-medium text-brand-700 hover:underline">
-                  Add a vendor
-                </Link>{" "}
-                first, then come back to add their price.
-              </p>
+                <Link href="/stock/vendors/new" className="font-medium text-brand-700 hover:underline"><Tr text={"Add a vendor"} /></Link>{" "}<Tr text={"first, then come back to add their price."} /></p>
             )}
 
             {packForm !== null && (
@@ -194,10 +182,7 @@ export function ItemDetailView({
             )}
 
             {item.packs.length === 0 && packForm === null ? (
-              <p className="px-5 py-6 text-sm text-stone-500">
-                No vendors yet. Add one with its pack size and price to cost recipes that use
-                this item.
-              </p>
+              <p className="px-5 py-6 text-sm text-stone-500"><Tr text={"No vendors yet. Add one with its pack size and price to cost recipes that use this item."} /></p>
             ) : (
               <ul className="divide-y divide-stone-100">
                 {item.packs.map((p) => (
@@ -237,8 +222,7 @@ export function ItemDetailView({
 
         <aside>
           <Card className="p-4">
-            <h2 className="mb-2 text-sm font-semibold text-stone-900">
-              Used in {item.usedIn.length} recipe{item.usedIn.length === 1 ? "" : "s"}
+            <h2 className="mb-2 text-sm font-semibold text-stone-900">{item.usedIn.length === 1 ? <Tr text={"Used in {length} recipe"} vars={{ length: item.usedIn.length }} /> : <Tr text={"Used in {length} recipes"} vars={{ length: item.usedIn.length }} />}
             </h2>
             {item.usedIn.length ? (
               <ul className="space-y-1">
@@ -254,12 +238,10 @@ export function ItemDetailView({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-stone-500">Not in any recipe yet.</p>
+              <p className="text-sm text-stone-500"><Tr text={"Not in any recipe yet."} /></p>
             )}
             {showCosts && item.usedIn.length > 0 && (
-              <p className="mt-3 text-xs text-stone-500">
-                A price change here updates the cost of each of these.
-              </p>
+              <p className="mt-3 text-xs text-stone-500"><Tr text={"A price change here updates the cost of each of these."} /></p>
             )}
           </Card>
         </aside>
@@ -299,8 +281,7 @@ function PackRow({
             </Link>
             {p.preferred && (
               <Badge tone="brand">
-                <Star className="mr-1 size-3 fill-current" /> Preferred
-              </Badge>
+                <Star className="mr-1 size-3 fill-current" />{" "}<Tr text={"Preferred"} /></Badge>
             )}
           </div>
           <p className="text-sm text-stone-500">
@@ -322,8 +303,7 @@ function PackRow({
             onClick={() => setShowHistory((s) => !s)}
             className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-stone-600 hover:bg-stone-100"
           >
-            <History className="size-3.5" /> Price history ({p.history.length})
-          </button>
+            <History className="size-3.5" />{" "}<Tr text={"Price history ({length})"} vars={{ length: p.history.length }} /></button>
         )}
         {canManage && (
           <>
@@ -334,24 +314,21 @@ function PackRow({
                 disabled={pending}
                 className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-stone-600 hover:bg-stone-100"
               >
-                <Star className="size-3.5" /> Make preferred
-              </button>
+                <Star className="size-3.5" />{" "}<Tr text={"Make preferred"} /></button>
             )}
             <button
               type="button"
               onClick={onEdit}
               className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-stone-600 hover:bg-stone-100"
             >
-              <Pencil className="size-3.5" /> Edit
-            </button>
+              <Pencil className="size-3.5" />{" "}<Tr text={"Edit"} /></button>
             <button
               type="button"
               onClick={onDelete}
               disabled={pending}
               className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-stone-600 hover:bg-red-50 hover:text-red-700"
             >
-              <Trash2 className="size-3.5" /> Remove
-            </button>
+              <Trash2 className="size-3.5" />{" "}<Tr text={"Remove"} /></button>
           </>
         )}
       </div>
@@ -363,11 +340,11 @@ function PackRow({
             return (
               <li key={h.recordedAt + "-" + i} className="flex justify-between gap-4 tabular-nums">
                 <span className="text-stone-500">
-                  {new Date(h.recordedAt).toLocaleDateString("en-US", {
+                  <LocalDate value={h.recordedAt} options={{
                     month: "short",
                     day: "numeric",
                     year: "numeric",
-                  })}
+                  }} />
                 </span>
                 <span>
                   {formatMoney(h.price)}
@@ -400,6 +377,7 @@ function PackForm({
   customUnits: CustomUnitRow[];
   onDone: () => void;
 }) {
+  const t = useT();
   const units = useMemo(() => customUnitMap(customUnits), [customUnits]);
   const unitChoices = useMemo(() => {
     const list = compatibleUnits(item.unit, units);
@@ -423,7 +401,7 @@ function PackForm({
     count > 0 && size > 0 ? convert(count * size, innerUnit, item.unit, units) : null;
   const preview =
     baseQty && price >= 0 && packPrice !== ""
-      ? `${formatMoneyPrecise(price / baseQty)} per ${item.unit}`
+      ? t("{price} per {unit}", { price: formatMoneyPrecise(price / baseQty), unit: item.unit })
       : null;
 
   function submit(e: React.FormEvent) {
@@ -448,10 +426,10 @@ function PackForm({
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <h3 className="font-medium text-stone-900">{pack ? "Edit vendor price" : "Add a vendor"}</h3>
-      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      <h3 className="font-medium text-stone-900">{pack ? <Tr text={"Edit vendor price"} /> : <Tr text={"Add a vendor"} />}</h3>
+      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"><Tr text={error} /></p>}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Vendor">
+        <Field label={t("Vendor")}>
           <select
             className={inputClass}
             value={vendorId}
@@ -464,15 +442,15 @@ function PackForm({
             ))}
           </select>
         </Field>
-        <Field label="Vendor item # (optional)">
+        <Field label={t("Vendor item # (optional)")}>
           <input className={inputClass} value={sku} onChange={(e) => setSku(e.target.value)} />
         </Field>
       </div>
       <div>
-        <span className="mb-1 block text-sm font-medium text-stone-700">Pack size</span>
+        <span className="mb-1 block text-sm font-medium text-stone-700"><Tr text={"Pack size"} /></span>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <input
-            aria-label="Units per pack"
+            aria-label={t("Units per pack")}
             className={cn(inputClass, "w-20! text-right")}
             inputMode="decimal"
             value={packCount}
@@ -480,15 +458,15 @@ function PackForm({
           />
           <span className="text-stone-500">×</span>
           <input
-            aria-label="Size of each unit"
+            aria-label={t("Size of each unit")}
             className={cn(inputClass, "w-24! text-right")}
             inputMode="decimal"
-            placeholder="e.g. 32"
+            placeholder={t("e.g. 32")}
             value={innerSize}
             onChange={(e) => setInnerSize(e.target.value)}
           />
           <select
-            aria-label="Unit"
+            aria-label={t("Unit")}
             className={cn(inputClass, "w-28!")}
             value={innerUnit}
             onChange={(e) => setInnerUnit(e.target.value)}
@@ -498,15 +476,13 @@ function PackForm({
             ))}
           </select>
         </div>
-        <p className="mt-1 text-xs text-stone-500">
-          e.g. a case of 12 × 32 fl oz, or 1 × 5 lb.
-          {baseQty !== null && size > 0 && (
-            <> That&apos;s {Math.round(baseQty * 100) / 100} {item.unit} per pack.</>
+        <p className="mt-1 text-xs text-stone-500"><Tr text={"e.g. a case of 12 × 32 fl oz, or 1 × 5 lb."} />{baseQty !== null && size > 0 && (
+            <>{" "}<Tr text={"That's"} />{" "}{Math.round(baseQty * 100) / 100}{" "}<Tr text={"{unit} per pack."} vars={{ unit: item.unit }} /></>
           )}
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-4">
-        <Field label="Pack price ($)">
+        <Field label={t("Pack price ($)")}>
           <input
             className={cn(inputClass, "w-32!")}
             inputMode="decimal"
@@ -523,15 +499,11 @@ function PackForm({
           checked={preferred}
           onChange={(e) => setPreferred(e.target.checked)}
           className="size-4 accent-brand-700"
-        />
-        Preferred vendor (recipes are costed with this price)
-      </label>
+        /><Tr text={"Preferred vendor (recipes are costed with this price)"} /></label>
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onDone}>
-          Cancel
-        </Button>
+        <Button variant="ghost" onClick={onDone}><Tr text={"Cancel"} /></Button>
         <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "Saving…" : "Save price"}
+          {pending ? <Tr text={"Saving…"} /> : <Tr text={"Save price"} />}
         </Button>
       </div>
     </form>

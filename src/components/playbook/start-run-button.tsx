@@ -1,5 +1,6 @@
 "use client";
 
+import { Tr } from "@/components/tr";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui";
@@ -33,9 +34,9 @@ export function StartRunButton({
           })
         }
       >
-        {pending ? "Opening…" : children}
+        {pending ? <Tr text={"Opening…"} /> : children}
       </Button>
-      {error && <span className="text-sm text-red-600">{error}</span>}
+      {error && <span className="text-sm text-red-600"><Tr text={error} /></span>}
     </>
   );
 }

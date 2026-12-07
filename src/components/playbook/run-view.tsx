@@ -1,5 +1,8 @@
 "use client";
 
+import { LocalDate, ShopDate } from "@/components/local-date";
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import {
   AlertTriangle,
   Check,
@@ -13,14 +16,10 @@ import { useOptimistic, useState, useTransition } from "react";
 import { Badge, Button, Card, cn, inputClass } from "@/components/ui";
 import { completeRun, recordResult, reopenRun } from "@/lib/playbook/actions";
 import { formatReading } from "@/lib/playbook/format";
-import { formatShopDate, isOutOfRange } from "@/lib/playbook/time";
+import { isOutOfRange } from "@/lib/playbook/time";
 import type { ChecklistItemDef, ResultRow, RunDetail } from "@/lib/playbook/types";
 
 type Patch = { done?: boolean; value?: number | null; text?: string; note?: string };
-
-function timeOf(ms: number) {
-  return new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-}
 
 function rangeText(i: Pick<ChecklistItemDef, "min" | "max" | "unit">) {
   if (i.min !== null && i.max !== null) {
@@ -40,6 +39,7 @@ export function RunView({
   canReopen: boolean;
   userName: string;
 }) {
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [results, applyOptimistic] = useOptimistic(
@@ -100,9 +100,7 @@ export function RunView({
   return (
     <div className="mx-auto max-w-3xl">
       <nav className="mb-3 flex items-center gap-1 text-sm text-stone-500">
-        <Link href="/playbook" className="hover:text-stone-800">
-          Today
-        </Link>
+        <Link href="/playbook" className="hover:text-stone-800"><Tr text={"Today"} /></Link>
         <ChevronRight className="size-4" />
         <span>{run.checklist.name}</span>
       </nav>
@@ -112,23 +110,21 @@ export function RunView({
           <h2 className="text-2xl font-semibold tracking-tight text-stone-900">
             {run.checklist.name}
           </h2>
-          <p className="text-stone-500">{formatShopDate(run.date, { year: true })}</p>
+          <p className="text-stone-500"><ShopDate date={run.date} year /></p>
         </div>
         {signedOff ? (
           <Badge tone="green" className="px-3 py-1 text-sm">
-            <CircleCheck className="mr-1.5 size-4" /> Signed off by {run.completedBy} at{" "}
-            {timeOf(run.completedAt!)}
+            <CircleCheck className="mr-1.5 size-4" />{" "}<Tr text={"Signed off by {completedBy} at"} vars={{ completedBy: run.completedBy }} />{" "}
+            <LocalDate value={run.completedAt!} kind="time" />
           </Badge>
         ) : (
-          <span className="text-sm font-medium text-stone-600 tabular-nums">
-            {doneCount} of {items.length} done
-          </span>
+          <span className="text-sm font-medium text-stone-600 tabular-nums"><Tr text={"{doneCount} of {length} done"} vars={{ doneCount, length: items.length }} /></span>
         )}
       </header>
 
       {error && (
         <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+          <Tr text={error} />
         </p>
       )}
 
@@ -147,9 +143,7 @@ export function RunView({
       <div className="sticky bottom-16 mt-4 rounded-xl bg-white/95 p-4 ring-1 ring-stone-200 backdrop-blur lg:bottom-4">
         {signedOff ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-stone-600">
-              This checklist is locked. Corrections need a manager to reopen it.
-            </p>
+            <p className="text-sm text-stone-600"><Tr text={"This checklist is locked. Corrections need a manager to reopen it."} /></p>
             {canReopen && (
               <Button
                 variant="secondary"
@@ -161,18 +155,17 @@ export function RunView({
                   })
                 }
               >
-                <LockOpen className="size-4" /> Reopen
-              </Button>
+                <LockOpen className="size-4" />{" "}<Tr text={"Reopen"} /></Button>
             )}
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-stone-600">
               {missingRequired.length
-                ? `${missingRequired.length} required item${missingRequired.length > 1 ? "s" : ""} left`
+                ? t(missingRequired.length === 1 ? "{n} required item left" : "{n} required items left", { n: missingRequired.length })
                 : unexplained.length
-                  ? "Explain each out-of-range reading to sign off"
-                  : "Everything's done"}
+                  ? <Tr text={"Explain each out-of-range reading to sign off"} />
+                  : <Tr text={"Everything's done"} />}
             </p>
             <Button
               variant="primary"
@@ -180,8 +173,7 @@ export function RunView({
               onClick={signOff}
               disabled={pending || missingRequired.length > 0 || unexplained.length > 0}
             >
-              <Check className="size-5" /> Sign off
-            </Button>
+              <Check className="size-5" />{" "}<Tr text={"Sign off"} /></Button>
           </div>
         )}
       </div>
@@ -200,6 +192,7 @@ function ItemRow({
   disabled: boolean;
   onSave: (patch: Patch) => void;
 }) {
+  const t = useT();
   const done = result?.done ?? false;
   const flagged = result?.outOfRange ?? false;
   // Remount inputs when the saved value changes, e.g. another device edited it.
@@ -212,16 +205,15 @@ function ItemRow({
           href={`/playbook/procedures/${item.sopId}`}
           target="_blank"
           className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
-        >
-          How to <ExternalLink className="size-3" />
+        ><Tr text={"How to"} />{" "}<ExternalLink className="size-3" />
         </Link>
       )}
       {result?.done && result.recordedBy && (
         <span className="text-xs text-stone-400">
-          {result.recordedBy} · {timeOf(result.recordedAt)}
+          {result.recordedBy} · <LocalDate value={result.recordedAt} kind="time" />
         </span>
       )}
-      {!item.required && <span className="text-xs text-stone-400">optional</span>}
+      {!item.required && <span className="text-xs text-stone-400"><Tr text={"optional"} /></span>}
     </>
   );
 
@@ -277,7 +269,7 @@ function ItemRow({
           <span className="block text-stone-900">{item.label}</span>
           {(item.kind === "temperature" || item.kind === "number") && (
             <span className={cn("text-xs", flagged ? "font-medium text-red-700" : "text-stone-500")}>
-              {flagged ? "Out of range · " : ""}
+              {flagged ? <Tr text={"Out of range · "} /> : ""}
               {rangeText(item)}
             </span>
           )}
@@ -322,14 +314,12 @@ function ItemRow({
       )}
       {flagged && (
         <div className="mt-2 pl-12">
-          <label className="mb-1 block text-xs font-medium text-red-800">
-            What did you do about it?
-          </label>
+          <label className="mb-1 block text-xs font-medium text-red-800"><Tr text={"What did you do about it?"} /></label>
           <input
             key={`note-${version}`}
             disabled={disabled}
             defaultValue={result?.note ?? ""}
-            placeholder="e.g. Moved milk to the walk-in, called the fridge tech"
+            placeholder={t("e.g. Moved milk to the walk-in, called the fridge tech")}
             onBlur={(e) => {
               if (e.currentTarget.value !== (result?.note ?? "")) onSave({ note: e.currentTarget.value });
             }}

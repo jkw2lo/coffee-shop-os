@@ -1,5 +1,7 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ITEM_CATEGORIES, type ItemCategory } from "@/db/schema";
@@ -28,6 +30,7 @@ export function ItemForm({
   onCancel?: () => void;
   onSaved?: (id: string) => void;
 }) {
+  const t = useT();
   const router = useRouter();
   const [v, setV] = useState<ItemFormValues>(
     initial ?? {
@@ -63,21 +66,21 @@ export function ItemForm({
     <form onSubmit={submit} className="space-y-4">
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error}
+          <Tr text={error} />
         </p>
       )}
-      <Field label="Name" error={fieldErrors.name}>
+      <Field label={t("Name")} error={fieldErrors.name}>
         <input
           className={inputClass}
           value={v.name}
           onChange={(e) => setV({ ...v, name: e.target.value })}
-          placeholder="e.g. Oat milk"
+          placeholder={t("e.g. Oat milk")}
           autoFocus={!initial}
           required
         />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Type">
+        <Field label={t("Type")}>
           <select
             className={inputClass}
             value={v.category}
@@ -92,14 +95,14 @@ export function ItemForm({
           >
             {ITEM_CATEGORIES.map((c) => (
               <option key={c} value={c}>
-                {ITEM_CATEGORY_LABELS[c]}
+                {t(ITEM_CATEGORY_LABELS[c])}
               </option>
             ))}
           </select>
         </Field>
         <Field
-          label="Measured in"
-          hint="The unit recipes and counts use. Weights in g, liquids in ml."
+          label={t("Measured in")}
+          hint={t("The unit recipes and counts use. Weights in g, liquids in ml.")}
           error={fieldErrors.unit}
         >
           <input
@@ -116,12 +119,10 @@ export function ItemForm({
         </Field>
       </div>
       <fieldset>
-        <legend className="mb-1.5 text-sm font-medium text-stone-700">
-          Contains allergens
-        </legend>
+        <legend className="mb-1.5 text-sm font-medium text-stone-700"><Tr text={"Contains allergens"} /></legend>
         <AllergenPicker value={v.allergens} onChange={(allergens) => setV({ ...v, allergens })} />
       </fieldset>
-      <Field label="Notes" hint="Storage, shelf life, substitutes">
+      <Field label={t("Notes")} hint={t("Storage, shelf life, substitutes")}>
         <textarea
           className={cn(inputClass, "min-h-16")}
           rows={2}
@@ -136,22 +137,15 @@ export function ItemForm({
           onChange={(e) => setV({ ...v, costExempt: e.target.checked })}
           className="mt-0.5 size-4 accent-brand-700"
         />
-        <span>
-          Don&apos;t cost this item
-          <span className="block text-xs text-stone-500">
-            For things you don&apos;t buy per unit, like tap water or ice from your own
-            machine. Recipes count it as free.
-          </span>
+        <span><Tr text={"Don't cost this item"} /><span className="block text-xs text-stone-500"><Tr text={"For things you don't buy per unit, like tap water or ice from your own machine. Recipes count it as free."} /></span>
         </span>
       </label>
       <div className="flex justify-end gap-2">
         {onCancel && (
-          <Button variant="ghost" onClick={onCancel}>
-            Cancel
-          </Button>
+          <Button variant="ghost" onClick={onCancel}><Tr text={"Cancel"} /></Button>
         )}
         <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "Saving…" : initial ? "Save item" : "Create item"}
+          {pending ? <Tr text={"Saving…"} /> : initial ? <Tr text={"Save item"} /> : <Tr text={"Create item"} />}
         </Button>
       </div>
     </form>

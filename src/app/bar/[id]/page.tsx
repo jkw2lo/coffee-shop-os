@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { barOrder } from "@/lib/recipes/order";
@@ -7,7 +8,7 @@ import { BarRecipe } from "./bar-recipe";
 export default function BarRecipePage({ params }: PageProps<"/bar/[id]">) {
   return (
     <Suspense
-      fallback={<div className="p-8 text-2xl text-brand-200/60">Loading…</div>}
+      fallback={<div className="p-8 text-2xl text-brand-200/60"><Tr text={"Loading…"} /></div>}
     >
       <Loader params={params} />
     </Suspense>

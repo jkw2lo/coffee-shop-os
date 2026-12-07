@@ -1,3 +1,6 @@
+import { getT, getLocale } from "@/i18n/server";
+import { formatClock } from "@/i18n/translate";
+import { Tr } from "@/components/tr";
 import { InfoTip } from "@/components/info-tip";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -16,6 +19,8 @@ import { StartRunButton } from "./start-run-button";
  * Renders at request time: it depends on the clock and on fresh runs.
  */
 export async function TodayChecklists({ compact = false }: { compact?: boolean }) {
+  const t = await getT();
+  const locale = await getLocale();
   await connection();
   const now = shopNow(await getShopTimezone());
   const [all, runs] = await Promise.all([
@@ -29,11 +34,8 @@ export async function TodayChecklists({ compact = false }: { compact?: boolean }
 
   if (todays.length === 0) {
     return (
-      <Card className="p-5 text-sm text-stone-500">
-        No checklists scheduled for today.{" "}
-        <Link href="/playbook/checklists" className="font-medium text-brand-700 hover:underline">
-          Set one up
-        </Link>
+      <Card className="p-5 text-sm text-stone-500"><Tr text={"No checklists scheduled for today."} />{" "}
+        <Link href="/playbook/checklists" className="font-medium text-brand-700 hover:underline"><Tr text={"Set one up"} /></Link>
       </Card>
     );
   }
@@ -48,8 +50,7 @@ export async function TodayChecklists({ compact = false }: { compact?: boolean }
   return (
     <div>
       {!compact && (
-        <p className="mb-3 text-sm text-stone-600">
-          {formatShopDate(now.date)} · {doneCount} of {rows.length} done <InfoTip id="playbook.today" />
+        <p className="mb-3 text-sm text-stone-600"><Tr text={"{date} · {doneCount} of {length} done"} vars={{ date: formatShopDate(now.date, { locale }), doneCount, length: rows.length }} />{" "}<InfoTip id="playbook.today" />
         </p>
       )}
       <ul className={cn("grid gap-3", !compact && "md:grid-cols-2")}>
@@ -71,10 +72,10 @@ export async function TodayChecklists({ compact = false }: { compact?: boolean }
                     <p className="font-semibold text-stone-900">{c.name}</p>
                     <p className="text-sm text-stone-500">
                       {status === "done" && run?.completedAt
-                        ? `Signed off by ${run.completedBy} at ${new Date(run.completedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`
+                        ? t("Signed off by {name} at {time}", { name: run.completedBy, time: formatClock(locale, run.completedAt) })
                         : c.windowEnd
-                          ? `Finish by ${formatTime(c.windowEnd)}`
-                          : describeSchedule(c)}
+                          ? t("Finish by {time}", { time: formatTime(c.windowEnd, t) })
+                          : describeSchedule(c, t)}
                     </p>
                   </div>
                   <RunStatusBadge status={status} />
@@ -87,16 +88,12 @@ export async function TodayChecklists({ compact = false }: { compact?: boolean }
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <p className="mt-1 text-xs text-stone-500">
-                      {done} of {total} items
-                    </p>
+                    <p className="mt-1 text-xs text-stone-500"><Tr text={"{done} of {total} items"} vars={{ done, total }} /></p>
                   </div>
                 )}
                 {run && run.outOfRange.length > 0 && (
                   <p className="mt-2 flex items-center gap-1.5 text-sm text-red-700">
-                    <AlertTriangle className="size-4" />
-                    {run.outOfRange.length} reading{run.outOfRange.length > 1 ? "s" : ""} out of range
-                  </p>
+                    <AlertTriangle className="size-4" />{run.outOfRange.length > 1 ? <Tr text={"{length} readings"} vars={{ length: run.outOfRange.length }} /> : <Tr text={"{length} reading"} vars={{ length: run.outOfRange.length }} />}{" "}<Tr text={"out of range"} /></p>
                 )}
                 <div className="mt-auto flex items-center gap-2 pt-3">
                   {run ? (
@@ -105,16 +102,14 @@ export async function TodayChecklists({ compact = false }: { compact?: boolean }
                       variant={status === "done" ? "secondary" : "primary"}
                       size="sm"
                     >
-                      {status === "done" ? "View" : "Continue"} <ArrowRight className="size-4" />
+                      {status === "done" ? <Tr text={"View"} /> : <Tr text={"Continue"} />} <ArrowRight className="size-4" />
                     </LinkButton>
                   ) : (
                     <StartRunButton
                       checklistId={c.id}
                       size="sm"
                       variant={status === "upcoming" ? "secondary" : "primary"}
-                    >
-                      Start
-                    </StartRunButton>
+                    ><Tr text={"Start"} /></StartRunButton>
                   )}
                 </div>
               </Card>

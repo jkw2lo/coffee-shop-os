@@ -1,7 +1,10 @@
 "use client";
 
+import { LocalDate } from "@/components/local-date";
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Badge, cn, EmptyState } from "@/components/ui";
 import { formatCount, STATUS_LABEL, STATUS_TONE } from "@/lib/inventory/format";
 import type { StockStatus } from "@/lib/inventory/levels";
@@ -9,27 +12,19 @@ import type { StockRow, StorageAreaRow } from "@/lib/inventory/types";
 
 type Filter = "all" | "attention" | StockStatus;
 
-function shortDate(ms: number | null) {
-  if (!ms) return "Never";
-  return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
 export function StockTable({ rows, areas }: { rows: StockRow[]; areas: StorageAreaRow[] }) {
+  const t = useT();
   const tracked = rows.filter((r) => r.tracked);
   const needs = tracked.filter((r) => r.status === "low" || r.status === "out");
   const [filter, setFilter] = useState<Filter>(needs.length ? "attention" : "all");
   const [area, setArea] = useState("all");
 
-  const shown = useMemo(
-    () =>
-      tracked.filter((r) => {
-        if (area !== "all" && (r.storageAreaId ?? "none") !== area) return false;
-        if (filter === "all") return true;
-        if (filter === "attention") return r.status === "low" || r.status === "out";
-        return r.status === filter;
-      }),
-    [tracked, filter, area],
-  );
+  const shown = tracked.filter((r) => {
+    if (area !== "all" && (r.storageAreaId ?? "none") !== area) return false;
+    if (filter === "all") return true;
+    if (filter === "attention") return r.status === "low" || r.status === "out";
+    return r.status === filter;
+  });
 
   const chips: { key: Filter; label: string; count: number }[] = [
     { key: "attention", label: "Needs ordering", count: needs.length },
@@ -53,45 +48,45 @@ export function StockTable({ rows, areas }: { rows: StockRow[]; areas: StorageAr
                 filter === c.key ? "bg-white text-stone-900 shadow-sm" : "text-stone-600 hover:text-stone-900",
               )}
             >
-              {c.label}
+              {t(c.label)}
               <span className="ml-1.5 text-stone-400">{c.count}</span>
             </button>
           ))}
         </div>
         {areas.length > 0 && (
           <select
-            aria-label="Storage area"
+            aria-label={t("Storage area")}
             value={area}
             onChange={(e) => setArea(e.target.value)}
             className="h-10 rounded-lg bg-white px-3 text-sm ring-1 ring-stone-300 md:ml-auto"
           >
-            <option value="all">All areas</option>
+            <option value="all">{t("All areas")}</option>
             {areas.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>
             ))}
-            <option value="none">No area</option>
+            <option value="none">{t("No area")}</option>
           </select>
         )}
       </div>
 
       {shown.length === 0 ? (
         <EmptyState
-          title={filter === "attention" ? "Nothing below par" : "No items match"}
-          description={filter === "attention" ? "Everything counted is at or above par." : undefined}
+          title={filter === "attention" ? t("Nothing below par") : t("No items match")}
+          description={filter === "attention" ? t("Everything counted is at or above par.") : undefined}
         />
       ) : (
         <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-stone-200">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-stone-100 bg-stone-50 text-left text-xs text-stone-500">
-                <th className="px-4 py-2.5 font-medium">Item</th>
-                <th className="px-3 py-2.5 text-right font-medium">On hand</th>
-                <th className="px-3 py-2.5 text-right font-medium">Par</th>
-                <th className="px-3 py-2.5 font-medium">Status</th>
-                <th className="px-3 py-2.5 font-medium">Vendor</th>
-                <th className="px-4 py-2.5 text-right font-medium">Counted</th>
+                <th className="px-4 py-2.5 font-medium"><Tr text={"Item"} /></th>
+                <th className="px-3 py-2.5 text-right font-medium"><Tr text={"On hand"} /></th>
+                <th className="px-3 py-2.5 text-right font-medium"><Tr text={"Par"} /></th>
+                <th className="px-3 py-2.5 font-medium"><Tr text={"Status"} /></th>
+                <th className="px-3 py-2.5 font-medium"><Tr text={"Vendor"} /></th>
+                <th className="px-4 py-2.5 text-right font-medium"><Tr text={"Counted"} /></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -104,7 +99,7 @@ export function StockTable({ rows, areas }: { rows: StockRow[]; areas: StorageAr
                     >
                       {r.name}
                     </Link>
-                    <span className="block text-xs text-stone-400">{r.storageAreaName ?? "No area"}</span>
+                    <span className="block text-xs text-stone-400">{r.storageAreaName ?? <Tr text={"No area"} />}</span>
                   </td>
                   <td className="px-3 py-2.5 text-right font-medium whitespace-nowrap tabular-nums">
                     {formatCount(r.onHandBase, r.countFactor, r.countUnit)}
@@ -113,11 +108,11 @@ export function StockTable({ rows, areas }: { rows: StockRow[]; areas: StorageAr
                     {r.parLevel === null ? "—" : `${r.parLevel} ${r.countUnit}`}
                   </td>
                   <td className="px-3 py-2.5">
-                    <Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+                    <Badge tone={STATUS_TONE[r.status]}><Tr text={STATUS_LABEL[r.status]} /></Badge>
                   </td>
                   <td className="px-3 py-2.5 text-stone-600">{r.costPack?.vendorName ?? "—"}</td>
                   <td className="px-4 py-2.5 text-right whitespace-nowrap text-stone-500">
-                    {shortDate(r.countedAt)}
+                    {r.countedAt ? <LocalDate value={r.countedAt} /> : <Tr text={"Never"} />}
                   </td>
                 </tr>
               ))}
@@ -125,10 +120,7 @@ export function StockTable({ rows, areas }: { rows: StockRow[]; areas: StorageAr
           </table>
         </div>
       )}
-      <p className="mt-2 text-xs text-stone-500">
-        On hand is estimated from the last count, plus deliveries received, minus waste
-        logged and what imported sales used since.
-      </p>
+      <p className="mt-2 text-xs text-stone-500"><Tr text={"On hand is estimated from the last count, plus deliveries received, minus waste logged and what imported sales used since."} /></p>
     </div>
   );
 }

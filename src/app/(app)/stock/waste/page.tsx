@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -22,6 +23,7 @@ export default function WastePage() {
 }
 
 async function Waste() {
+  const t = await getT();
   await connection();
   const loc = await getMainLocation();
   const today = shopNow(loc.timezone).date;
@@ -62,7 +64,7 @@ async function Waste() {
       .filter((r) => r.type === "batch")
       .map((r) => ({
         value: `recipe:${r.id}`,
-        label: `${r.name} (batch)`,
+        label: `${r.name} (${t("batch")})`,
         group: "Recipes" as const,
         units: ["batch"],
       })),

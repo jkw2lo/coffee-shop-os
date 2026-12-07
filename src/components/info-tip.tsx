@@ -3,6 +3,7 @@
 import { Info } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { HELP, type HelpId } from "@/lib/help";
 
 /**
@@ -10,7 +11,8 @@ import { HELP, type HelpId } from "@/lib/help";
  * and on tap for touch screens; Escape or tapping elsewhere closes it.
  */
 export function InfoTip({ id, className }: { id: HelpId; className?: string }) {
-  const help = HELP[id];
+  const t = useT();
+  const help = { title: t(HELP[id].title), body: t(HELP[id].body) };
   const [open, setOpen] = useState(false);
   const [alignRight, setAlignRight] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
@@ -46,7 +48,7 @@ export function InfoTip({ id, className }: { id: HelpId; className?: string }) {
     >
       <button
         type="button"
-        aria-label={`About ${help.title}`}
+        aria-label={t("About {title}", { title: help.title })}
         aria-describedby={open ? tipId : undefined}
         aria-expanded={open}
         onFocus={show}

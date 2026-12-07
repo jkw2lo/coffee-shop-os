@@ -1,5 +1,7 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { AlertCircle, Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -18,6 +20,7 @@ export function ItemTable({
   items: ItemListEntry[];
   showCosts: boolean;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [showArchived, setShowArchived] = useState(false);
@@ -41,7 +44,7 @@ export function ItemTable({
     { key: "all", label: "All", count: live.length },
     ...ITEM_CATEGORIES.map((c) => ({
       key: c as Filter,
-      label: ITEM_CATEGORY_LABELS[c],
+      label: t(ITEM_CATEGORY_LABELS[c]),
       count: live.filter((i) => i.category === c).length,
     })),
     ...(showCosts
@@ -57,11 +60,7 @@ export function ItemTable({
           onClick={() => setFilter("unpriced")}
           className="mb-4 flex w-full items-center gap-2 rounded-lg bg-amber-50 px-4 py-3 text-left text-sm text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100/70"
         >
-          <AlertCircle className="size-4 shrink-0" />
-          {unpricedUsed} item{unpricedUsed > 1 ? "s are" : " is"} used in recipes but
-          {unpricedUsed > 1 ? " have" : " has"} no price, so those recipes can&apos;t be
-          fully costed.
-          <span className="ml-auto font-medium">Show</span>
+          <AlertCircle className="size-4 shrink-0" />{unpricedUsed === 1 ? <Tr text={"{n} item is used in recipes but has no price, so those recipes can't be fully costed."} vars={{ n: unpricedUsed }} /> : <Tr text={"{n} items are used in recipes but have no price, so those recipes can't be fully costed."} vars={{ n: unpricedUsed }} />}<span className="ml-auto font-medium"><Tr text={"Show"} /></span>
         </button>
       )}
 
@@ -72,8 +71,8 @@ export function ItemTable({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search items or vendors"
-            aria-label="Search items"
+            placeholder={t("Search items or vendors")}
+            aria-label={t("Search items")}
             className={cn(inputClass, "h-10 pl-9")}
           />
         </div>
@@ -91,7 +90,7 @@ export function ItemTable({
                   : "text-stone-600 hover:text-stone-900",
               )}
             >
-              {f.label}
+              {t(f.label)}
               <span className="ml-1.5 text-stone-400">{f.count}</span>
             </button>
           ))}
@@ -103,29 +102,28 @@ export function ItemTable({
               checked={showArchived}
               onChange={(e) => setShowArchived(e.target.checked)}
               className="size-4 accent-brand-700"
-            />
-            Archived ({items.length - live.length})
+            /><Tr text={"Archived ("} />{items.length - live.length})
           </label>
         )}
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState title="No items match" description="Try a different search or filter." />
+        <EmptyState title={t("No items match")} description={t("Try a different search or filter.")} />
       ) : (
         <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-stone-200">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="border-b border-stone-100 bg-stone-50 text-left text-xs text-stone-500">
-                <th className="px-4 py-2.5 font-medium">Item</th>
-                <th className="px-3 py-2.5 font-medium">Vendor</th>
-                <th className="px-3 py-2.5 font-medium">Pack</th>
+                <th className="px-4 py-2.5 font-medium"><Tr text={"Item"} /></th>
+                <th className="px-3 py-2.5 font-medium"><Tr text={"Vendor"} /></th>
+                <th className="px-3 py-2.5 font-medium"><Tr text={"Pack"} /></th>
                 {showCosts && (
                   <>
-                    <th className="px-3 py-2.5 text-right font-medium">Pack price</th>
-                    <th className="px-3 py-2.5 text-right font-medium">Unit price</th>
+                    <th className="px-3 py-2.5 text-right font-medium"><Tr text={"Pack price"} /></th>
+                    <th className="px-3 py-2.5 text-right font-medium"><Tr text={"Unit price"} /></th>
                   </>
                 )}
-                <th className="px-4 py-2.5 text-right font-medium">Recipes</th>
+                <th className="px-4 py-2.5 text-right font-medium"><Tr text={"Recipes"} /></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -139,8 +137,7 @@ export function ItemTable({
                       {i.name}
                     </Link>
                     <span className="block text-xs text-stone-400">
-                      {ITEM_CATEGORY_LABELS[i.category]} · measured in {i.unit}
-                    </span>
+                      <Tr text={ITEM_CATEGORY_LABELS[i.category]} />{" "}<Tr text={"· measured in {unit}"} vars={{ unit: i.unit }} /></span>
                   </td>
                   <td className="px-3 py-2.5 text-stone-600">
                     {i.costPack ? (
@@ -165,9 +162,9 @@ export function ItemTable({
                         {i.costPack ? (
                           formatMoney(i.costPack.packPrice)
                         ) : i.costExempt ? (
-                          <Badge>Not costed</Badge>
+                          <Badge><Tr text={"Not costed"} /></Badge>
                         ) : (
-                          <Badge tone="amber">No price</Badge>
+                          <Badge tone="amber"><Tr text={"No price"} /></Badge>
                         )}
                       </td>
                       <td className="px-3 py-2.5 text-right whitespace-nowrap text-stone-600 tabular-nums">

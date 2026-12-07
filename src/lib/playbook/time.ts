@@ -58,9 +58,9 @@ export function weekdayOf(date: string): Weekday {
 }
 
 /** "2026-12-06" → "Sun, Dec 6". */
-export function formatShopDate(date: string, opts: { year?: boolean } = {}): string {
+export function formatShopDate(date: string, opts: { year?: boolean; locale?: string } = {}): string {
   const [y, m, d] = date.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", {
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(opts.locale === "zh-CN" ? "zh-CN" : "en-US", {
     timeZone: "UTC",
     weekday: "short",
     month: "short",

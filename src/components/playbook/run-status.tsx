@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import { Badge } from "@/components/ui";
 import type { ChecklistStatus } from "@/lib/playbook/time";
 
@@ -18,5 +19,5 @@ const TONE = {
 } as const;
 
 export function RunStatusBadge({ status }: { status: ChecklistStatus }) {
-  return <Badge tone={TONE[status]}>{LABEL[status]}</Badge>;
+  return <Badge tone={TONE[status]}><Tr text={LABEL[status]} /></Badge>;
 }

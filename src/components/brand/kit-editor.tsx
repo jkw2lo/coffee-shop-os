@@ -1,5 +1,7 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { Check, ImageUp, Wand2, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { InfoTip } from "@/components/info-tip";
@@ -37,6 +39,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 }
 
 export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved: boolean; owner: string }) {
+  const t = useT();
   const [kit, setKit] = useState(initial);
   const [dirty, setDirty] = useState(!saved);
   const [pending, startTransition] = useTransition();
@@ -81,40 +84,38 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
   return (
     <div className="grid gap-6 pb-24 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-5">
-        <p className="flex items-center gap-1.5 text-sm text-stone-600">
-          Set these once and every cup, bag, card and sign uses them. <InfoTip id="brand.kit" />
+        <p className="flex items-center gap-1.5 text-sm text-stone-600"><Tr text={"Set these once and every cup, bag, card and sign uses them."} />{" "}<InfoTip id="brand.kit" />
         </p>
 
-        <Section title="Name">
+        <Section title={t("Name")}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextInput label="Shop name" value={kit.name} max={60} onChange={(v) => update({ name: v })} />
+            <TextInput label={t("Shop name")} value={kit.name} max={60} onChange={(v) => update({ name: v })} />
             <TextInput
-              label="Tagline"
+              label={t("Tagline")}
               value={kit.tagline}
               max={80}
-              placeholder="Small-batch coffee, big hellos"
-              hint="Shows on cups, bags and cards."
+              placeholder={t("Small-batch coffee, big hellos")}
+              hint={t("Shows on cups, bags and cards.")}
               onChange={(v) => update({ tagline: v })}
             />
           </div>
         </Section>
 
-        <Section title="Logo" hint="Already have one? Upload it. If not, make a simple one here; you can swap it later.">
+        <Section title={t("Logo")} hint={t("Already have one? Upload it. If not, make a simple one here; you can swap it later.")}>
           <div className="flex gap-2">
             <Button
               size="sm"
               variant={kit.logo.source === "made" ? "primary" : "secondary"}
               onClick={() => update({ logo: { source: "made", made: kit.logo.made } })}
             >
-              <Wand2 className="size-4" /> Make one
-            </Button>
+              <Wand2 className="size-4" />{" "}<Tr text={"Make one"} /></Button>
             <label
               className={cn(
                 "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm font-medium ring-1 ring-inset",
                 kit.logo.source === "upload" ? "bg-brand-800 text-white ring-brand-800" : "bg-white text-stone-800 ring-stone-300 hover:bg-stone-50",
               )}
             >
-              <ImageUp className="size-4" /> {uploading ? "Uploading…" : "Upload my logo"}
+              <ImageUp className="size-4" /> {uploading ? <Tr text={"Uploading…"} /> : <Tr text={"Upload my logo"} />}
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -135,20 +136,19 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
                 <Logo kit={kit} className="size-full" />
               </div>
               <div className="text-sm text-stone-600">
-                <p>A PNG with a transparent background works best on coloured cups and bags.</p>
+                <p><Tr text={"A PNG with a transparent background works best on coloured cups and bags."} /></p>
                 <button
                   type="button"
                   className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-red-700"
                   onClick={() => update({ logo: { source: "made", made: kit.logo.made } })}
                 >
-                  <X className="size-4" /> Remove and use a made logo
-                </button>
+                  <X className="size-4" />{" "}<Tr text={"Remove and use a made logo"} /></button>
               </div>
             </div>
           ) : (
             <>
               <fieldset>
-                <legend className="mb-2 text-sm font-medium text-stone-700">Style</legend>
+                <legend className="mb-2 text-sm font-medium text-stone-700"><Tr text={"Style"} /></legend>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                   {LOGO_STYLES.map((style) => (
                     <button
@@ -167,19 +167,19 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
                           className="max-h-full w-full"
                         />
                       </span>
-                      {LOGO_STYLE_LABELS[style]}
+                      <Tr text={LOGO_STYLE_LABELS[style]} />
                     </button>
                   ))}
                 </div>
               </fieldset>
               <fieldset>
-                <legend className="mb-2 text-sm font-medium text-stone-700">Icon</legend>
+                <legend className="mb-2 text-sm font-medium text-stone-700"><Tr text={"Icon"} /></legend>
                 <div className="flex flex-wrap gap-2">
                   {LOGO_ICONS.map((icon) => (
                     <button
                       key={icon}
                       type="button"
-                      aria-label={icon === "none" ? "No icon" : `${icon} icon`}
+                      aria-label={icon === "none" ? t("No icon") : `${icon} icon`}
                       aria-pressed={kit.logo.made.icon === icon}
                       onClick={() => updateMade({ icon })}
                       className={cn(
@@ -188,7 +188,7 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
                       )}
                     >
                       {icon === "none" ? (
-                        <span className="text-xs text-stone-500">None</span>
+                        <span className="text-xs text-stone-500"><Tr text={"None"} /></span>
                       ) : (
                         <svg viewBox="0 0 100 100" className="size-8">
                           <IconArt icon={icon} color={kit.colors.primary} weight={7} />
@@ -199,19 +199,19 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
                 </div>
               </fieldset>
               <div className="grid gap-4 sm:grid-cols-3">
-                <TextInput label="Logo text" value={kit.logo.made.text} max={40} onChange={(v) => updateMade({ text: v })} />
+                <TextInput label={t("Logo text")} value={kit.logo.made.text} max={40} onChange={(v) => updateMade({ text: v })} />
                 <TextInput
-                  label="Small line"
+                  label={t("Small line")}
                   value={kit.logo.made.subtext}
                   max={50}
-                  placeholder="Coffee · Est. 2026"
+                  placeholder={t("Coffee · Est. 2026")}
                   onChange={(v) => updateMade({ subtext: v })}
                 />
                 <TextInput
-                  label="Initials"
+                  label={t("Initials")}
                   value={kit.logo.made.initials}
                   max={3}
-                  hint="For the monogram."
+                  hint={t("For the monogram.")}
                   placeholder={initialsOf(kit.name)}
                   onChange={(v) => updateMade({ initials: v.toUpperCase() })}
                 />
@@ -220,7 +220,7 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
           )}
         </Section>
 
-        <Section title="Colours" hint="Start from a palette, then tweak any colour.">
+        <Section title={t("Colours")} hint={t("Start from a palette, then tweak any colour.")}>
           <div className="flex flex-wrap gap-2">
             {PALETTES.map((p) => (
               <button
@@ -234,7 +234,7 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
                     <span key={i} className="h-6 w-3" style={{ background: c }} />
                   ))}
                 </span>
-                {p.name}
+                {t(p.name)}
               </button>
             ))}
           </div>
@@ -243,16 +243,16 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
               <div key={role} className="flex items-center gap-3">
                 <input
                   type="color"
-                  aria-label={`${COLOR_ROLE_LABELS[role].label} colour`}
+                  aria-label={t("{color} colour", { color: t(COLOR_ROLE_LABELS[role].label) })}
                   value={kit.colors[role]}
                   onChange={(e) => setColor(role, e.target.value)}
                   className="size-10 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent p-0"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-stone-800">{COLOR_ROLE_LABELS[role].label}</span>
+                    <span className="text-sm font-medium text-stone-800"><Tr text={COLOR_ROLE_LABELS[role].label} /></span>
                     <input
-                      aria-label={`${COLOR_ROLE_LABELS[role].label} hex code`}
+                      aria-label={t("{color} hex code", { color: t(COLOR_ROLE_LABELS[role].label) })}
                       className="w-24 rounded border-0 bg-stone-100 px-1.5 py-0.5 font-mono text-xs text-stone-700"
                       value={kit.colors[role]}
                       maxLength={7}
@@ -262,14 +262,14 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
                       }}
                     />
                   </div>
-                  <p className="truncate text-xs text-stone-500">{COLOR_ROLE_LABELS[role].hint}</p>
+                  <p className="truncate text-xs text-stone-500"><Tr text={COLOR_ROLE_LABELS[role].hint} /></p>
                 </div>
               </div>
             ))}
           </div>
         </Section>
 
-        <Section title="Fonts" hint="One for headings and your logo, one for everything else.">
+        <Section title={t("Fonts")} hint={t("One for headings and your logo, one for everything else.")}>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {FONT_PAIRS.map((p) => {
               const on = kit.headingFont === p.heading && kit.bodyFont === p.body;
@@ -288,11 +288,9 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
                     className="block truncate text-xl text-stone-900"
                     style={{ fontFamily: FONT_FAMILY[p.heading], fontWeight: FONT_BOLD[p.heading] }}
                   >
-                    {p.name}
+                    {t(p.name)}
                   </span>
-                  <span className="block text-xs text-stone-500" style={{ fontFamily: FONT_FAMILY[p.body] }}>
-                    Latte · $4.75
-                  </span>
+                  <span className="block text-xs text-stone-500" style={{ fontFamily: FONT_FAMILY[p.body] }}><Tr text={"Latte · $4.75"} /></span>
                 </button>
               );
             })}
@@ -300,11 +298,11 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
           <div className="grid gap-4 sm:grid-cols-2">
             {(["headingFont", "bodyFont"] as const).map((key) => (
               <label key={key} className="block">
-                <span className="mb-1 block text-sm font-medium text-stone-700">{key === "headingFont" ? "Heading font" : "Body font"}</span>
+                <span className="mb-1 block text-sm font-medium text-stone-700">{key === "headingFont" ? <Tr text={"Heading font"} /> : <Tr text={"Body font"} />}</span>
                 <select className={inputClass} value={kit[key]} onChange={(e) => update({ [key]: e.target.value } as Partial<BrandKit>)}>
                   {FONT_IDS.map((id) => (
                     <option key={id} value={id}>
-                      {FONT_LABELS[id]}
+                      {t(FONT_LABELS[id])}
                     </option>
                   ))}
                 </select>
@@ -316,23 +314,23 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
           </div>
         </Section>
 
-        <Section title="Contact details" hint="Used on business cards, bags and cups. Leave out anything you don't want printed.">
+        <Section title={t("Contact details")} hint={t("Used on business cards, bags and cups. Leave out anything you don't want printed.")}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextInput label="Website" value={kit.contact.website} max={80} placeholder="mycoffee.com" onChange={(v) => update({ contact: { ...kit.contact, website: v } })} />
-            <TextInput label="Instagram" value={kit.contact.instagram} max={40} placeholder="@mycoffee" onChange={(v) => update({ contact: { ...kit.contact, instagram: v } })} />
-            <TextInput label="Phone" value={kit.contact.phone} max={30} onChange={(v) => update({ contact: { ...kit.contact, phone: v } })} />
-            <TextInput label="Email" value={kit.contact.email} max={80} onChange={(v) => update({ contact: { ...kit.contact, email: v } })} />
+            <TextInput label={t("Website")} value={kit.contact.website} max={80} placeholder={t("mycoffee.com")} onChange={(v) => update({ contact: { ...kit.contact, website: v } })} />
+            <TextInput label={t("Instagram")} value={kit.contact.instagram} max={40} placeholder={t("@mycoffee")} onChange={(v) => update({ contact: { ...kit.contact, instagram: v } })} />
+            <TextInput label={t("Phone")} value={kit.contact.phone} max={30} onChange={(v) => update({ contact: { ...kit.contact, phone: v } })} />
+            <TextInput label={t("Email")} value={kit.contact.email} max={80} onChange={(v) => update({ contact: { ...kit.contact, email: v } })} />
           </div>
-          <TextInput label="Address" value={kit.contact.address} max={120} onChange={(v) => update({ contact: { ...kit.contact, address: v } })} />
+          <TextInput label={t("Address")} value={kit.contact.address} max={120} onChange={(v) => update({ contact: { ...kit.contact, address: v } })} />
         </Section>
 
-        <Section title="How you sound" hint="A few words for whoever writes your signs, menus and posts.">
+        <Section title={t("How you sound")} hint={t("A few words for whoever writes your signs, menus and posts.")}>
           <TextInput
-            label="Brand voice"
+            label={t("Brand voice")}
             multiline
             max={600}
             value={kit.voice}
-            placeholder="Warm and neighbourly. Short sentences. We say 'hi', not 'greetings'. No exclamation marks on prices."
+            placeholder={t("Warm and neighbourly. Short sentences. We say 'hi', not 'greetings'. No exclamation marks on prices.")}
             onChange={(v) => update({ voice: v })}
           />
         </Section>
@@ -358,7 +356,7 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
               {kit.name}
             </p>
             <p className="text-sm" style={{ fontFamily: FONT_FAMILY[kit.bodyFont] }}>
-              {kit.tagline || "Your tagline goes here."}
+              {kit.tagline || <Tr text={"Your tagline goes here."} />}
             </p>
           </div>
         </Card>
@@ -386,12 +384,12 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
         <div className="mx-auto flex max-w-6xl items-center justify-end gap-3">
           {status && (
             <p className={cn("flex items-center gap-1.5 text-sm", status.ok ? "text-emerald-700" : "text-red-600")}>
-              {status.ok && <Check className="size-4" />} {status.text}
+              {status.ok && <Check className="size-4" />} <Tr text={status.text} />
             </p>
           )}
-          {!status && dirty && <p className="text-sm text-stone-500">Unsaved changes</p>}
+          {!status && dirty && <p className="text-sm text-stone-500"><Tr text={"Unsaved changes"} /></p>}
           <Button variant="primary" disabled={pending || !dirty} onClick={save}>
-            {pending ? "Saving…" : "Save kit"}
+            {pending ? <Tr text={"Saving…"} /> : <Tr text={"Save kit"} />}
           </Button>
         </div>
       </div>

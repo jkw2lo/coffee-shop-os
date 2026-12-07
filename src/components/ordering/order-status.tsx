@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import type { PoStatus } from "@/db/schema";
 import { Badge } from "@/components/ui";
 
@@ -10,5 +11,5 @@ const LABEL: Record<PoStatus, string> = {
 const TONE = { draft: "amber", sent: "blue", received: "green", cancelled: "neutral" } as const;
 
 export function OrderStatusBadge({ status }: { status: PoStatus }) {
-  return <Badge tone={TONE[status]}>{LABEL[status]}</Badge>;
+  return <Badge tone={TONE[status]}><Tr text={LABEL[status]} /></Badge>;
 }

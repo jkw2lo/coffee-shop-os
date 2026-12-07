@@ -1,5 +1,6 @@
 "use client";
 
+import { Tr } from "@/components/tr";
 import Link from "next/link";
 import { useState } from "react";
 import type { RecipeType } from "@/db/schema";
@@ -37,13 +38,13 @@ export function BarIndex({ recipes }: { recipes: RecipeListEntry[] }) {
                 : "bg-white/5 text-brand-100 hover:bg-white/10",
             )}
           >
-            {RECIPE_TYPE_PLURAL[t]}
+            <Tr text={RECIPE_TYPE_PLURAL[t]} />
           </button>
         ))}
       </div>
 
       {shown.length === 0 && (
-        <p className="text-xl text-brand-200/70">No published recipes yet.</p>
+        <p className="text-xl text-brand-200/70"><Tr text={"No published recipes yet."} /></p>
       )}
 
       <div className="space-y-8">
@@ -64,7 +65,7 @@ export function BarIndex({ recipes }: { recipes: RecipeListEntry[] }) {
                   </span>
                   {r.allergens.length > 0 && (
                     <span className="mt-3 text-sm text-red-300">
-                      {r.allergens.join(" · ")}
+                      {r.allergens.map((a, i) => <span key={a}>{i > 0 && " · "}<Tr text={a} /></span>)}
                     </span>
                   )}
                 </Link>

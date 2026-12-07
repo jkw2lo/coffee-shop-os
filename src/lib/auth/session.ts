@@ -37,7 +37,7 @@ export async function destroySession() {
   store.delete(SESSION_COOKIE);
 }
 
-export type SessionUser = { id: string; name: string; role: Role; email: string | null };
+export type SessionUser = { id: string; name: string; role: Role; email: string | null; locale: string | null };
 
 /** The signed-in user for this request, or null. Deduplicated per request. */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
@@ -49,6 +49,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       name: users.name,
       role: users.role,
       email: users.email,
+      locale: users.locale,
       active: users.active,
     })
     .from(sessions)
@@ -61,5 +62,5 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       ),
     );
   if (!row || !row.active) return null;
-  return { id: row.id, name: row.name, role: row.role, email: row.email };
+  return { id: row.id, name: row.name, role: row.role, email: row.email, locale: row.locale };
 });

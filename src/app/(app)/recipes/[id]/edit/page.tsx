@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageHeader, Skeleton } from "@/components/ui";
@@ -29,6 +30,7 @@ export default function EditRecipePage({ params }: PageProps<"/recipes/[id]/edit
 async function EditLoader({
   params,
 }: Pick<PageProps<"/recipes/[id]/edit">, "params">) {
+  const t = await getT();
   await requireCapability("editRecipes");
   const { id } = await params;
   const [recipe, items, recipeOptions, categories] = await Promise.all([
@@ -41,9 +43,9 @@ async function EditLoader({
   return (
     <>
       <PageHeader
-        eyebrow="Edit recipe"
+        eyebrow={t("Edit recipe")}
         title={recipe.name}
-        description={`Saving creates version ${recipe.version + 1}. Add a short note about what changed so staff know.`}
+        description={t("Saving creates version {n}. Add a short note about what changed so staff know.", { n: recipe.version + 1 })}
       />
       <RecipeEditor
         recipe={recipe}

@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -14,8 +15,7 @@ export default function DesignPage({ params }: PageProps<"/brand/designs/[id]">)
   return (
     <>
       <Link href="/brand" className="mb-3 inline-flex items-center gap-1 text-sm text-stone-500 hover:text-stone-800">
-        <ArrowLeft className="size-4" /> Studio
-      </Link>
+        <ArrowLeft className="size-4" />{" "}<Tr text={"Studio"} /></Link>
       <Suspense
         fallback={
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">

@@ -1,3 +1,5 @@
+import { LocalDate } from "@/components/local-date";
+import { Tr } from "@/components/tr";
 import { ChevronRight, Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,29 +24,26 @@ export default async function PathPage({ params }: PageProps<"/playbook/training
   return (
     <div>
       <nav className="mb-3 flex items-center gap-1 text-sm text-stone-500">
-        <Link href="/playbook/training" className="hover:text-stone-800">
-          Training
-        </Link>
+        <Link href="/playbook/training" className="hover:text-stone-800"><Tr text={"Training"} /></Link>
         <ChevronRight className="size-4" />
         <span>{path.name}</span>
       </nav>
       <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          {path.archived && <Badge className="mb-1">Archived</Badge>}
+          {path.archived && <Badge className="mb-1"><Tr text={"Archived"} /></Badge>}
           <h2 className="text-2xl font-semibold tracking-tight text-stone-900">{path.name}</h2>
           {path.description && <p className="text-stone-600">{path.description}</p>}
         </div>
         <div className="flex gap-2">
           <LinkButton href={`/playbook/training/paths/${path.id}/edit`}>
-            <Pencil className="size-4" /> Edit
-          </LinkButton>
+            <Pencil className="size-4" />{" "}<Tr text={"Edit"} /></LinkButton>
           <ArchivePathButton id={path.id} archived={path.archived} />
         </div>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-5">
         <section className="lg:col-span-3">
-          <h3 className="mb-2 font-semibold text-stone-900">People ({assignments.length})</h3>
+          <h3 className="mb-2 font-semibold text-stone-900"><Tr text={"People ({length})"} vars={{ length: assignments.length }} /></h3>
           <div className="mb-4">
             <AssignPanel
               pathId={path.id}
@@ -59,17 +58,14 @@ export default async function PathPage({ params }: PageProps<"/playbook/training
                     <span className="flex items-center gap-2">
                       <span className="font-medium text-stone-900 hover:underline">{a.userName}</span>
                       {a.completedAt ? (
-                        <Badge tone="green">
-                          Done {new Date(a.completedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                        <Badge tone="green"><Tr text={"Done"} />{" "}<LocalDate value={a.completedAt} options={{ month: "short", day: "numeric" }} />
                         </Badge>
                       ) : a.awaiting > 0 ? (
-                        <Badge tone="blue">{a.awaiting} to sign off</Badge>
+                        <Badge tone="blue"><Tr text={"{awaiting} to sign off"} vars={{ awaiting: a.awaiting }} /></Badge>
                       ) : null}
                     </span>
                     <ProgressBar done={a.done} total={a.total} className="mt-2 max-w-xs" />
-                    <span className="text-xs text-stone-500">
-                      {a.done} of {a.total}
-                    </span>
+                    <span className="text-xs text-stone-500"><Tr text={"{done} of {total}"} vars={{ done: a.done, total: a.total }} /></span>
                   </Link>
                   <UnassignButton id={a.id} name={a.userName} />
                 </div>
@@ -78,7 +74,7 @@ export default async function PathPage({ params }: PageProps<"/playbook/training
           )}
         </section>
         <section className="lg:col-span-2">
-          <h3 className="mb-2 font-semibold text-stone-900">Steps</h3>
+          <h3 className="mb-2 font-semibold text-stone-900"><Tr text={"Steps"} /></h3>
           <Card>
             <ol className="divide-y divide-stone-100">
               {path.steps.map((s, i) => (
@@ -94,7 +90,7 @@ export default async function PathPage({ params }: PageProps<"/playbook/training
                     )}
                     <span className="block text-xs text-stone-500">
                       {KIND[s.kind]}
-                      {s.requiresSignoff && " · needs sign-off"}
+                      {s.requiresSignoff && <Tr text={" · needs sign-off"} />}
                     </span>
                   </span>
                 </li>

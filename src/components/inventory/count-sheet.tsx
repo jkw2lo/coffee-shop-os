@@ -1,5 +1,8 @@
 "use client";
 
+import { ShopDate } from "@/components/local-date";
+import { useT } from "@/i18n/client";
+import { Tr } from "@/components/tr";
 import { InfoTip } from "@/components/info-tip";
 import { Check, ChevronRight, CircleCheck, Minus, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
@@ -9,7 +12,6 @@ import { Badge, Button, Card, cn, inputClass } from "@/components/ui";
 import { completeCount, discardCount, recordCount } from "@/lib/inventory/actions";
 import { formatCount } from "@/lib/inventory/format";
 import type { CountDetail, CountLine, StockRow } from "@/lib/inventory/types";
-import { formatShopDate } from "@/lib/playbook/time";
 import { formatNumber } from "@/lib/recipes/format";
 
 export function CountSheet({
@@ -21,6 +23,7 @@ export function CountSheet({
   userName: string;
   canCount: boolean;
 }) {
+  const t = useT();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -40,7 +43,7 @@ export function CountSheet({
 
   const groups: { name: string; rows: StockRow[] }[] = [];
   for (const r of count.sheet) {
-    const g = r.storageAreaName ?? "No storage area";
+    const g = r.storageAreaName ?? t("No storage area");
     const last = groups.at(-1);
     if (last && last.name === g) last.rows.push(r);
     else groups.push({ name: g, rows: [r] });
@@ -58,38 +61,31 @@ export function CountSheet({
   return (
     <div className="mx-auto max-w-3xl">
       <nav className="mb-3 flex items-center gap-1 text-sm text-stone-500">
-        <Link href="/stock/inventory" className="hover:text-stone-800">
-          Inventory
-        </Link>
+        <Link href="/stock/inventory" className="hover:text-stone-800"><Tr text={"Inventory"} /></Link>
         <ChevronRight className="size-4" />
-        <span>Count</span>
+        <span><Tr text={"Count"} /></span>
       </nav>
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-stone-900">Inventory count</h2>
-          <p className="text-stone-500">{formatShopDate(count.date, { year: true })}</p>
+          <h2 className="text-2xl font-semibold tracking-tight text-stone-900"><Tr text={"Inventory count"} /></h2>
+          <p className="text-stone-500"><ShopDate date={count.date} year /></p>
         </div>
         {finished ? (
           <Badge tone="green" className="px-3 py-1 text-sm">
-            <CircleCheck className="mr-1.5 size-4" /> Finished by {count.completedBy}
-          </Badge>
+            <CircleCheck className="mr-1.5 size-4" />{" "}<Tr text={"Finished by {completedBy}"} vars={{ completedBy: count.completedBy }} /></Badge>
         ) : (
-          <span className="text-sm font-medium text-stone-600 tabular-nums">
-            {countedN} of {count.sheet.length} counted
-          </span>
+          <span className="text-sm font-medium text-stone-600 tabular-nums"><Tr text={"{countedN} of {length} counted"} vars={{ countedN, length: count.sheet.length }} /></span>
         )}
       </header>
 
       {!finished && (
-        <p className="mb-4 text-sm text-stone-500">
-          Count what&apos;s on the shelf and skip anything you can&apos;t get to. Each number
-          saves as you enter it. <InfoTip id="stock.count" />
+        <p className="mb-4 text-sm text-stone-500"><Tr text={"Count what's on the shelf and skip anything you can't get to. Each number saves as you enter it."} />{" "}<InfoTip id="stock.count" />
         </p>
       )}
 
       {error && (
         <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+          <Tr text={error} />
         </p>
       )}
 
@@ -125,15 +121,11 @@ export function CountSheet({
       <div className="sticky bottom-16 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/95 p-4 ring-1 ring-stone-200 backdrop-blur lg:bottom-4">
         {finished ? (
           <>
-            <p className="text-sm text-stone-600">
-              On-hand quantities now start from this count.
-            </p>
-            <Link href="/stock/orders" className="text-sm font-medium text-brand-700 hover:underline">
-              Go to orders
-            </Link>
+            <p className="text-sm text-stone-600"><Tr text={"On-hand quantities now start from this count."} /></p>
+            <Link href="/stock/orders" className="text-sm font-medium text-brand-700 hover:underline"><Tr text={"Go to orders"} /></Link>
           </>
         ) : !canCount ? (
-          <p className="text-sm text-stone-600">Count in progress. Your role can view it but not edit it.</p>
+          <p className="text-sm text-stone-600"><Tr text={"Count in progress. Your role can view it but not edit it."} /></p>
         ) : (
           <>
             <Button
@@ -149,13 +141,12 @@ export function CountSheet({
                 }
               }}
             >
-              <Trash2 className="size-4" /> Discard
-            </Button>
+              <Trash2 className="size-4" />{" "}<Tr text={"Discard"} /></Button>
             <div className="flex items-center gap-3">
               <span className="text-sm text-stone-600">
                 {count.sheet.length - countedN > 0
-                  ? `${count.sheet.length - countedN} not counted (they keep their last count)`
-                  : "Everything counted"}
+                  ? t("{n} not counted (they keep their last count)", { n: count.sheet.length - countedN })
+                  : <Tr text={"Everything counted"} />}
               </span>
               <Button
                 variant="primary"
@@ -168,8 +159,7 @@ export function CountSheet({
                   })
                 }
               >
-                <Check className="size-5" /> Finish count
-              </Button>
+                <Check className="size-5" />{" "}<Tr text={"Finish count"} /></Button>
             </div>
           </>
         )}
@@ -192,6 +182,7 @@ function CountRow({
   disabled: boolean;
   onSave: (quantity: number | null) => void;
 }) {
+  const t = useT();
   const expected = row.onHandBase;
   // The stepper starts from what's entered, else the previous count, else zero.
   const base = line?.quantity ?? previous?.quantity ?? 0;
@@ -213,15 +204,13 @@ function CountRow({
         <p className="font-medium text-stone-900">{row.name}</p>
         <p className="text-xs text-stone-500">
           {previous ? (
-            <span className="font-medium text-stone-700">
-              Last count {formatNumber(previous.quantity)} {row.countUnit}
-              <span className="font-normal text-stone-500"> ({formatShopDate(previous.date)})</span>
+            <span className="font-medium text-stone-700"><Tr text={"Last count {quantity} {countUnit}"} vars={{ quantity: formatNumber(previous.quantity), countUnit: row.countUnit }} /><span className="font-normal text-stone-500"> (<ShopDate date={previous.date} />)</span>
             </span>
           ) : (
-            "Not counted before"
+            <Tr text={"Not counted before"} />
           )}
-          {expected !== null && ` · Expected ~${formatCount(expected, row.countFactor, row.countUnit)}`}
-          {row.parLevel !== null && ` · Par ${row.parLevel}`}
+          {expected !== null && ` · ${t("Expected ~{amount}", { amount: formatCount(expected, row.countFactor, row.countUnit) })}`}
+          {row.parLevel !== null && ` · ${t("Par {n}", { n: row.parLevel })}`}
         </p>
       </div>
       <div className="ml-auto flex items-center gap-1.5">
@@ -230,13 +219,11 @@ function CountRow({
             type="button"
             onClick={() => onSave(previous.quantity)}
             className="mr-1 h-11 rounded-lg px-2.5 text-sm font-medium text-brand-700 hover:bg-brand-50"
-          >
-            Same as last
-          </button>
+          ><Tr text={"Same as last"} /></button>
         )}
         <button
           type="button"
-          aria-label={`One less ${row.name}`}
+          aria-label={t("One less {item}", { item: row.name })}
           disabled={disabled || base <= 0}
           onClick={() => step(-1)}
           className={stepBtn}
@@ -245,7 +232,7 @@ function CountRow({
         </button>
         <input
           key={`${row.itemId}-${line?.countedAt ?? 0}`}
-          aria-label={`${row.name} count`}
+          aria-label={t("{name} count", { name: row.name })}
           inputMode="decimal"
           disabled={disabled}
           defaultValue={line?.quantity ?? ""}
@@ -264,7 +251,7 @@ function CountRow({
         />
         <button
           type="button"
-          aria-label={`One more ${row.name}`}
+          aria-label={t("One more {item}", { item: row.name })}
           disabled={disabled}
           onClick={() => step(1)}
           className={stepBtn}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { Tr } from "@/components/tr";
 import { Check } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 import { Badge, Button, Card, LinkButton, cn } from "@/components/ui";
@@ -16,6 +18,7 @@ export function StarterRecipePicker({
   recipeNames: string[];
   itemNames: string[];
 }) {
+  const t = useT();
   const have = useMemo(() => new Set(recipeNames.map((n) => n.toLowerCase())), [recipeNames]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [pending, startTransition] = useTransition();
@@ -23,8 +26,8 @@ export function StarterRecipePicker({
   const [done, setDone] = useState<{ recipes: number; items: number } | null>(null);
 
   const plan = useMemo(
-    () => planStarterRecipes([...picked], recipeNames, itemNames),
-    [picked, recipeNames, itemNames],
+    () => planStarterRecipes([...picked], recipeNames, itemNames, t),
+    [picked, recipeNames, itemNames, t],
   );
 
   const toggle = (name: string) =>
@@ -44,19 +47,13 @@ export function StarterRecipePicker({
         <span className="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-emerald-600 text-white">
           <Check className="size-5" />
         </span>
-        <p className="font-semibold text-stone-900">
-          Added {done.recipes} recipe{done.recipes === 1 ? "" : "s"}
-          {done.items > 0 && ` and ${done.items} ingredient${done.items === 1 ? "" : "s"}`}
+        <p className="font-semibold text-stone-900">{done.recipes === 1 ? <Tr text={"Added {recipes} recipe"} vars={{ recipes: done.recipes }} /> : <Tr text={"Added {recipes} recipes"} vars={{ recipes: done.recipes }} />}
+          {done.items > 0 && ` ${t(done.items === 1 ? "and {n} ingredient" : "and {n} ingredients", { n: done.items })}`}
         </p>
-        <p className="mt-1 text-sm text-stone-600">
-          Open each one to match your own amounts, sizes and prices. Add vendor prices to your
-          ingredients and the costs fill in by themselves.
-        </p>
+        <p className="mt-1 text-sm text-stone-600"><Tr text={"Open each one to match your own amounts, sizes and prices. Add vendor prices to your ingredients and the costs fill in by themselves."} /></p>
         <div className="mt-4 flex justify-center gap-2">
-          <LinkButton href="/recipes">See recipes</LinkButton>
-          <LinkButton href="/start" variant="primary">
-            Back to setup
-          </LinkButton>
+          <LinkButton href="/recipes"><Tr text={"See recipes"} /></LinkButton>
+          <LinkButton href="/start" variant="primary"><Tr text={"Back to setup"} /></LinkButton>
         </div>
       </Card>
     );
@@ -68,15 +65,13 @@ export function StarterRecipePicker({
         {TEMPLATE_GROUPS.map((g) => (
           <section key={g.title}>
             <div className="mb-2 flex items-center justify-between">
-              <h2 className="font-semibold text-stone-900">{g.title}</h2>
-              <Button size="sm" variant="ghost" onClick={() => pickGroup(g.names)}>
-                Pick all
-              </Button>
+              <h2 className="font-semibold text-stone-900">{t(g.title)}</h2>
+              <Button size="sm" variant="ghost" onClick={() => pickGroup(g.names)}><Tr text={"Pick all"} /></Button>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               {g.names.map((name) => {
-                const t = byName.get(name)!;
-                const already = have.has(name.toLowerCase());
+                const tpl = byName.get(name)!;
+                const already = have.has(name.toLowerCase()) || have.has(t(name).toLowerCase());
                 const on = picked.has(name);
                 const auto = !on && plan.addedForYou.includes(name);
                 return (
@@ -100,16 +95,16 @@ export function StarterRecipePicker({
                     />
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium text-stone-900">{t.name}</span>
-                        {already && <Badge>Already added</Badge>}
-                        {auto && <Badge tone="brand">Needed</Badge>}
+                        <span className="font-medium text-stone-900">{t(tpl.name)}</span>
+                        {already && <Badge><Tr text={"Already added"} /></Badge>}
+                        {auto && <Badge tone="brand"><Tr text={"Needed"} /></Badge>}
                       </span>
-                      <span className="block text-sm text-stone-500">{t.blurb}</span>
+                      <span className="block text-sm text-stone-500">{t(tpl.blurb)}</span>
                       <span className="mt-1 block text-xs text-stone-400">
-                        {t.type === "batch"
-                          ? `Makes ${t.yieldQty} ${t.yieldUnit}`
-                          : (t.sizes ?? ["Standard"])
-                              .map((s, i) => [s, money(t.prices?.[i])].filter(Boolean).join(" "))
+                        {tpl.type === "batch"
+                          ? t("Makes {qty} {unit}", { qty: tpl.yieldQty ?? "", unit: tpl.yieldUnit ?? "" })
+                          : (tpl.sizes ?? ["Standard"])
+                              .map((s, i) => [t(s), money(tpl.prices?.[i])].filter(Boolean).join(" "))
                               .join(" · ")}
                       </span>
                     </span>
@@ -125,19 +120,18 @@ export function StarterRecipePicker({
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-3">
           <p className="flex-1 text-sm text-stone-600">
             {plan.create.length === 0 ? (
-              "Pick the drinks you serve. You can change everything afterwards."
+              <Tr text={"Pick the drinks you serve. You can change everything afterwards."} />
             ) : (
               <>
-                <span className="font-semibold text-stone-900">
-                  {plan.create.length} recipe{plan.create.length === 1 ? "" : "s"}
+                <span className="font-semibold text-stone-900">{plan.create.length === 1 ? <Tr text={"{length} recipe"} vars={{ length: plan.create.length }} /> : <Tr text={"{length} recipes"} vars={{ length: plan.create.length }} />}
                 </span>
-                {plan.addedForYou.length > 0 && ` (incl. ${plan.addedForYou.length} they need)`}
+                {plan.addedForYou.length > 0 && ` ${t("(incl. {n} they need)", { n: plan.addedForYou.length })}`}
                 {plan.newItems.length > 0 &&
-                  ` and ${plan.newItems.length} new ingredient${plan.newItems.length === 1 ? "" : "s"}`}
+                  ` ${t(plan.newItems.length === 1 ? "and {n} new ingredient" : "and {n} new ingredients", { n: plan.newItems.length })}`}
               </>
             )}
           </p>
-          {error && <p className="w-full text-sm text-red-600">{error}</p>}
+          {error && <p className="w-full text-sm text-red-600"><Tr text={error} /></p>}
           <Button
             variant="primary"
             disabled={pending || plan.create.length === 0}
@@ -150,7 +144,7 @@ export function StarterRecipePicker({
               })
             }
           >
-            {pending ? "Adding…" : "Add to my recipes"}
+            {pending ? <Tr text={"Adding…"} /> : <Tr text={"Add to my recipes"} />}
           </Button>
         </div>
       </div>

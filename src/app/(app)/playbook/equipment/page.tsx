@@ -1,3 +1,5 @@
+import { Tr } from "@/components/tr";
+import { getT } from "@/i18n/server";
 import { InfoTip } from "@/components/info-tip";
 import { AlertTriangle, Plus, Wrench } from "lucide-react";
 import type { Metadata } from "next";
@@ -14,6 +16,7 @@ import { getMainLocation } from "@/lib/shop";
 export const metadata: Metadata = { title: "Equipment" };
 
 export default async function EquipmentPage() {
+  const t = await getT();
   await connection();
   const [loc, user] = await Promise.all([getMainLocation(), getCurrentUser()]);
   const list = await getEquipmentList(loc.id, shopNow(loc.timezone).date);
@@ -22,17 +25,15 @@ export default async function EquipmentPage() {
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-sm text-stone-600">
-          Every machine, what maintenance it needs, and who to call when it breaks. <InfoTip id="playbook.equipment" />
+        <p className="text-sm text-stone-600"><Tr text={"Every machine, what maintenance it needs, and who to call when it breaks."} />{" "}<InfoTip id="playbook.equipment" />
         </p>
         {user.can.manageEquipment && (
           <LinkButton href="/playbook/equipment/new" variant="primary" className="shrink-0">
-            <Plus className="size-4" /> Add equipment
-          </LinkButton>
+            <Plus className="size-4" />{" "}<Tr text={"Add equipment"} /></LinkButton>
         )}
       </div>
       {active.length === 0 ? (
-        <EmptyState title="No equipment yet" description="Add your espresso machine, grinders, fridges and ice machine." />
+        <EmptyState title={t("No equipment yet")} description={t("Add your espresso machine, grinders, fridges and ice machine.")} />
       ) : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {active.map((e) => (
@@ -50,7 +51,7 @@ export default async function EquipmentPage() {
                 </span>
                 {e.openIssues > 0 && (
                   <Badge tone="red">
-                    <AlertTriangle className="mr-1 size-3" /> {e.openIssues} problem{e.openIssues > 1 ? "s" : ""}
+                    <AlertTriangle className="mr-1 size-3" />{" "}{e.openIssues > 1 ? <Tr text={"{openIssues} problems"} vars={{ openIssues: e.openIssues }} /> : <Tr text={"{openIssues} problem"} vars={{ openIssues: e.openIssues }} />}
                   </Badge>
                 )}
               </div>
@@ -60,14 +61,14 @@ export default async function EquipmentPage() {
                     <Wrench className="size-4 shrink-0 text-stone-400" />
                     <span className="min-w-0 flex-1 truncate">{e.nextTask.title}</span>
                     <Badge tone={DUE_TONE[e.nextTask.status]}>
-                      {e.nextTask.status === "overdue" ? "Overdue" : `Due ${describeDays(e.nextTask.daysLeft)}`}
+                      {e.nextTask.status === "overdue" ? <Tr text={"Overdue"} /> : t("Due {when}", { when: describeDays(e.nextTask.daysLeft, t) })}
                     </Badge>
                   </p>
                 ) : (
-                  <p className="text-stone-400">No maintenance scheduled</p>
+                  <p className="text-stone-400"><Tr text={"No maintenance scheduled"} /></p>
                 )}
                 {(e.warranty.status === "urgent" || e.warranty.status === "soon") && e.warranty.daysLeft !== null && (
-                  <p className="text-xs text-amber-700">Warranty ends {describeDays(e.warranty.daysLeft)}</p>
+                  <p className="text-xs text-amber-700"><Tr text={"Warranty ends {daysLeft}"} vars={{ daysLeft: describeDays(e.warranty.daysLeft, t) }} /></p>
                 )}
               </div>
             </Link>

@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SopEditor } from "@/components/playbook/sop-editor";
@@ -20,10 +21,8 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]/edit
   if (!sop || sop.status === "archived") notFound();
   return (
     <>
-      <h2 className="mb-1 text-lg font-semibold text-stone-900">Edit {sop.title}</h2>
-      <p className="mb-4 text-sm text-stone-500">
-        Saving creates version {sop.version + 1}. Add a note so staff know what changed.
-      </p>
+      <h2 className="mb-1 text-lg font-semibold text-stone-900"><Tr text={"Edit {title}"} vars={{ title: sop.title }} /></h2>
+      <p className="mb-4 text-sm text-stone-500"><Tr text={"Saving creates version {n}. Add a note so staff know what changed."} vars={{ n: sop.version + 1 }} /></p>
       <SopEditor sop={sop} categories={categories} />
     </>
   );

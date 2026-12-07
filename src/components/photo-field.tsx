@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+import { Tr } from "@/components/tr";
 import { Camera, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/components/ui";
@@ -31,6 +33,7 @@ export function PhotoField({
   onChange: (name: string | null) => void;
   label: string;
 }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,7 +62,7 @@ export function PhotoField({
         <img src={photoUrl(value)} alt={label} className="h-24 w-32 rounded-lg object-cover ring-1 ring-stone-200" />
         <button
           type="button"
-          aria-label={`Remove ${label}`}
+          aria-label={t("Remove {label}", { label })}
           onClick={() => onChange(null)}
           className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-stone-900 text-white shadow"
         >
@@ -76,7 +79,7 @@ export function PhotoField({
           busy && "pointer-events-none opacity-50",
         )}
       >
-        <Camera className="size-3.5" /> {busy ? "Uploading…" : "Add photo"}
+        <Camera className="size-3.5" /> {busy ? <Tr text={"Uploading…"} /> : <Tr text={"Add photo"} />}
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -89,7 +92,7 @@ export function PhotoField({
           }}
         />
       </label>
-      {error && <span className="text-xs text-red-600">{error}</span>}
+      {error && <span className="text-xs text-red-600"><Tr text={error} /></span>}
     </span>
   );
 }

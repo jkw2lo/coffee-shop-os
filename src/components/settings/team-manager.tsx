@@ -1,5 +1,9 @@
 "use client";
 
+import { useLocale } from "@/i18n/client";
+import { formatDate } from "@/i18n/translate";
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { InfoTip } from "@/components/info-tip";
 import { KeyRound, Mail, Pencil, Plus, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
@@ -17,13 +21,10 @@ export function TeamManager({ team, myId }: { team: TeamMember[]; myId: string }
   return (
     <div className="max-w-3xl">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-sm text-stone-600">
-          Everyone signs in with a PIN on the shop tablet. Owners, managers and bookkeepers can
-          also use email and a password from anywhere. <InfoTip id="settings.team" />
+        <p className="text-sm text-stone-600"><Tr text={"Everyone signs in with a PIN on the shop tablet. Owners, managers and bookkeepers can also use email and a password from anywhere."} />{" "}<InfoTip id="settings.team" />
         </p>
         <Button variant="primary" className="shrink-0" onClick={() => setEditing("new")}>
-          <Plus className="size-4" /> Add person
-        </Button>
+          <Plus className="size-4" />{" "}<Tr text={"Add person"} /></Button>
       </div>
 
       <Card className="divide-y divide-stone-100">
@@ -34,7 +35,7 @@ export function TeamManager({ team, myId }: { team: TeamMember[]; myId: string }
 
       {inactive.length > 0 && (
         <>
-          <h2 className="mt-8 mb-2 text-sm font-semibold text-stone-500">Deactivated</h2>
+          <h2 className="mt-8 mb-2 text-sm font-semibold text-stone-500"><Tr text={"Deactivated"} /></h2>
           <Card className="divide-y divide-stone-100 opacity-75">
             {inactive.map((m) => (
               <MemberRow key={m.id} member={m} isMe={false} onEdit={() => setEditing(m)} />
@@ -44,12 +45,12 @@ export function TeamManager({ team, myId }: { team: TeamMember[]; myId: string }
       )}
 
       <Card className="mt-8 p-4">
-        <h2 className="mb-2 text-sm font-semibold text-stone-900">What each role can do</h2>
+        <h2 className="mb-2 text-sm font-semibold text-stone-900"><Tr text={"What each role can do"} /></h2>
         <dl className="space-y-1.5 text-sm">
           {ROLES.map((r) => (
             <div key={r} className="flex gap-3">
-              <dt className="w-24 shrink-0 font-medium text-stone-800">{ROLE_LABELS[r]}</dt>
-              <dd className="text-stone-600">{ROLE_DESCRIPTIONS[r]}</dd>
+              <dt className="w-24 shrink-0 font-medium text-stone-800"><Tr text={ROLE_LABELS[r]} /></dt>
+              <dd className="text-stone-600"><Tr text={ROLE_DESCRIPTIONS[r]} /></dd>
             </div>
           ))}
         </dl>
@@ -67,18 +68,19 @@ export function TeamManager({ team, myId }: { team: TeamMember[]; myId: string }
 }
 
 function MemberRow({ member: m, isMe, onEdit }: { member: TeamMember; isMe: boolean; onEdit: () => void }) {
+  const t = useT();
+  const locale = useLocale();
   return (
     <div className="flex flex-wrap items-center gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
         <p className="font-medium text-stone-900">
           {m.name}
-          {isMe && <span className="ml-1.5 text-xs font-normal text-stone-500">(you)</span>}
+          {isMe && <span className="ml-1.5 text-xs font-normal text-stone-500"><Tr text={"(you)"} /></span>}
         </p>
         <p className="flex flex-wrap items-center gap-x-3 text-xs text-stone-500">
           {m.hasPin && (
             <span className="inline-flex items-center gap-1">
-              <KeyRound className="size-3" /> PIN
-            </span>
+              <KeyRound className="size-3" />{" "}<Tr text={"PIN"} /></span>
           )}
           {m.email && (
             <span className="inline-flex items-center gap-1">
@@ -87,15 +89,14 @@ function MemberRow({ member: m, isMe, onEdit }: { member: TeamMember; isMe: bool
           )}
           <span>
             {m.lastSignInAt
-              ? `Last signed in ${new Date(m.lastSignInAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
-              : "Never signed in"}
+              ? t("Last signed in {date}", { date: formatDate(locale, m.lastSignInAt) })
+              : <Tr text={"Never signed in"} />}
           </span>
         </p>
       </div>
-      <Badge tone={m.role === "owner" ? "brand" : "neutral"}>{ROLE_LABELS[m.role]}</Badge>
+      <Badge tone={m.role === "owner" ? "brand" : "neutral"}><Tr text={ROLE_LABELS[m.role]} /></Badge>
       <Button size="sm" variant="ghost" onClick={onEdit}>
-        <Pencil className="size-4" /> Edit
-      </Button>
+        <Pencil className="size-4" />{" "}<Tr text={"Edit"} /></Button>
     </div>
   );
 }
@@ -109,6 +110,7 @@ function MemberDialog({
   isMe: boolean;
   onClose: () => void;
 }) {
+  const t = useT();
   const [name, setName] = useState(member?.name ?? "");
   const [role, setRole] = useState<Role>(member?.role ?? "staff");
   const [email, setEmail] = useState(member?.email ?? "");
@@ -151,18 +153,18 @@ function MemberDialog({
       <div role="dialog" aria-modal="true" aria-labelledby="member-title" className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 id="member-title" className="text-lg font-semibold">
-            {member ? `Edit ${member.name}` : "Add a person"}
+            {member ? t("Edit {name}", { name: member.name }) : <Tr text={"Add a person"} />}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-1 text-stone-400 hover:bg-stone-100">
+          <button type="button" onClick={onClose} aria-label={t("Close")} className="rounded-md p-1 text-stone-400 hover:bg-stone-100">
             <X className="size-5" />
           </button>
         </div>
         <form onSubmit={submit} className="space-y-4">
-          <Field label="Name">
+          <Field label={t("Name")}>
             <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} autoFocus={!member} required />
           </Field>
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-stone-700">Role</legend>
+            <legend className="mb-1.5 text-sm font-medium text-stone-700"><Tr text={"Role"} /></legend>
             <div className="grid gap-1.5 sm:grid-cols-2">
               {ROLES.map((r) => (
                 <label
@@ -181,16 +183,16 @@ function MemberDialog({
                     className="mt-0.5 accent-brand-700"
                   />
                   <span>
-                    <span className="block text-sm font-medium text-stone-900">{ROLE_LABELS[r]}</span>
-                    <span className="block text-xs text-stone-500">{ROLE_DESCRIPTIONS[r]}</span>
+                    <span className="block text-sm font-medium text-stone-900"><Tr text={ROLE_LABELS[r]} /></span>
+                    <span className="block text-xs text-stone-500"><Tr text={ROLE_DESCRIPTIONS[r]} /></span>
                   </span>
                 </label>
               ))}
             </div>
           </fieldset>
           <Field
-            label={member?.hasPin ? "New PIN" : "PIN"}
-            hint={member?.hasPin ? "Leave blank to keep their current PIN." : "4–6 digits. Tell them in person."}
+            label={member?.hasPin ? t("New PIN") : t("PIN")}
+            hint={member?.hasPin ? t("Leave blank to keep their current PIN.") : t("4–6 digits. Tell them in person.")}
           >
             <input
               className={cn(inputClass, "w-40!")}
@@ -202,12 +204,12 @@ function MemberDialog({
           </Field>
           {canPassword && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Email (optional)">
+              <Field label={t("Email (optional)")}>
                 <input className={inputClass} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
               </Field>
               <Field
-                label={member?.hasPassword ? "New password" : "Password"}
-                hint={member?.hasPassword ? "Leave blank to keep it." : "At least 10 characters."}
+                label={member?.hasPassword ? t("New password") : t("Password")}
+                hint={member?.hasPassword ? t("Leave blank to keep it.") : t("At least 10 characters.")}
               >
                 <input
                   className={inputClass}
@@ -221,17 +223,13 @@ function MemberDialog({
           )}
           {member && !isMe && (
             <label className="flex items-center gap-2 text-sm text-stone-700">
-              <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="size-4 accent-brand-700" />
-              Active (can sign in)
-            </label>
+              <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="size-4 accent-brand-700" /><Tr text={"Active (can sign in)"} /></label>
           )}
-          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"><Tr text={error} /></p>}
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={onClose}>
-              Cancel
-            </Button>
+            <Button variant="ghost" onClick={onClose}><Tr text={"Cancel"} /></Button>
             <Button type="submit" variant="primary" disabled={pending}>
-              {pending ? "Saving…" : member ? "Save" : "Add person"}
+              {pending ? <Tr text={"Saving…"} /> : member ? <Tr text={"Save"} /> : <Tr text={"Add person"} />}
             </Button>
           </div>
         </form>

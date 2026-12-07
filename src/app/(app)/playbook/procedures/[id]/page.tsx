@@ -1,3 +1,6 @@
+import { getT } from "@/i18n/server";
+import { LocalDate } from "@/components/local-date";
+import { Tr } from "@/components/tr";
 import { ChevronRight, History, Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,6 +23,7 @@ export default function SopPage({ params }: PageProps<"/playbook/procedures/[id]
 }
 
 async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "params">) {
+  const t = await getT();
   const { id } = await params;
   const [sop, user] = await Promise.all([getSop(id), getCurrentUser()]);
   if (!sop) notFound();
@@ -34,9 +38,7 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "
     <article>
       {mine && <ReadBanner docType="sop" pending={mine} />}
       <nav className="mb-3 flex items-center gap-1 text-sm text-stone-500 print:hidden">
-        <Link href="/playbook/procedures" className="hover:text-stone-800">
-          Procedures
-        </Link>
+        <Link href="/playbook/procedures" className="hover:text-stone-800"><Tr text={"Procedures"} /></Link>
         {sop.category && (
           <>
             <ChevronRight className="size-4" />
@@ -47,8 +49,8 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "
       <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="mb-1.5 flex gap-1.5">
-            {sop.status === "draft" && <Badge tone="amber">Draft</Badge>}
-            {archived && <Badge>Archived</Badge>}
+            {sop.status === "draft" && <Badge tone="amber"><Tr text={"Draft"} /></Badge>}
+            {archived && <Badge><Tr text={"Archived"} /></Badge>}
           </div>
           <h2 className="text-2xl font-semibold tracking-tight text-stone-900">{sop.title}</h2>
           {sop.summary && <p className="mt-1 max-w-2xl text-stone-600">{sop.summary}</p>}
@@ -57,8 +59,7 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "
           <div className="flex gap-2 print:hidden">
             {!archived && (
               <LinkButton href={`/playbook/procedures/${sop.id}/edit`} variant="primary">
-                <Pencil className="size-4" /> Edit
-              </LinkButton>
+                <Pencil className="size-4" />{" "}<Tr text={"Edit"} /></LinkButton>
             )}
             <SopArchiveButton id={sop.id} archived={archived} />
           </div>
@@ -75,7 +76,7 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "
                 </span>
                 <div className="pt-1">
                   <p className="text-stone-900">{s.text}</p>
-                  {s.photo && <StepPhoto name={s.photo} alt={`Step ${i + 1}: ${s.text}`} />}
+                  {s.photo && <StepPhoto name={s.photo} alt={t("Step {n}: {text}", { n: i + 1, text: s.text })} />}
                   {s.note && (
                     <p className="mt-1 rounded-md bg-amber-50 px-2.5 py-1.5 text-sm text-amber-900">
                       {s.note}
@@ -89,7 +90,7 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "
         <aside className="space-y-6 print:hidden">
           {sop.usedIn.length > 0 && (
             <Card className="p-4">
-              <h3 className="mb-2 text-sm font-semibold text-stone-900">Linked from checklists</h3>
+              <h3 className="mb-2 text-sm font-semibold text-stone-900"><Tr text={"Linked from checklists"} /></h3>
               <ul className="space-y-1">
                 {sop.usedIn.map((c) => (
                   <li key={c.id}>
@@ -106,23 +107,22 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "
           )}
           <Card className="p-4">
             <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-stone-900">
-              <History className="size-4 text-stone-400" /> Version {sop.version}
-            </h3>
+              <History className="size-4 text-stone-400" />{" "}<Tr text={"Version {version}"} vars={{ version: sop.version }} /></h3>
             <ol className="space-y-2.5">
               {sop.history.map((h) => (
                 <li key={h.id} className="text-sm">
                   <div className="flex justify-between gap-2">
-                    <span className="font-medium text-stone-800">v{h.version}</span>
+                    <span className="font-medium text-stone-800"><Tr text={"v{version}"} vars={{ version: h.version }} /></span>
                     <span className="text-xs text-stone-500">
-                      {new Date(h.createdAt).toLocaleDateString("en-US", {
+                      <LocalDate value={h.createdAt} options={{
                         month: "short",
                         day: "numeric",
                         year: "numeric",
-                      })}
+                      }} />
                     </span>
                   </div>
                   <p className="text-stone-600">{h.changeNote}</p>
-                  {h.changedBy && <p className="text-xs text-stone-400">by {h.changedBy}</p>}
+                  {h.changedBy && <p className="text-xs text-stone-400"><Tr text={"by {changedBy}"} vars={{ changedBy: h.changedBy }} /></p>}
                 </li>
               ))}
             </ol>

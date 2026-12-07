@@ -1,3 +1,4 @@
+import { getT } from "@/i18n/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader, Skeleton } from "@/components/ui";
@@ -11,13 +12,14 @@ import { RecipeEditor } from "../recipe-editor";
 
 export const metadata: Metadata = { title: "New recipe" };
 
-export default function NewRecipePage() {
+export default async function NewRecipePage() {
+  const t = await getT();
   return (
     <>
       <PageHeader
-        eyebrow="Recipes"
-        title="New recipe"
-        description="Add sizes, ingredients and steps. You can save it as a draft while you test."
+        eyebrow={t("Recipes")}
+        title={t("New recipe")}
+        description={t("Add sizes, ingredients and steps. You can save it as a draft while you test.")}
       />
       {/* The editor creates fresh ids per visit, so it renders at request time. */}
       <Suspense

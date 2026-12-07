@@ -1,10 +1,12 @@
 "use client";
 
-import { LogOut, Rocket, Settings, UsersRound } from "lucide-react";
+import { Compass, Database, LogOut, Rocket, Settings, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Role } from "@/db/schema";
+import { LanguagePicker } from "@/components/language-picker";
 import { cn } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { signOut } from "@/lib/auth/actions";
 import { ROLE_LABELS } from "@/lib/auth/permissions";
 
@@ -23,13 +25,16 @@ export function UserMenuButton({
   role,
   canOpenSettings,
   canSetUp,
+  canSeeData,
 }: {
   variant: "sidebar" | "header";
   name: string;
   role: Role;
   canOpenSettings: boolean;
   canSetUp: boolean;
+  canSeeData: boolean;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -71,7 +76,7 @@ export function UserMenuButton({
         {sidebar && (
           <span className="min-w-0 leading-tight">
             <span className="block truncate text-sm font-medium text-white">{name}</span>
-            <span className="block text-xs text-brand-200/70">{ROLE_LABELS[role]}</span>
+            <span className="block text-xs text-brand-200/70">{t(ROLE_LABELS[role])}</span>
           </span>
         )}
       </button>
@@ -79,13 +84,13 @@ export function UserMenuButton({
         <div
           role="menu"
           className={cn(
-            "absolute z-50 w-56 overflow-hidden rounded-xl bg-white py-1 text-sm shadow-xl ring-1 ring-stone-200",
+            "absolute z-50 w-64 overflow-hidden rounded-xl bg-white py-1 text-sm shadow-xl ring-1 ring-stone-200",
             sidebar ? "bottom-full left-0 mb-2" : "top-full right-0 mt-2",
           )}
         >
           <div className="border-b border-stone-100 px-3 py-2">
             <p className="font-medium text-stone-900">{name}</p>
-            <p className="text-xs text-stone-500">{ROLE_LABELS[role]}</p>
+            <p className="text-xs text-stone-500">{t(ROLE_LABELS[role])}</p>
           </div>
           {canSetUp && (
             <Link
@@ -94,7 +99,25 @@ export function UserMenuButton({
               onClick={() => setOpen(false)}
               className="flex items-center gap-2 px-3 py-2 text-stone-700 hover:bg-stone-50"
             >
-              <Rocket className="size-4" /> Getting started
+              <Rocket className="size-4" /> {t("Getting started")}
+            </Link>
+          )}
+          <Link
+            role="menuitem"
+            href="/welcome"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 px-3 py-2 text-stone-700 hover:bg-stone-50"
+          >
+            <Compass className="size-4" /> {t("Tour of the app")}
+          </Link>
+          {canSeeData && (
+            <Link
+              role="menuitem"
+              href="/data"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 px-3 py-2 text-stone-700 hover:bg-stone-50"
+            >
+              <Database className="size-4" /> {t("Data & exports")}
             </Link>
           )}
           {canOpenSettings && (
@@ -105,7 +128,7 @@ export function UserMenuButton({
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2 px-3 py-2 text-stone-700 hover:bg-stone-50"
               >
-                <Settings className="size-4" /> Shop settings
+                <Settings className="size-4" /> {t("Shop settings")}
               </Link>
               <Link
                 role="menuitem"
@@ -113,17 +136,20 @@ export function UserMenuButton({
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2 px-3 py-2 text-stone-700 hover:bg-stone-50"
               >
-                <UsersRound className="size-4" /> Team
+                <UsersRound className="size-4" /> {t("Team")}
               </Link>
             </>
           )}
+          <div className="border-t border-stone-100 px-3 py-2">
+            <LanguagePicker />
+          </div>
           <form action={signOut}>
             <button
               role="menuitem"
               type="submit"
               className="flex w-full items-center gap-2 px-3 py-2 text-left text-stone-700 hover:bg-stone-50"
             >
-              <LogOut className="size-4" /> Switch user / sign out
+              <LogOut className="size-4" /> {t("Switch user / sign out")}
             </button>
           </form>
         </div>

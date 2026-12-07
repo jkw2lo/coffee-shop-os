@@ -548,6 +548,8 @@ export const users = sqliteTable("users", {
   failedAttempts: integer("failed_attempts").notNull().default(0),
   lockedUntil: integer("locked_until", { mode: "timestamp_ms" }),
   lastSignInAt: integer("last_sign_in_at", { mode: "timestamp_ms" }),
+  /** Language this person reads the app in, e.g. "zh-CN". Null = the device's. */
+  locale: text("locale"),
   ...timestamps,
 });
 

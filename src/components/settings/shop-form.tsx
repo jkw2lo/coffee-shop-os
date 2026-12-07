@@ -1,11 +1,14 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { useState, useTransition } from "react";
 import { TimezoneSelect } from "@/components/timezone-select";
 import { Button, Card, Field, inputClass } from "@/components/ui";
 import { saveShopSettings } from "@/lib/team/actions";
 
 export function ShopForm({ name, timezone }: { name: string; timezone: string }) {
+  const t = useT();
   const [v, setV] = useState({ name, timezone });
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -21,17 +24,17 @@ export function ShopForm({ name, timezone }: { name: string; timezone: string })
           });
         }}
       >
-        <Field label="Shop name">
+        <Field label={t("Shop name")}>
           <input className={inputClass} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} required />
         </Field>
-        <Field label="Timezone" hint="Checklists, counts and order cutoffs follow this clock.">
+        <Field label={t("Timezone")} hint={t("Checklists, counts and order cutoffs follow this clock.")}>
           <TimezoneSelect value={v.timezone} onChange={(timezone) => setV({ ...v, timezone })} />
         </Field>
         {message && (
-          <p className={message.ok ? "text-sm text-emerald-700" : "text-sm text-red-700"}>{message.text}</p>
+          <p className={message.ok ? "text-sm text-emerald-700" : "text-sm text-red-700"}><Tr text={message.text} /></p>
         )}
         <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "Saving…" : "Save"}
+          {pending ? <Tr text={"Saving…"} /> : <Tr text={"Save"} />}
         </Button>
       </form>
     </Card>

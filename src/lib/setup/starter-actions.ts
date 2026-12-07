@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { db } from "@/db";
+import { getT } from "@/i18n/server";
 import { getCurrentUser } from "@/lib/session";
 import { ITEMS_TAG, PLAYBOOK_TAG, RECIPES_TAG } from "@/lib/tags";
 import { RecipeSaveError } from "@/lib/recipes/mutations";
@@ -17,7 +18,7 @@ export async function addStarterRecipes(
   if (!user.can.editRecipes) return { ok: false, error: "Only owners and managers can add recipes." };
   if (!Array.isArray(picked) || picked.length === 0) return { ok: false, error: "Pick at least one recipe." };
   try {
-    const res = await createStarterRecipes(db, picked.map(String), user.name);
+    const res = await createStarterRecipes(db, picked.map(String), user.name, await getT());
     if (res.recipes === 0) return { ok: false, error: "You already have all of those." };
     updateTag(RECIPES_TAG);
     if (res.items) updateTag(ITEMS_TAG);
@@ -31,7 +32,7 @@ export async function addStarterRecipes(
 export async function addStarterChecklists(names: string[]): Promise<Result<{ added: number }>> {
   const user = await getCurrentUser();
   if (!user.can.editPlaybook) return { ok: false, error: "Only owners and managers can add checklists." };
-  const added = await createStarterChecklists(db, Array.isArray(names) ? names.map(String) : []);
+  const added = await createStarterChecklists(db, Array.isArray(names) ? names.map(String) : [], await getT());
   if (added === 0) return { ok: false, error: "You already have those checklists." };
   updateTag(PLAYBOOK_TAG);
   return { ok: true, data: { added } };

@@ -1,11 +1,14 @@
+import { Tr } from "@/components/tr";
+import { getT } from "@/i18n/server";
 import { EmptyState, LinkButton } from "@/components/ui";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getT();
   return (
     <EmptyState
-      title="Not found"
-      description="This page or recipe doesn't exist, or it was archived."
-      action={<LinkButton href="/recipes">Back to recipes</LinkButton>}
+      title={t("Not found")}
+      description={t("This page or recipe doesn't exist, or it was archived.")}
+      action={<LinkButton href="/recipes"><Tr text={"Back to recipes"} /></LinkButton>}
     />
   );
 }

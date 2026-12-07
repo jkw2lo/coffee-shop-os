@@ -1,5 +1,7 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -52,7 +54,7 @@ function DayPicker({
                   : "bg-white text-stone-600 ring-stone-300 hover:bg-stone-50",
               )}
             >
-              {WEEKDAY_LABELS[d]}
+              <Tr text={WEEKDAY_LABELS[d]} />
             </button>
           );
         })}
@@ -62,6 +64,7 @@ function DayPicker({
 }
 
 export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } }) {
+  const t = useT();
   const router = useRouter();
   const [v, setV] = useState<VendorFields>(vendor ?? EMPTY);
   const [minimum, setMinimum] = useState(vendor?.minimumOrder?.toString() ?? "");
@@ -100,14 +103,14 @@ export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } 
     <form onSubmit={submit} className="max-w-3xl space-y-6">
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+          <Tr text={error} />
         </p>
       )}
 
       <Card className="p-5">
-        <h2 className="mb-4 font-semibold text-stone-900">Contact</h2>
+        <h2 className="mb-4 font-semibold text-stone-900"><Tr text={"Contact"} /></h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Company name" error={fieldErrors.name} className="sm:col-span-2">
+          <Field label={t("Company name")} error={fieldErrors.name} className="sm:col-span-2">
             <input
               className={inputClass}
               value={v.name}
@@ -116,14 +119,14 @@ export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } 
               required
             />
           </Field>
-          <Field label="Rep name">
+          <Field label={t("Rep name")}>
             <input
               className={inputClass}
               value={v.repName}
               onChange={(e) => set("repName", e.target.value)}
             />
           </Field>
-          <Field label="Phone" error={fieldErrors.phone}>
+          <Field label={t("Phone")} error={fieldErrors.phone}>
             <input
               className={inputClass}
               type="tel"
@@ -131,7 +134,7 @@ export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } 
               onChange={(e) => set("phone", e.target.value)}
             />
           </Field>
-          <Field label="Email" error={fieldErrors.email}>
+          <Field label={t("Email")} error={fieldErrors.email}>
             <input
               className={inputClass}
               type="email"
@@ -139,7 +142,7 @@ export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } 
               onChange={(e) => set("email", e.target.value)}
             />
           </Field>
-          <Field label="Account number">
+          <Field label={t("Account number")}>
             <input
               className={inputClass}
               value={v.accountNumber}
@@ -147,14 +150,14 @@ export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } 
             />
           </Field>
           <Field
-            label="Ordering website"
+            label={t("Ordering website")}
             error={fieldErrors.website}
             className="sm:col-span-2"
           >
             <input
               className={inputClass}
               type="url"
-              placeholder="https://"
+              placeholder={t("https://")}
               value={v.website}
               onChange={(e) => set("website", e.target.value)}
             />
@@ -163,23 +166,21 @@ export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } 
       </Card>
 
       <Card className="p-5">
-        <h2 className="font-semibold text-stone-900">Ordering</h2>
-        <p className="mb-4 text-sm text-stone-500">
-          Ordering will use this schedule to remind you before each cutoff.
-        </p>
+        <h2 className="font-semibold text-stone-900"><Tr text={"Ordering"} /></h2>
+        <p className="mb-4 text-sm text-stone-500"><Tr text={"Ordering will use this schedule to remind you before each cutoff."} /></p>
         <div className="space-y-4">
           <DayPicker
-            label="Order days"
+            label={t("Order days")}
             value={v.orderDays}
             onChange={(d) => set("orderDays", d)}
           />
           <DayPicker
-            label="Delivery days"
+            label={t("Delivery days")}
             value={v.deliveryDays}
             onChange={(d) => set("deliveryDays", d)}
           />
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Order cutoff" error={fieldErrors.cutoffTime}>
+            <Field label={t("Order cutoff")} error={fieldErrors.cutoffTime}>
               <input
                 className={inputClass}
                 type="time"
@@ -187,7 +188,7 @@ export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } 
                 onChange={(e) => set("cutoffTime", e.target.value || null)}
               />
             </Field>
-            <Field label="Minimum order ($)" error={fieldErrors.minimumOrder}>
+            <Field label={t("Minimum order ($)")} error={fieldErrors.minimumOrder}>
               <input
                 className={inputClass}
                 inputMode="decimal"
@@ -195,10 +196,10 @@ export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } 
                 onChange={(e) => setMinimum(e.target.value)}
               />
             </Field>
-            <Field label="Payment terms">
+            <Field label={t("Payment terms")}>
               <input
                 className={inputClass}
-                placeholder="e.g. Net 30"
+                placeholder={t("e.g. Net 30")}
                 value={v.paymentTerms}
                 onChange={(e) => set("paymentTerms", e.target.value)}
               />
@@ -208,7 +209,7 @@ export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } 
       </Card>
 
       <Card className="p-5">
-        <Field label="Notes" hint="Delivery instructions, credit policy, who to call for what">
+        <Field label={t("Notes")} hint={t("Delivery instructions, credit policy, who to call for what")}>
           <textarea
             className={cn(inputClass, "min-h-20")}
             rows={3}
@@ -222,11 +223,9 @@ export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } 
         <Link
           href={vendor ? `/stock/vendors/${vendor.id}` : "/stock/vendors"}
           className={buttonClass("ghost")}
-        >
-          Cancel
-        </Link>
+        ><Tr text={"Cancel"} /></Link>
         <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "Saving…" : vendor ? "Save vendor" : "Create vendor"}
+          {pending ? <Tr text={"Saving…"} /> : vendor ? <Tr text={"Save vendor"} /> : <Tr text={"Create vendor"} />}
         </Button>
       </div>
     </form>

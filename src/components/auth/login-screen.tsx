@@ -1,5 +1,7 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { ArrowLeft, Delete } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import type { Role } from "@/db/schema";
@@ -19,6 +21,7 @@ function initials(name: string) {
 }
 
 export function LoginScreen({ people, next }: { people: Person[]; next?: string }) {
+  const t = useT();
   const [mode, setMode] = useState<"people" | "password">(people.length ? "people" : "password");
   const [person, setPerson] = useState<Person | null>(null);
   const [pin, setPinState] = useState("");
@@ -65,7 +68,7 @@ export function LoginScreen({ people, next }: { people: Person[]; next?: string 
           });
         }}
       >
-        <Field label="Email">
+        <Field label={t("Email")}>
           <input
             className={inputClass}
             type="email"
@@ -76,7 +79,7 @@ export function LoginScreen({ people, next }: { people: Person[]; next?: string 
             required
           />
         </Field>
-        <Field label="Password">
+        <Field label={t("Password")}>
           <input
             className={inputClass}
             type="password"
@@ -86,9 +89,9 @@ export function LoginScreen({ people, next }: { people: Person[]; next?: string 
             required
           />
         </Field>
-        {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"><Tr text={error} /></p>}
         <Button type="submit" variant="primary" size="lg" className="w-full" disabled={pending}>
-          {pending ? "Signing in…" : "Sign in"}
+          {pending ? <Tr text={"Signing in…"} /> : <Tr text={"Sign in"} />}
         </Button>
         {people.length > 0 && (
           <button
@@ -98,9 +101,7 @@ export function LoginScreen({ people, next }: { people: Person[]; next?: string 
               setError(null);
             }}
             className="w-full text-center text-sm font-medium text-brand-700 hover:underline"
-          >
-            Sign in with a PIN instead
-          </button>
+          ><Tr text={"Sign in with a PIN instead"} /></button>
         )}
       </form>
     );
@@ -109,7 +110,7 @@ export function LoginScreen({ people, next }: { people: Person[]; next?: string 
   if (!person) {
     return (
       <div>
-        <p className="mb-3 text-sm text-stone-600">Tap your name.</p>
+        <p className="mb-3 text-sm text-stone-600"><Tr text={"Tap your name."} /></p>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {people.map((p) => (
             <li key={p.id}>
@@ -127,7 +128,7 @@ export function LoginScreen({ people, next }: { people: Person[]; next?: string 
                 </span>
                 <span className="text-center">
                   <span className="block font-medium text-stone-900">{p.name}</span>
-                  <span className="block text-xs text-stone-500">{ROLE_LABELS[p.role]}</span>
+                  <span className="block text-xs text-stone-500"><Tr text={ROLE_LABELS[p.role]} /></span>
                 </span>
               </button>
             </li>
@@ -137,9 +138,7 @@ export function LoginScreen({ people, next }: { people: Person[]; next?: string 
           type="button"
           onClick={() => setMode("password")}
           className="mt-5 w-full text-center text-sm font-medium text-brand-700 hover:underline"
-        >
-          Sign in with email and password
-        </button>
+        ><Tr text={"Sign in with email and password"} /></button>
       </div>
     );
   }
@@ -160,10 +159,9 @@ export function LoginScreen({ people, next }: { people: Person[]; next?: string 
         onClick={() => setPerson(null)}
         className="mb-4 flex items-center gap-1 text-sm font-medium text-stone-600 hover:text-stone-900"
       >
-        <ArrowLeft className="size-4" /> Not {person.name}?
-      </button>
-      <p className="text-center text-lg font-medium text-stone-900">Hi {person.name.split(" ")[0]}, enter your PIN</p>
-      <div className="my-5 flex justify-center gap-3" aria-label={`${pin.length} digits entered`}>
+        <ArrowLeft className="size-4" />{" "}<Tr text={"Not {name}?"} vars={{ name: person.name }} /></button>
+      <p className="text-center text-lg font-medium text-stone-900"><Tr text={"Hi {name}, enter your PIN"} vars={{ name: person.name.split(" ")[0] }} /></p>
+      <div className="my-5 flex justify-center gap-3" aria-label={t("{n} digits entered", { n: pin.length })}>
         {Array.from({ length: Math.max(4, pin.length) }, (_, i) => (
           <span
             key={i}
@@ -171,7 +169,7 @@ export function LoginScreen({ people, next }: { people: Person[]; next?: string 
           />
         ))}
       </div>
-      {error && <p className="mb-3 text-center text-sm text-red-700">{error}</p>}
+      {error && <p className="mb-3 text-center text-sm text-red-700"><Tr text={error} /></p>}
       <div className="mx-auto grid max-w-xs grid-cols-3 gap-3">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
           <button
@@ -185,7 +183,7 @@ export function LoginScreen({ people, next }: { people: Person[]; next?: string 
         ))}
         <button
           type="button"
-          aria-label="Delete"
+          aria-label={t("Delete")}
           onClick={() => setPin((p) => p.slice(0, -1))}
           className="flex h-16 items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100"
         >
@@ -204,7 +202,7 @@ export function LoginScreen({ people, next }: { people: Person[]; next?: string 
           disabled={pin.length < 4 || pending}
           className="h-16 rounded-xl bg-brand-800 text-base font-semibold text-white hover:bg-brand-900 disabled:opacity-40"
         >
-          {pending ? "…" : "Go"}
+          {pending ? "…" : <Tr text={"Go"} />}
         </button>
       </div>
     </div>

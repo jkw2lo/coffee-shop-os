@@ -1,5 +1,8 @@
 "use client";
 
+import { useT, useLocale } from "@/i18n/client";
+import { formatDate } from "@/i18n/translate";
+import { Tr } from "@/components/tr";
 import { BadgeCheck, Check, ChevronRight, ExternalLink, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -19,6 +22,8 @@ export function AssignmentView({
   isTrainee: boolean;
   canManage: boolean;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>) => {
@@ -33,25 +38,23 @@ export function AssignmentView({
   return (
     <div className="mx-auto max-w-3xl">
       <nav className="mb-3 flex items-center gap-1 text-sm text-stone-500">
-        <Link href="/playbook/training" className="hover:text-stone-800">
-          Training
-        </Link>
+        <Link href="/playbook/training" className="hover:text-stone-800"><Tr text={"Training"} /></Link>
         <ChevronRight className="size-4" />
         <span>{a.pathName}</span>
       </nav>
       <header className="mb-4">
         <h2 className="text-2xl font-semibold tracking-tight text-stone-900">{a.pathName}</h2>
         <p className="text-stone-500">
-          {isTrainee ? "Your training" : `${a.userName}'s training`} · assigned by {a.assignedBy || "a manager"}
+          {isTrainee ? <Tr text={"Your training"} /> : t("{name}'s training", { name: a.userName })}{" "}<Tr text={"· assigned by"} />{" "}{a.assignedBy || <Tr text={"a manager"} />}
         </p>
         <ProgressBar done={a.done} total={a.total} className="mt-3 h-2" />
         <p className="mt-1 text-sm text-stone-600">
           {a.completedAt
-            ? `Completed ${new Date(a.completedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
-            : `${a.done} of ${a.total} done${a.awaiting ? ` · ${a.awaiting} waiting for a manager` : ""}`}
+            ? t("Completed {date}", { date: formatDate(locale, a.completedAt, { month: "short", day: "numeric", year: "numeric" }) })
+            : [t("{done} of {total} done", { done: a.done, total: a.total }), a.awaiting ? t("{n} waiting for a manager", { n: a.awaiting }) : ""].filter(Boolean).join(" · ")}
         </p>
       </header>
-      {error && <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700"><Tr text={error} /></p>}
       <Card className="divide-y divide-stone-100">
         {a.steps.map((s, i) => (
           <div key={s.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3", s.state === "done" && "bg-emerald-50/40")}>
@@ -75,30 +78,27 @@ export function AssignmentView({
               </p>
               <p className="text-xs text-stone-500">
                 {KIND[s.kind]}
-                {s.requiresSignoff && " · a manager signs off"}
-                {s.signedOffAt && ` · signed off by ${s.signedOffBy}`}
+                {s.requiresSignoff && <Tr text={" · a manager signs off"} />}
+                {s.signedOffAt && ` · ${t("signed off by {name}", { name: s.signedOffBy })}`}
               </p>
             </div>
-            {s.state === "awaiting_signoff" && <Badge tone="blue">Waiting for sign-off</Badge>}
+            {s.state === "awaiting_signoff" && <Badge tone="blue"><Tr text={"Waiting for sign-off"} /></Badge>}
             {isTrainee && s.state === "todo" && (
               <Button size="sm" variant="primary" disabled={pending} onClick={() => run(() => markLearned(a.id, s.id, true))}>
-                {s.kind === "task" ? "I've done this" : "I've learned this"}
+                {s.kind === "task" ? <Tr text={"I've done this"} /> : <Tr text={"I've learned this"} />}
               </Button>
             )}
             {canSignOff && s.requiresSignoff && s.state !== "done" && (
               <Button size="sm" variant="primary" disabled={pending} onClick={() => run(() => signOffStep(a.id, s.id, true))}>
-                <BadgeCheck className="size-4" /> Sign off
-              </Button>
+                <BadgeCheck className="size-4" />{" "}<Tr text={"Sign off"} /></Button>
             )}
             {canSignOff && !s.requiresSignoff && s.state === "todo" && (
-              <Button size="sm" disabled={pending} onClick={() => run(() => markLearned(a.id, s.id, true))}>
-                Mark learned
-              </Button>
+              <Button size="sm" disabled={pending} onClick={() => run(() => markLearned(a.id, s.id, true))}><Tr text={"Mark learned"} /></Button>
             )}
             {(canManage || isTrainee) && s.state !== "todo" && !(s.signedOffAt && !canManage) && (
               <button
                 type="button"
-                aria-label={`Undo ${s.title}`}
+                aria-label={t("Undo {title}", { title: s.title })}
                 disabled={pending}
                 onClick={() => run(() => (s.signedOffAt && canSignOff ? signOffStep(a.id, s.id, false) : markLearned(a.id, s.id, false)))}
                 className="rounded-md p-1.5 text-stone-400 hover:bg-stone-100"
@@ -110,10 +110,7 @@ export function AssignmentView({
         ))}
       </Card>
       {isTrainee && (
-        <p className="mt-3 text-sm text-stone-500">
-          Open each procedure or recipe, read it through, then mark it learned. Hands-on steps
-          are signed off by a manager after they watch you do it.
-        </p>
+        <p className="mt-3 text-sm text-stone-500"><Tr text={"Open each procedure or recipe, read it through, then mark it learned. Hands-on steps are signed off by a manager after they watch you do it."} /></p>
       )}
     </div>
   );

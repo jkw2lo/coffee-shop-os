@@ -1,3 +1,6 @@
+import { LocalDate } from "@/components/local-date";
+import { Tr } from "@/components/tr";
+import { getT } from "@/i18n/server";
 import { InfoTip } from "@/components/info-tip";
 import { ArrowRight, BookOpen, MonitorPlay, Plus } from "lucide-react";
 import Link from "next/link";
@@ -7,17 +10,15 @@ import { TodayLowStock, TodayOrders } from "@/components/today-stock";
 import { TodayUpkeep } from "@/components/equipment/today-upkeep";
 import { TodayReads } from "@/components/training/today-reads";
 import { SetupBanner } from "@/components/setup/setup-banner";
+import { GradualCard } from "@/components/setup/gradual-card";
 import { Badge, Card, PageHeader, Skeleton } from "@/components/ui";
 import { RECIPE_TYPE_LABELS } from "@/lib/recipes/constants";
 import { getRecipeList } from "@/lib/recipes/queries";
 import { getFeatures } from "@/lib/feature-settings";
 import { getCurrentUser } from "@/lib/session";
 
-function shortDate(ms: number) {
-  return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
 export default async function TodayPage({ searchParams }: PageProps<"/">) {
+  const t = await getT();
   const [user, { denied }, { on }] = await Promise.all([getCurrentUser(), searchParams, getFeatures()]);
   const recipes = user.can.viewRecipes ? await getRecipeList() : [];
   const active = recipes.filter((r) => r.status !== "archived");
@@ -27,17 +28,21 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
 
   return (
     <>
-      <PageHeader title="Today" info={<InfoTip id="today" />} description={`Hi ${user.name.split(" ")[0]}. Here's what needs doing now.`} />
+      <PageHeader title={t("Today")} info={<InfoTip id="today" />} description={t("Hi {split}. Here's what needs doing now.", { split: user.name.split(" ")[0] })} />
 
       {denied && (
-        <p className="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
-          Your role can&apos;t open that page. Ask the owner if you need access.
-        </p>
+        <p className="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200"><Tr text={"Your role can't open that page. Ask the owner if you need access."} /></p>
       )}
 
       {user.can.editRecipes && (
         <Suspense fallback={null}>
           <SetupBanner />
+        </Suspense>
+      )}
+
+      {user.can.manageSettings && (
+        <Suspense fallback={null}>
+          <GradualCard />
         </Suspense>
       )}
 
@@ -48,12 +53,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
       {user.can.viewPlaybook && on.checklists && (
       <section className="mb-8">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Checklists <InfoTip id="today.checklists" /></h2>
+          <h2 className="flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Checklists"} />{" "}<InfoTip id="today.checklists" /></h2>
           <Link
             href="/playbook"
             className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-900"
-          >
-            Playbook <ArrowRight className="size-4" />
+          ><Tr text={"Playbook"} />{" "}<ArrowRight className="size-4" />
           </Link>
         </div>
         <Suspense
@@ -77,9 +81,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         >
           <Plus className="size-6 shrink-0" />
           <span>
-            <span className="block font-semibold">{user.canEditRecipes ? "New recipe" : "Recipes"}</span>
+            <span className="block font-semibold">{user.canEditRecipes ? <Tr text={"New recipe"} /> : <Tr text={"Recipes"} />}</span>
             <span className="block text-sm text-brand-100/80">
-              {user.canEditRecipes ? "Drink, food or batch" : "Look up any drink or batch"}
+              {user.canEditRecipes ? <Tr text={"Drink, food or batch"} /> : <Tr text={"Look up any drink or batch"} />}
             </span>
           </span>
         </Link>
@@ -89,8 +93,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         >
           <MonitorPlay className="size-6 shrink-0 text-brand-700" />
           <span>
-            <span className="block font-semibold">Bar mode</span>
-            <span className="block text-sm text-stone-500">Big text for the bar tablet</span>
+            <span className="block font-semibold"><Tr text={"Bar mode"} /></span>
+            <span className="block text-sm text-stone-500"><Tr text={"Big text for the bar tablet"} /></span>
           </span>
         </Link>
         <Link
@@ -99,9 +103,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         >
           <BookOpen className="size-6 shrink-0 text-brand-700" />
           <span>
-            <span className="block font-semibold">{active.length} recipes</span>
+            <span className="block font-semibold"><Tr text={"{length} recipes"} vars={{ length: active.length }} /></span>
             <span className="block text-sm text-stone-500">
-              {drafts ? `${drafts} draft${drafts > 1 ? "s" : ""} to finish` : "All published"}
+              {drafts ? t(drafts === 1 ? "{n} draft to finish" : "{n} drafts to finish", { n: drafts }) : <Tr text={"All published"} />}
             </span>
           </span>
         </Link>
@@ -113,12 +117,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         {user.can.viewRecipes && (
         <section className={sideColumn ? "lg:col-span-3" : "lg:col-span-5"}>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold text-stone-900">Recently updated recipes</h2>
+            <h2 className="font-semibold text-stone-900"><Tr text={"Recently updated recipes"} /></h2>
             <Link
               href="/recipes"
               className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-900"
-            >
-              All recipes <ArrowRight className="size-4" />
+            ><Tr text={"All recipes"} />{" "}<ArrowRight className="size-4" />
             </Link>
           </div>
           <Card className="divide-y divide-stone-100">
@@ -131,18 +134,18 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-stone-900">{r.name}</span>
                   <span className="block text-sm text-stone-500">
-                    {RECIPE_TYPE_LABELS[r.type]}
+                    <Tr text={RECIPE_TYPE_LABELS[r.type]} />
                     {r.category && ` · ${r.category}`}
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2 text-sm text-stone-500">
-                  {r.status === "draft" && <Badge tone="amber">Draft</Badge>}
-                  {shortDate(r.updatedAt)}
+                  {r.status === "draft" && <Badge tone="amber"><Tr text={"Draft"} /></Badge>}
+                  <LocalDate value={r.updatedAt} />
                 </span>
               </Link>
             ))}
             {recent.length === 0 && (
-              <p className="px-4 py-6 text-sm text-stone-500">No recipes yet.</p>
+              <p className="px-4 py-6 text-sm text-stone-500"><Tr text={"No recipes yet."} /></p>
             )}
           </Card>
         </section>
@@ -153,12 +156,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
           {on.inventory && (
           <div>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Orders due <InfoTip id="today.orders" /></h2>
+              <h2 className="flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Orders due"} />{" "}<InfoTip id="today.orders" /></h2>
               <Link
                 href="/stock/orders"
                 className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-900"
-              >
-                Orders <ArrowRight className="size-4" />
+              ><Tr text={"Orders"} />{" "}<ArrowRight className="size-4" />
               </Link>
             </div>
             <Suspense fallback={<Skeleton className="h-20" />}>
@@ -169,12 +171,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
           {user.can.viewPlaybook && on.upkeep && (
             <div>
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Maintenance & renewals <InfoTip id="today.upkeep" /></h2>
+                <h2 className="flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Maintenance & renewals"} />{" "}<InfoTip id="today.upkeep" /></h2>
                 <Link
                   href="/playbook/equipment"
                   className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-900"
-                >
-                  Equipment <ArrowRight className="size-4" />
+                ><Tr text={"Equipment"} />{" "}<ArrowRight className="size-4" />
                 </Link>
               </div>
               <Suspense fallback={<Skeleton className="h-24" />}>
@@ -184,7 +185,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
           )}
           {on.inventory && (
           <div>
-            <h2 className="mb-3 flex items-center gap-1.5 font-semibold text-stone-900">Low stock <InfoTip id="today.lowStock" /></h2>
+            <h2 className="mb-3 flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Low stock"} />{" "}<InfoTip id="today.lowStock" /></h2>
             <Suspense fallback={<Skeleton className="h-32" />}>
               <TodayLowStock />
             </Suspense>

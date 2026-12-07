@@ -467,9 +467,13 @@ export function planStarterRecipes(
   picked: string[],
   existingRecipeNames: string[],
   existingItemNames: string[],
+  /** Name in the shop's language, so recipes made in Chinese still count as existing. */
+  localName: (english: string) => string = (s) => s,
 ): StarterPlan {
-  const haveRecipe = new Set(existingRecipeNames.map(key));
-  const haveItem = new Set(existingItemNames.map(key));
+  const recipeSet = new Set(existingRecipeNames.map(key));
+  const itemSet = new Set(existingItemNames.map(key));
+  const haveRecipe = { has: (n: string) => recipeSet.has(n) || recipeSet.has(key(localName(n))) };
+  const haveItem = { has: (n: string) => itemSet.has(n) || itemSet.has(key(localName(n))) };
   const pickedSet = new Set(picked);
   const order: RecipeTemplate[] = [];
   const visited = new Set<string>();
@@ -481,7 +485,7 @@ export function planStarterRecipes(
     visited.add(name);
     const t = byName.get(name);
     if (!t) return;
-    if (haveRecipe.has(key(name))) {
+    if (haveRecipe.has(key(name)) || recipeSet.has(key(localName(name)))) {
       existing.push(name);
       return;
     }
@@ -493,7 +497,7 @@ export function planStarterRecipes(
 
   const newItems = [
     ...new Set(order.flatMap((t) => t.lines.map((l) => l.item).filter((x): x is string => !!x))),
-  ].filter((n) => !haveItem.has(key(n)));
+  ].filter((n) => !haveItem.has(key(n)) && !itemSet.has(key(localName(n))));
 
   return { create: order, existing, addedForYou, newItems };
 }

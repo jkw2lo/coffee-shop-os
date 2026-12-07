@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { PathEditor } from "@/components/training/path-editor";
@@ -14,7 +15,7 @@ export default async function EditPathPage({ params }: PageProps<"/playbook/trai
   if (!path) notFound();
   return (
     <>
-      <h2 className="mb-4 text-lg font-semibold text-stone-900">Edit {path.name}</h2>
+      <h2 className="mb-4 text-lg font-semibold text-stone-900"><Tr text={"Edit {name}"} vars={{ name: path.name }} /></h2>
       <PathEditor path={path} sops={sops} recipes={recipes} />
     </>
   );

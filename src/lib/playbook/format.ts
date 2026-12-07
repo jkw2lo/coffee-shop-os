@@ -1,14 +1,18 @@
 import { formatDays, formatTime } from "@/lib/stock/format";
+import { fill, type T } from "@/i18n/translate";
 import type { ChecklistDef } from "./types";
 
 /** "Every day, 6:00 AM – 7:00 AM", "Mon", "Every day, by 7:00 PM". */
-export function describeSchedule(c: Pick<ChecklistDef, "days" | "windowStart" | "windowEnd">) {
-  const days = formatDays(c.days);
+export function describeSchedule(
+  c: Pick<ChecklistDef, "days" | "windowStart" | "windowEnd">,
+  t: T = (s, v) => fill(s, v),
+) {
+  const days = formatDays(c.days, t);
   if (c.windowStart && c.windowEnd) {
-    return `${days}, ${formatTime(c.windowStart)} – ${formatTime(c.windowEnd)}`;
+    return t("{days}, {from} – {to}", { days, from: formatTime(c.windowStart, t), to: formatTime(c.windowEnd, t) });
   }
-  if (c.windowEnd) return `${days}, by ${formatTime(c.windowEnd)}`;
-  if (c.windowStart) return `${days}, from ${formatTime(c.windowStart)}`;
+  if (c.windowEnd) return t("{days}, by {time}", { days, time: formatTime(c.windowEnd, t) });
+  if (c.windowStart) return t("{days}, from {time}", { days, time: formatTime(c.windowStart, t) });
   return days;
 }
 

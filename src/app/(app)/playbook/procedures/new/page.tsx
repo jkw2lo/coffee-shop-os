@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SopEditor } from "@/components/playbook/sop-editor";
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "New procedure" };
 export default function NewSopPage() {
   return (
     <>
-      <h2 className="mb-4 text-lg font-semibold text-stone-900">New procedure</h2>
+      <h2 className="mb-4 text-lg font-semibold text-stone-900"><Tr text={"New procedure"} /></h2>
       {/* The editor creates fresh step ids per visit, so it renders at request time. */}
       <Suspense fallback={<Skeleton className="h-96 max-w-3xl" />}>
         <Editor />

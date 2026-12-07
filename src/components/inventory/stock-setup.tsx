@@ -1,5 +1,8 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
+import type { T } from "@/i18n/translate";
 import { InfoTip } from "@/components/info-tip";
 import { ArrowDown, ArrowUp, Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
@@ -16,28 +19,28 @@ import { formatNumber } from "@/lib/recipes/format";
 type UnitOption = { key: string; label: string; unit: string; factor: number };
 
 /** Ways an item can be counted: its base unit, a whole pack, or one unit of a pack. */
-function unitOptions(row: StockRow): UnitOption[] {
+function unitOptions(row: StockRow, t: T): UnitOption[] {
   const opts: UnitOption[] = [
-    { key: "base", label: `${row.unit} (base unit)`, unit: row.unit, factor: 1 },
+    { key: "base", label: `${row.unit} (${t("base unit")})`, unit: row.unit, factor: 1 },
   ];
   for (const p of row.packs) {
     if (p.packCount > 1) {
       opts.push({
         key: `case-${p.vendorItemId}`,
-        label: `case (${p.description}) · ${p.vendorName}`,
+        label: `${t("case")} (${p.description}) · ${p.vendorName}`,
         unit: "case",
         factor: p.baseQty,
       });
       opts.push({
         key: `unit-${p.vendorItemId}`,
-        label: `unit (${formatNumber(p.innerSize)} ${p.innerUnit})`,
+        label: `${t("unit")} (${formatNumber(p.innerSize)} ${p.innerUnit})`,
         unit: "unit",
         factor: p.baseQty / p.packCount,
       });
     } else {
       opts.push({
         key: `pack-${p.vendorItemId}`,
-        label: `${p.innerUnit === row.unit ? "pack" : "bag"} (${p.description}) · ${p.vendorName}`,
+        label: `${t(p.innerUnit === row.unit ? "pack" : "bag")} (${p.description}) · ${p.vendorName}`,
         unit: p.innerUnit === row.unit ? "pack" : "bag",
         factor: p.baseQty,
       });
@@ -61,9 +64,7 @@ export function StockSetup({ rows, areas }: { rows: StockRow[]; areas: StorageAr
     <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
       <div>
         <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-sm text-stone-600">
-            Choose how each item is counted and the par level to restock to. Changes save
-            automatically. <InfoTip id="stock.pars" />
+          <p className="text-sm text-stone-600"><Tr text={"Choose how each item is counted and the par level to restock to. Changes save automatically."} />{" "}<InfoTip id="stock.pars" />
           </p>
           <label className="flex shrink-0 items-center gap-2 text-sm text-stone-600">
             <input
@@ -71,19 +72,17 @@ export function StockSetup({ rows, areas }: { rows: StockRow[]; areas: StorageAr
               checked={showUntracked}
               onChange={(e) => setShowUntracked(e.target.checked)}
               className="size-4 accent-brand-700"
-            />
-            Show untracked
-          </label>
+            /><Tr text={"Show untracked"} /></label>
         </div>
         <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-stone-200">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-stone-100 bg-stone-50 text-left text-xs text-stone-500">
-                <th className="px-3 py-2 font-medium">Count</th>
-                <th className="px-3 py-2 font-medium">Item</th>
-                <th className="px-3 py-2 font-medium">Storage area</th>
-                <th className="px-3 py-2 font-medium">Counted in</th>
-                <th className="px-3 py-2 font-medium">Par</th>
+                <th className="px-3 py-2 font-medium"><Tr text={"Count"} /></th>
+                <th className="px-3 py-2 font-medium"><Tr text={"Item"} /></th>
+                <th className="px-3 py-2 font-medium"><Tr text={"Storage area"} /></th>
+                <th className="px-3 py-2 font-medium"><Tr text={"Counted in"} /></th>
+                <th className="px-3 py-2 font-medium"><Tr text={"Par"} /></th>
                 <th className="w-8 px-2 py-2" />
               </tr>
             </thead>
@@ -101,7 +100,8 @@ export function StockSetup({ rows, areas }: { rows: StockRow[]; areas: StorageAr
 }
 
 function SetupRow({ row, areas }: { row: StockRow; areas: StorageAreaRow[] }) {
-  const options = useMemo(() => unitOptions(row), [row]);
+  const t = useT();
+  const options = useMemo(() => unitOptions(row, t), [row, t]);
   const current =
     options.find((o) => o.unit === row.countUnit && Math.abs(o.factor - row.countFactor) < 1e-6) ??
     null;
@@ -153,7 +153,7 @@ function SetupRow({ row, areas }: { row: StockRow; areas: StorageAreaRow[] }) {
       <td className="px-3 py-2">
         <input
           type="checkbox"
-          aria-label={`Count ${row.name}`}
+          aria-label={t("Count {name}", { name: row.name })}
           checked={tracked}
           onChange={(e) => {
             setTracked(e.target.checked);
@@ -166,11 +166,11 @@ function SetupRow({ row, areas }: { row: StockRow; areas: StorageAreaRow[] }) {
         <span className={cn("block pt-1.5 font-medium", tracked ? "text-stone-900" : "text-stone-400")}>
           {row.name}
         </span>
-        {error && <span className="text-xs text-red-600">{error}</span>}
+        {error && <span className="text-xs text-red-600"><Tr text={error} /></span>}
       </td>
       <td className="px-3 py-2">
         <select
-          aria-label={`${row.name} storage area`}
+          aria-label={t("{item} storage area", { item: row.name })}
           value={areaId}
           disabled={!tracked}
           onChange={(e) => {
@@ -179,7 +179,7 @@ function SetupRow({ row, areas }: { row: StockRow; areas: StorageAreaRow[] }) {
           }}
           className={cn(inputClass, "w-40!")}
         >
-          <option value="">No area</option>
+          <option value="">{t("No area")}</option>
           {areas.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
@@ -189,7 +189,7 @@ function SetupRow({ row, areas }: { row: StockRow; areas: StorageAreaRow[] }) {
       </td>
       <td className="px-3 py-2">
         <select
-          aria-label={`${row.name} count unit`}
+          aria-label={t("{item} count unit", { item: row.name })}
           value={unitKey}
           disabled={!tracked}
           onChange={(e) => {
@@ -203,22 +203,22 @@ function SetupRow({ row, areas }: { row: StockRow; areas: StorageAreaRow[] }) {
               {o.label}
             </option>
           ))}
-          <option value="custom">Other…</option>
+          <option value="custom">{t("Other…")}</option>
         </select>
         {unitKey === "custom" && tracked && (
           <div className="mt-1.5 flex items-center gap-1.5 text-xs text-stone-600">
             1
             <input
-              aria-label={`${row.name} custom unit name`}
+              aria-label={t("{item} custom unit name", { item: row.name })}
               value={customUnit}
               onChange={(e) => setCustomUnit(e.target.value)}
               onBlur={() => save({})}
-              placeholder="tub"
+              placeholder={t("tub")}
               className={cn(inputClass, "w-20! py-1 text-xs")}
             />
             =
             <input
-              aria-label={`${row.name} custom unit size`}
+              aria-label={t("{item} custom unit size", { item: row.name })}
               value={customFactor}
               inputMode="decimal"
               onChange={(e) => setCustomFactor(e.target.value)}
@@ -232,7 +232,7 @@ function SetupRow({ row, areas }: { row: StockRow; areas: StorageAreaRow[] }) {
       <td className="px-3 py-2">
         <div className="flex items-center gap-1.5">
           <input
-            aria-label={`${row.name} par level`}
+            aria-label={t("{item} par level", { item: row.name })}
             value={par}
             inputMode="decimal"
             disabled={!tracked}
@@ -248,13 +248,14 @@ function SetupRow({ row, areas }: { row: StockRow; areas: StorageAreaRow[] }) {
         </div>
       </td>
       <td className="px-2 py-2">
-        {state === "saved" && <Check className="mt-2 size-4 text-emerald-600" aria-label="Saved" />}
+        {state === "saved" && <Check className="mt-2 size-4 text-emerald-600" aria-label={t("Saved")} />}
       </td>
     </tr>
   );
 }
 
 function StorageAreasCard({ areas }: { areas: StorageAreaRow[] }) {
+  const t = useT();
   const [name, setName] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
@@ -272,11 +273,9 @@ function StorageAreasCard({ areas }: { areas: StorageAreaRow[] }) {
 
   return (
     <Card className="h-fit p-4">
-      <h2 className="font-semibold text-stone-900">Storage areas</h2>
-      <p className="mb-3 text-sm text-stone-500">
-        In the order you walk them. Count sheets follow this order.
-      </p>
-      {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
+      <h2 className="font-semibold text-stone-900"><Tr text={"Storage areas"} /></h2>
+      <p className="mb-3 text-sm text-stone-500"><Tr text={"In the order you walk them. Count sheets follow this order."} /></p>
+      {error && <p className="mb-2 text-sm text-red-600"><Tr text={error} /></p>}
       <ol className="mb-3 space-y-1">
         {areas.map((a, i) => (
           <li key={a.id} className="flex items-center gap-1 rounded-lg bg-stone-50 px-2 py-1.5 ring-1 ring-stone-200">
@@ -290,22 +289,20 @@ function StorageAreasCard({ areas }: { areas: StorageAreaRow[] }) {
                 }}
               >
                 <input
-                  aria-label="Area name"
+                  aria-label={t("Area name")}
                   value={editName}
                   autoFocus
                   onChange={(e) => setEditName(e.target.value)}
                   className={cn(inputClass, "py-1")}
                 />
-                <Button type="submit" size="sm" disabled={pending}>
-                  Save
-                </Button>
+                <Button type="submit" size="sm" disabled={pending}><Tr text={"Save"} /></Button>
               </form>
             ) : (
               <>
                 <span className="flex-1 text-sm text-stone-800">{a.name}</span>
                 <button
                   type="button"
-                  aria-label={`Move ${a.name} up`}
+                  aria-label={t("Move {name} up", { name: a.name })}
                   disabled={i === 0 || pending}
                   onClick={() => run(() => moveStorageArea(a.id, -1))}
                   className="rounded p-1 text-stone-400 hover:bg-stone-200 disabled:opacity-30"
@@ -314,7 +311,7 @@ function StorageAreasCard({ areas }: { areas: StorageAreaRow[] }) {
                 </button>
                 <button
                   type="button"
-                  aria-label={`Move ${a.name} down`}
+                  aria-label={t("Move {name} down", { name: a.name })}
                   disabled={i === areas.length - 1 || pending}
                   onClick={() => run(() => moveStorageArea(a.id, 1))}
                   className="rounded p-1 text-stone-400 hover:bg-stone-200 disabled:opacity-30"
@@ -323,7 +320,7 @@ function StorageAreasCard({ areas }: { areas: StorageAreaRow[] }) {
                 </button>
                 <button
                   type="button"
-                  aria-label={`Rename ${a.name}`}
+                  aria-label={t("Rename {name}", { name: a.name })}
                   onClick={() => {
                     setEditing(a.id);
                     setEditName(a.name);
@@ -334,10 +331,10 @@ function StorageAreasCard({ areas }: { areas: StorageAreaRow[] }) {
                 </button>
                 <button
                   type="button"
-                  aria-label={`Delete ${a.name}`}
+                  aria-label={t("Delete {name}", { name: a.name })}
                   disabled={pending}
                   onClick={() => {
-                    if (confirm(`Delete "${a.name}"? Items in it move to No area.`)) {
+                    if (confirm(t("Delete \"{name}\"? Items in it move to No area.", { name: a.name }))) {
                       run(() => deleteStorageArea(a.id));
                     }
                   }}
@@ -358,15 +355,14 @@ function StorageAreasCard({ areas }: { areas: StorageAreaRow[] }) {
         }}
       >
         <input
-          aria-label="New storage area"
+          aria-label={t("New storage area")}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Walk-in"
+          placeholder={t("e.g. Walk-in")}
           className={inputClass}
         />
         <Button type="submit" disabled={pending || !name.trim()}>
-          <Plus className="size-4" /> Add
-        </Button>
+          <Plus className="size-4" />{" "}<Tr text={"Add"} /></Button>
       </form>
     </Card>
   );

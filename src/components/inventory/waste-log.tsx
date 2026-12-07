@@ -1,5 +1,8 @@
 "use client";
 
+import { ShopDate } from "@/components/local-date";
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { InfoTip } from "@/components/info-tip";
 import { Trash2 } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
@@ -8,7 +11,6 @@ import { Button, Card, cn, EmptyState, Field, inputClass } from "@/components/ui
 import { deleteWaste, logWaste } from "@/lib/inventory/actions";
 import type { WasteRow } from "@/lib/inventory/types";
 import { formatMoney } from "@/lib/money";
-import { formatShopDate } from "@/lib/playbook/time";
 import { formatNumber } from "@/lib/recipes/format";
 
 export const REASON_LABELS: Record<WasteReason, string> = {
@@ -43,6 +45,7 @@ export function WasteLog({
   canLog: boolean;
   showCosts: boolean;
 }) {
+  const t = useT();
   const [ref, setRef] = useState("");
   const [quantity, setQuantity] = useState("");
   const [unit, setUnit] = useState("");
@@ -100,9 +103,9 @@ export function WasteLog({
       <div className="space-y-6">
         {canLog && (
         <Card className="p-5">
-          <h2 className="mb-4 flex items-center gap-1.5 font-semibold text-stone-900">Log waste <InfoTip id="stock.waste" /></h2>
+          <h2 className="mb-4 flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Log waste"} />{" "}<InfoTip id="stock.waste" /></h2>
           <form onSubmit={submit} className="space-y-4">
-            <Field label="What">
+            <Field label={t("What")}>
               <select
                 className={inputClass}
                 value={ref}
@@ -111,9 +114,9 @@ export function WasteLog({
                   setUnit(options.find((o) => o.value === e.target.value)?.units[0] ?? "");
                 }}
               >
-                <option value="">Choose an item or recipe…</option>
+                <option value="">{t("Choose an item or recipe…")}</option>
                 {(["Ingredients", "Packaging", "Recipes"] as const).map((g) => (
-                  <optgroup key={g} label={g}>
+                  <optgroup key={g} label={t(g)}>
                     {options
                       .filter((o) => o.group === g)
                       .map((o) => (
@@ -126,7 +129,7 @@ export function WasteLog({
               </select>
             </Field>
             <div className="flex flex-wrap gap-3">
-              <Field label="How much">
+              <Field label={t("How much")}>
                 <input
                   className={cn(inputClass, "w-28! text-right")}
                   inputMode="decimal"
@@ -134,7 +137,7 @@ export function WasteLog({
                   onChange={(e) => setQuantity(e.target.value)}
                 />
               </Field>
-              <Field label="Unit">
+              <Field label={t("Unit")}>
                 <select
                   className={cn(inputClass, "w-36!")}
                   value={unit}
@@ -148,7 +151,7 @@ export function WasteLog({
               </Field>
             </div>
             <fieldset>
-              <legend className="mb-1.5 text-sm font-medium text-stone-700">Reason</legend>
+              <legend className="mb-1.5 text-sm font-medium text-stone-700"><Tr text={"Reason"} /></legend>
               <div className="flex flex-wrap gap-1.5">
                 {WASTE_REASONS.map((r) => (
                   <button
@@ -163,17 +166,17 @@ export function WasteLog({
                         : "bg-white text-stone-600 ring-stone-300 hover:bg-stone-50",
                     )}
                   >
-                    {REASON_LABELS[r]}
+                    <Tr text={REASON_LABELS[r]} />
                   </button>
                 ))}
               </div>
             </fieldset>
-            <Field label="Note (optional)">
+            <Field label={t("Note (optional)")}>
               <input
                 className={inputClass}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="e.g. Fridge door left open overnight"
+                placeholder={t("e.g. Fridge door left open overnight")}
               />
             </Field>
             {message && (
@@ -183,29 +186,29 @@ export function WasteLog({
                   message.tone === "ok" ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700",
                 )}
               >
-                {message.text}
+                <Tr text={message.text} />
               </p>
             )}
             <Button type="submit" variant="primary" disabled={pending}>
-              {pending ? "Logging…" : "Log waste"}
+              {pending ? <Tr text={"Logging…"} /> : <Tr text={"Log waste"} />}
             </Button>
           </form>
         </Card>
         )}
 
         <section>
-          <h2 className="mb-3 font-semibold text-stone-900">Last 30 days</h2>
+          <h2 className="mb-3 font-semibold text-stone-900"><Tr text={"Last 30 days"} /></h2>
           {entries.length === 0 ? (
-            <EmptyState title="Nothing logged" description="Waste you log appears here." />
+            <EmptyState title={t("Nothing logged")} description={t("Waste you log appears here.")} />
           ) : (
             <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-stone-200">
               <table className="w-full min-w-[560px] text-sm">
                 <thead>
                   <tr className="border-b border-stone-100 bg-stone-50 text-left text-xs text-stone-500">
-                    <th className="px-4 py-2 font-medium">Date</th>
-                    <th className="px-3 py-2 font-medium">What</th>
-                    <th className="px-3 py-2 font-medium">Reason</th>
-                    {showCosts && <th className="px-3 py-2 text-right font-medium">Cost</th>}
+                    <th className="px-4 py-2 font-medium"><Tr text={"Date"} /></th>
+                    <th className="px-3 py-2 font-medium"><Tr text={"What"} /></th>
+                    <th className="px-3 py-2 font-medium"><Tr text={"Reason"} /></th>
+                    {showCosts && <th className="px-3 py-2 text-right font-medium"><Tr text={"Cost"} /></th>}
                     <th className="w-10 px-2 py-2" />
                   </tr>
                 </thead>
@@ -213,7 +216,7 @@ export function WasteLog({
                   {entries.map((e) => (
                     <tr key={e.id}>
                       <td className="px-4 py-2 whitespace-nowrap text-stone-600">
-                        {formatShopDate(e.date)}
+                        <ShopDate date={e.date} />
                         <span className="block text-xs text-stone-400">{e.recordedBy}</span>
                       </td>
                       <td className="px-3 py-2">
@@ -222,7 +225,7 @@ export function WasteLog({
                         </span>
                         {e.note && <span className="block text-xs text-stone-500">{e.note}</span>}
                       </td>
-                      <td className="px-3 py-2 text-stone-600">{REASON_LABELS[e.reason]}</td>
+                      <td className="px-3 py-2 text-stone-600"><Tr text={REASON_LABELS[e.reason]} /></td>
                       {showCosts && (
                         <td className="px-3 py-2 text-right tabular-nums">
                           {e.value === null ? <span className="text-stone-400">—</span> : formatMoney(e.value)}
@@ -245,14 +248,14 @@ export function WasteLog({
       {showCosts && (
         <aside>
           <Card className="p-4">
-            <h2 className="mb-3 text-sm font-semibold text-stone-900">Waste cost</h2>
+            <h2 className="mb-3 text-sm font-semibold text-stone-900"><Tr text={"Waste cost"} /></h2>
             <dl className="grid grid-cols-2 gap-3">
               <div className="rounded-lg bg-stone-50 p-3">
-                <dt className="text-xs text-stone-500">This week</dt>
+                <dt className="text-xs text-stone-500"><Tr text={"This week"} /></dt>
                 <dd className="text-xl font-semibold text-stone-900 tabular-nums">{formatMoney(totals.week)}</dd>
               </div>
               <div className="rounded-lg bg-stone-50 p-3">
-                <dt className="text-xs text-stone-500">Last 30 days</dt>
+                <dt className="text-xs text-stone-500"><Tr text={"Last 30 days"} /></dt>
                 <dd className="text-xl font-semibold text-stone-900 tabular-nums">{formatMoney(totals.month)}</dd>
               </div>
             </dl>
@@ -261,7 +264,7 @@ export function WasteLog({
                 {totals.byReason.map(([r, v]) => (
                   <li key={r} className="text-sm">
                     <div className="flex justify-between">
-                      <span className="text-stone-600">{REASON_LABELS[r]}</span>
+                      <span className="text-stone-600"><Tr text={REASON_LABELS[r]} /></span>
                       <span className="font-medium tabular-nums">{formatMoney(v)}</span>
                     </div>
                     <div className="mt-1 h-1.5 rounded-full bg-stone-100">
@@ -275,10 +278,7 @@ export function WasteLog({
               </ul>
             )}
             {totals.unpriced > 0 && (
-              <p className="mt-3 text-xs text-stone-500">
-                {totals.unpriced} entr{totals.unpriced > 1 ? "ies have" : "y has"} no price and
-                aren&apos;t in these totals.
-              </p>
+              <p className="mt-3 text-xs text-stone-500">{totals.unpriced === 1 ? <Tr text={"{n} entry has no price and isn't in these totals."} vars={{ n: totals.unpriced }} /> : <Tr text={"{n} entries have no price and aren't in these totals."} vars={{ n: totals.unpriced }} />}</p>
             )}
           </Card>
         </aside>
@@ -288,14 +288,15 @@ export function WasteLog({
 }
 
 function DeleteButton({ id, label }: { id: string; label: string }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   return (
     <button
       type="button"
-      aria-label={`Delete ${label}`}
+      aria-label={t("Delete {label}", { label })}
       disabled={pending}
       onClick={() => {
-        if (confirm(`Delete "${label}" from the waste log?`)) {
+        if (confirm(t("Delete \"{label}\" from the waste log?", { label }))) {
           startTransition(async () => void (await deleteWaste(id)));
         }
       }}

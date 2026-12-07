@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import { InfoTip } from "@/components/info-tip";
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
@@ -18,14 +19,11 @@ export default async function ItemsPage() {
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-sm text-stone-600">
-          Ingredients, packaging and retail goods. Add a vendor price to cost the recipes
-          that use them. <InfoTip id="stock.items" />
+        <p className="text-sm text-stone-600"><Tr text={"Ingredients, packaging and retail goods. Add a vendor price to cost the recipes that use them."} />{" "}<InfoTip id="stock.items" />
         </p>
         {user.canManageStock && (
           <LinkButton href="/stock/items/new" variant="primary" className="shrink-0">
-            <Plus className="size-4" /> New item
-          </LinkButton>
+            <Plus className="size-4" />{" "}<Tr text={"New item"} /></LinkButton>
         )}
       </div>
       <ItemTable items={items} showCosts={user.canSeeCosts} />

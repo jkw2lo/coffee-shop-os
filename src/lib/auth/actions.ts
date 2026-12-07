@@ -129,5 +129,5 @@ export async function setupOwner(raw: unknown): Promise<ActionResult> {
   // They just chose the name and timezone, so that setup step is done.
   await setSetting("setup.shopConfirmed", true);
   await createSession(owner.id, "password");
-  redirect("/start");
+  redirect("/welcome");
 }

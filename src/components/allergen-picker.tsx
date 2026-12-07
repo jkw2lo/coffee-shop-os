@@ -1,5 +1,6 @@
 "use client";
 
+import { Tr } from "@/components/tr";
 import { cn } from "@/components/ui";
 import { ALLERGENS } from "@/lib/recipes/constants";
 
@@ -27,7 +28,7 @@ export function AllergenPicker({
                 : "bg-white text-stone-600 ring-stone-200 hover:bg-stone-50",
             )}
           >
-            {a}
+            <Tr text={a} />
           </button>
         );
       })}

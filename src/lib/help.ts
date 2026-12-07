@@ -164,6 +164,10 @@ export const HELP = {
     title: "Features",
     body: "Choose how much of the app the shop uses. Features you switch off disappear from menus and Today, but their data is kept.",
   },
+  data: {
+    title: "Data & exports",
+    body: "Every table the app keeps, ready to view, download as a spreadsheet, or print. Your data is yours to take anywhere.",
+  },
   setup: {
     title: "Getting started",
     body: "A short guide to setting up the app. Each step explains what to do and why, and ticks itself off when it's done.",

@@ -1,5 +1,7 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { Search, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -12,6 +14,7 @@ type Filter = "all" | RecipeType;
 const FILTERS: Filter[] = ["all", "drink", "food", "batch"];
 
 export function RecipeBrowser({ recipes }: { recipes: RecipeListEntry[] }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [showArchived, setShowArchived] = useState(false);
@@ -57,15 +60,15 @@ export function RecipeBrowser({ recipes }: { recipes: RecipeListEntry[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search recipes"
-            aria-label="Search recipes"
+            placeholder={t("Search recipes")}
+            aria-label={t("Search recipes")}
             className={cn(inputClass, "h-10 pl-9")}
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              aria-label="Clear search"
+              aria-label={t("Clear search")}
               className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-stone-400 hover:text-stone-700"
             >
               <X className="size-4" />
@@ -75,7 +78,7 @@ export function RecipeBrowser({ recipes }: { recipes: RecipeListEntry[] }) {
         <div
           className="flex gap-1 overflow-x-auto rounded-lg bg-stone-200/60 p-1"
           role="tablist"
-          aria-label="Recipe type"
+          aria-label={t("Recipe type")}
         >
           {FILTERS.map((f) => (
             <button
@@ -91,7 +94,7 @@ export function RecipeBrowser({ recipes }: { recipes: RecipeListEntry[] }) {
                   : "text-stone-600 hover:text-stone-900",
               )}
             >
-              {f === "all" ? "All" : RECIPE_TYPE_PLURAL[f]}
+              {f === "all" ? <Tr text={"All"} /> : <Tr text={RECIPE_TYPE_PLURAL[f]} />}
               <span className="ml-1.5 text-stone-400">{counts[f]}</span>
             </button>
           ))}
@@ -103,27 +106,23 @@ export function RecipeBrowser({ recipes }: { recipes: RecipeListEntry[] }) {
               checked={showArchived}
               onChange={(e) => setShowArchived(e.target.checked)}
               className="size-4 rounded border-stone-300 accent-brand-700"
-            />
-            Show archived ({archivedCount})
-          </label>
+            /><Tr text={"Show archived ({archivedCount})"} vars={{ archivedCount }} /></label>
         )}
       </div>
 
       {groups.length === 0 ? (
         recipes.length === 0 ? (
           <EmptyState
-            title="No recipes yet"
-            description="Add your first drink, food item or batch recipe."
+            title={t("No recipes yet")}
+            description={t("Add your first drink, food item or batch recipe.")}
             action={
-              <LinkButton href="/recipes/new" variant="primary">
-                New recipe
-              </LinkButton>
+              <LinkButton href="/recipes/new" variant="primary"><Tr text={"New recipe"} /></LinkButton>
             }
           />
         ) : (
           <EmptyState
-            title="No recipes match"
-            description="Try a different search or filter."
+            title={t("No recipes match")}
+            description={t("Try a different search or filter.")}
           />
         )
       ) : (
@@ -154,8 +153,8 @@ function RecipeCard({ recipe: r }: { recipe: RecipeListEntry }) {
     >
       <div className="flex items-start justify-between gap-2">
         <h3 className="font-semibold text-stone-900 group-hover:text-brand-800">{r.name}</h3>
-        {r.status === "draft" && <Badge tone="amber">Draft</Badge>}
-        {r.status === "archived" && <Badge>Archived</Badge>}
+        {r.status === "draft" && <Badge tone="amber"><Tr text={"Draft"} /></Badge>}
+        {r.status === "archived" && <Badge><Tr text={"Archived"} /></Badge>}
       </div>
       {r.description && (
         <p className="mt-1 line-clamp-2 text-sm text-stone-500">{r.description}</p>
@@ -173,7 +172,7 @@ function RecipeCard({ recipe: r }: { recipe: RecipeListEntry }) {
           : null}
         {r.allergens.map((a) => (
           <Badge key={a} tone="red">
-            {a}
+            <Tr text={a} />
           </Badge>
         ))}
       </div>

@@ -19,14 +19,14 @@ export const IMPORT_COLUMNS = ["Recipe", "Type", "Category", "Size", "Price", "I
 type Column = (typeof IMPORT_COLUMNS)[number];
 
 const ALIASES: Record<Column, string[]> = {
-  Recipe: ["recipe", "recipe name", "drink", "product", "menu item", "name", "item name"],
-  Type: ["type", "kind"],
-  Category: ["category", "group", "menu category", "section"],
-  Size: ["size", "variant", "variation"],
-  Price: ["price", "menu price", "sell price", "retail price"],
-  Ingredient: ["ingredient", "ingredients", "component", "item"],
-  Amount: ["amount", "qty", "quantity", "measure"],
-  Unit: ["unit", "units", "uom", "measure unit"],
+  Recipe: ["recipe", "recipe name", "drink", "product", "menu item", "name", "item name", "配方", "配方名称", "饮品", "品名"],
+  Type: ["type", "kind", "类型"],
+  Category: ["category", "group", "menu category", "section", "分类", "类别"],
+  Size: ["size", "variant", "variation", "规格", "杯型"],
+  Price: ["price", "menu price", "sell price", "retail price", "价格", "售价"],
+  Ingredient: ["ingredient", "ingredients", "component", "item", "原料", "物料", "配料"],
+  Amount: ["amount", "qty", "quantity", "measure", "用量", "数量"],
+  Unit: ["unit", "units", "uom", "measure unit", "单位"],
 };
 
 export const TEMPLATE_CSV = [
@@ -84,6 +84,9 @@ function findColumns(header: string[]): Partial<Record<Column, number>> {
 function typeFrom(raw: string, category: string): RecipeType {
   const t = norm(raw);
   if ((RECIPE_TYPES as readonly string[]).includes(t)) return t as RecipeType;
+  if (["饮品", "饮料"].includes(t)) return "drink";
+  if (["餐食", "食品", "烘焙"].includes(t)) return "food";
+  if (["批量", "备料", "糖浆", "酱汁"].includes(t)) return "batch";
   if (["prep", "batch / prep", "sub-recipe", "syrup", "sauce"].includes(t)) return "batch";
   if (["bakery", "pastry", "kitchen", "snack"].includes(t)) return "food";
   if (!t && /syrup|sauce|batch|prep|concentrate/i.test(category)) return "batch";

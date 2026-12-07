@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { EquipmentForm } from "@/components/equipment/equipment-form";
@@ -14,7 +15,7 @@ export default async function EditEquipmentPage({ params }: PageProps<"/playbook
   if (!e) notFound();
   return (
     <>
-      <h2 className="mb-4 text-lg font-semibold text-stone-900">Edit {e.name}</h2>
+      <h2 className="mb-4 text-lg font-semibold text-stone-900"><Tr text={"Edit {name}"} vars={{ name: e.name }} /></h2>
       <EquipmentForm item={e} />
     </>
   );

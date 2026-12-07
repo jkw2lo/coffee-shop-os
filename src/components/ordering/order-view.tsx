@@ -1,10 +1,15 @@
 "use client";
 
+import { LocalDate, ShopDate } from "@/components/local-date";
+import { Tr } from "@/components/tr";
+import { useLocale, useT } from "@/i18n/client";
 import {
   AlertTriangle,
   Check,
   ChevronRight,
   ClipboardCopy,
+  Download,
+  Printer,
   Mail,
   Minus,
   Phone,
@@ -43,6 +48,8 @@ export function OrderView({
   showCosts: boolean;
   can: { draft: boolean; send: boolean; receive: boolean };
 }) {
+  const t = useT();
+  const locale = useLocale();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -70,14 +77,12 @@ export function OrderView({
     expectedDate: order.expectedDate,
     note: order.note,
     lines: order.lines,
-  });
+  }, t, locale);
 
   return (
     <div className="mx-auto max-w-4xl">
       <nav className="mb-3 flex items-center gap-1 text-sm text-stone-500">
-        <Link href="/stock/orders" className="hover:text-stone-800">
-          Orders
-        </Link>
+        <Link href="/stock/orders" className="hover:text-stone-800"><Tr text={"Orders"} /></Link>
         <ChevronRight className="size-4" />
         <span>{order.vendor.name}</span>
       </nav>
@@ -92,19 +97,16 @@ export function OrderView({
               {order.vendor.name}
             </Link>
           </h2>
-          <p className="text-stone-500">
-            Order for {formatShopDate(order.orderDate, { year: true })}
-            {order.expectedDate && ` · delivery ${formatShopDate(order.expectedDate)}`}
+          <p className="text-stone-500"><Tr text={"Order for"} />{" "}<ShopDate date={order.orderDate} year />
+            {order.expectedDate && ` · ${t("delivery {date}", { date: formatShopDate(order.expectedDate, { locale }) })}`}
           </p>
           {order.sentAt && (
-            <p className="text-sm text-stone-500">
-              Sent by {order.sentBy} {new Date(order.sentAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
+            <p className="text-sm text-stone-500"><Tr text={"Sent by {sentBy}"} vars={{ sentBy: order.sentBy }} />{" "}<LocalDate value={order.sentAt} kind="datetime" options={{ dateStyle: "medium", timeStyle: "short" }} />
             </p>
           )}
           {order.receivedAt && (
-            <p className="text-sm text-stone-500">
-              Received by {order.receivedBy}{" "}
-              {new Date(order.receivedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
+            <p className="text-sm text-stone-500"><Tr text={"Received by {receivedBy}"} vars={{ receivedBy: order.receivedBy }} />{" "}
+              <LocalDate value={order.receivedAt} kind="datetime" options={{ dateStyle: "medium", timeStyle: "short" }} />
             </p>
           )}
         </div>
@@ -114,8 +116,7 @@ export function OrderView({
               href={`tel:${order.vendor.phone}`}
               className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50"
             >
-              <Phone className="size-4" /> Call
-            </a>
+              <Phone className="size-4" />{" "}<Tr text={"Call"} /></a>
           )}
           {((draft && can.draft) || (order.status === "sent" && can.send)) && (
             <Button
@@ -126,7 +127,7 @@ export function OrderView({
                 if (confirm(msg)) run(() => cancelOrder(order.id), () => router.push("/stock/orders"));
               }}
             >
-              <Trash2 className="size-4" /> {draft ? "Delete draft" : "Cancel order"}
+              <Trash2 className="size-4" /> {draft ? <Tr text={"Delete draft"} /> : <Tr text={"Cancel order"} />}
             </Button>
           )}
         </div>
@@ -134,7 +135,7 @@ export function OrderView({
 
       {error && (
         <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+          <Tr text={error} />
         </p>
       )}
 
@@ -142,7 +143,7 @@ export function OrderView({
         can.receive ? (
           <ReceiveForm order={order} pending={pending} run={run} />
         ) : (
-          <Card className="p-4 text-sm text-stone-600">Waiting for delivery. A shift lead or manager receives it.</Card>
+          <Card className="p-4 text-sm text-stone-600"><Tr text={"Waiting for delivery. A shift lead or manager receives it."} /></Card>
         )
       ) : (
         <Card className="overflow-hidden">
@@ -150,12 +151,12 @@ export function OrderView({
             <table className="w-full min-w-[680px] text-sm">
               <thead>
                 <tr className="border-b border-stone-100 bg-stone-50 text-left text-xs text-stone-500">
-                  <th className="px-4 py-2 font-medium">Item</th>
-                  <th className="px-3 py-2 text-right font-medium">On hand / par</th>
+                  <th className="px-4 py-2 font-medium"><Tr text={"Item"} /></th>
+                  <th className="px-3 py-2 text-right font-medium"><Tr text={"On hand / par"} /></th>
                   <th className="px-3 py-2 text-center font-medium">
-                    {order.status === "received" ? "Ordered → received" : "Packs"}
+                    {order.status === "received" ? <Tr text={"Ordered → received"} /> : <Tr text={"Packs"} />}
                   </th>
-                  {showCosts && <th className="px-4 py-2 text-right font-medium">Total</th>}
+                  {showCosts && <th className="px-4 py-2 text-right font-medium"><Tr text={"Total"} /></th>}
                   {editable && <th className="w-10" />}
                 </tr>
               </thead>
@@ -165,10 +166,7 @@ export function OrderView({
                 ))}
                 {order.lines.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-stone-500">
-                      Nothing from this vendor is below par. Add items below if you need
-                      them anyway.
-                    </td>
+                    <td colSpan={5} className="px-4 py-6 text-center text-stone-500"><Tr text={"Nothing from this vendor is below par. Add items below if you need them anyway."} /></td>
                   </tr>
                 )}
               </tbody>
@@ -176,9 +174,7 @@ export function OrderView({
           </div>
           {editable && order.addable.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 border-t border-stone-100 px-4 py-3">
-              <label htmlFor="add-item" className="text-sm text-stone-600">
-                Add an item
-              </label>
+              <label htmlFor="add-item" className="text-sm text-stone-600"><Tr text={"Add an item"} /></label>
               <select
                 id="add-item"
                 className={cn(inputClass, "w-80!")}
@@ -186,11 +182,11 @@ export function OrderView({
                 disabled={pending}
                 onChange={(e) => e.target.value && run(() => addLine(order.id, e.target.value))}
               >
-                <option value="">Choose from {order.vendor.name}…</option>
+                <option value="">{t("Choose from {name}…")}</option>
                 {order.addable.map((a) => (
                   <option key={a.vendorItemId} value={a.vendorItemId}>
                     {a.itemName} · {a.packDescription}
-                    {a.suggested > 0 ? ` · suggest ${a.suggested}` : ""}
+                    {a.suggested > 0 ? ` · ${t("suggest {n}", { n: a.suggested })}` : ""}
                   </option>
                 ))}
               </select>
@@ -200,11 +196,9 @@ export function OrderView({
             <div className="flex flex-wrap items-center justify-end gap-3 border-t border-stone-100 bg-stone-50/60 px-4 py-3">
               {belowMinimum && (
                 <span className="flex items-center gap-1.5 text-sm text-amber-800">
-                  <AlertTriangle className="size-4" />
-                  Below the {formatMoney(order.vendor.minimumOrder)} minimum
-                </span>
+                  <AlertTriangle className="size-4" /><Tr text={"Below the {minimumOrder} minimum"} vars={{ minimumOrder: formatMoney(order.vendor.minimumOrder) }} /></span>
               )}
-              <span className="text-sm text-stone-600">Estimated total</span>
+              <span className="text-sm text-stone-600"><Tr text={"Estimated total"} /></span>
               <span className="text-lg font-semibold tabular-nums">{formatMoney(total)}</span>
             </div>
           )}
@@ -215,9 +209,7 @@ export function OrderView({
         <>
           <DetailsForm order={order} run={run} pending={pending} />
           <div className="sticky bottom-16 mt-4 flex flex-wrap items-center justify-end gap-3 rounded-xl bg-white/95 p-4 ring-1 ring-stone-200 backdrop-blur lg:bottom-4">
-            <span className="mr-auto text-sm text-stone-600">
-              Saved as a draft. Send it when it&apos;s ready.
-            </span>
+            <span className="mr-auto text-sm text-stone-600"><Tr text={"Saved as a draft. Send it when it's ready."} /></span>
             {can.send ? (
               <Button
                 variant="primary"
@@ -225,10 +217,9 @@ export function OrderView({
                 disabled={pending || !order.lines.some((l) => l.packsOrdered > 0)}
                 onClick={() => setSending(true)}
               >
-                <Send className="size-4" /> Send order
-              </Button>
+                <Send className="size-4" />{" "}<Tr text={"Send order"} /></Button>
             ) : (
-              <span className="text-sm text-stone-500">A manager sends the order.</span>
+              <span className="text-sm text-stone-500"><Tr text={"A manager sends the order."} /></span>
             )}
           </div>
         </>
@@ -262,6 +253,7 @@ function LineRow({
   run: (fn: () => Promise<{ ok: boolean; error?: string }>) => void;
   pending: boolean;
 }) {
+  const t = useT();
   const short = l.packsReceived !== null && l.packsReceived < l.packsOrdered;
   return (
     <tr className={cn(short && "bg-red-50/60")}>
@@ -276,8 +268,7 @@ function LineRow({
       </td>
       <td className="px-3 py-2.5 text-right whitespace-nowrap text-stone-600 tabular-nums">
         {formatCount(l.onHandBase, l.countFactor, l.countUnit)}
-        <span className="block text-xs text-stone-400">
-          par {l.parLevel === null ? "—" : `${l.parLevel} ${l.countUnit}`}
+        <span className="block text-xs text-stone-400"><Tr text={"par"} />{" "}{l.parLevel === null ? "—" : `${l.parLevel} ${l.countUnit}`}
         </span>
       </td>
       <td className="px-3 py-2.5">
@@ -285,7 +276,7 @@ function LineRow({
           <div className="flex items-center justify-center gap-1">
             <button
               type="button"
-              aria-label={`One fewer ${l.itemName}`}
+              aria-label={t("One fewer {item}", { item: l.itemName })}
               disabled={pending || l.packsOrdered <= 0}
               onClick={() => run(() => setLinePacks(l.id, Math.max(0, l.packsOrdered - 1)))}
               className="flex size-9 items-center justify-center rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 disabled:opacity-40"
@@ -294,7 +285,7 @@ function LineRow({
             </button>
             <input
               key={`${l.id}-${l.packsOrdered}`}
-              aria-label={`${l.itemName} packs`}
+              aria-label={t("{itemName} packs", { itemName: l.itemName })}
               inputMode="decimal"
               defaultValue={l.packsOrdered}
               onBlur={(e) => {
@@ -306,7 +297,7 @@ function LineRow({
             />
             <button
               type="button"
-              aria-label={`One more ${l.itemName}`}
+              aria-label={t("One more {item}", { item: l.itemName })}
               disabled={pending}
               onClick={() => run(() => setLinePacks(l.id, l.packsOrdered + 1))}
               className="flex size-9 items-center justify-center rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 disabled:opacity-40"
@@ -326,7 +317,7 @@ function LineRow({
           </span>
         )}
         {editable && l.suggested !== l.packsOrdered && l.suggested > 0 && (
-          <span className="mt-0.5 block text-center text-xs text-stone-400">suggested {l.suggested}</span>
+          <span className="mt-0.5 block text-center text-xs text-stone-400"><Tr text={"suggested {suggested}"} vars={{ suggested: l.suggested }} /></span>
         )}
       </td>
       {showCosts && (
@@ -338,7 +329,7 @@ function LineRow({
         <td className="px-2 py-2.5">
           <button
             type="button"
-            aria-label={`Remove ${l.itemName}`}
+            aria-label={t("Remove {itemName}", { itemName: l.itemName })}
             disabled={pending}
             onClick={() => run(() => removeLine(l.id))}
             className="rounded-md p-1.5 text-stone-400 hover:bg-stone-100 hover:text-red-600"
@@ -360,13 +351,14 @@ function DetailsForm({
   run: (fn: () => Promise<{ ok: boolean; error?: string }>) => void;
   pending: boolean;
 }) {
+  const t = useT();
   const [note, setNote] = useState(order.note);
   const [expected, setExpected] = useState(order.expectedDate ?? "");
   const dirty = note !== order.note || expected !== (order.expectedDate ?? "");
   return (
     <Card className="mt-4 p-4">
       <div className="grid gap-4 sm:grid-cols-[180px_1fr_auto] sm:items-end">
-        <Field label="Delivery date">
+        <Field label={t("Delivery date")}>
           <input
             type="date"
             className={inputClass}
@@ -374,20 +366,18 @@ function DetailsForm({
             onChange={(e) => setExpected(e.target.value)}
           />
         </Field>
-        <Field label="Note to the vendor">
+        <Field label={t("Note to the vendor")}>
           <input
             className={inputClass}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="e.g. Please deliver before 7am"
+            placeholder={t("e.g. Please deliver before 7am")}
           />
         </Field>
         <Button
           disabled={!dirty || pending}
           onClick={() => run(() => updateOrderDetails(order.id, { note, expectedDate: expected || null }))}
-        >
-          Save
-        </Button>
+        ><Tr text={"Save"} /></Button>
       </div>
     </Card>
   );
@@ -406,16 +396,17 @@ function SendPanel({
   onClose?: () => void;
   pending: boolean;
 }) {
+  const t = useT();
+  const locale = useLocale();
   const [copied, setCopied] = useState(false);
-  const subject = `Order from ${order.shopName}${order.expectedDate ? ` for ${formatShopDate(order.expectedDate)}` : ""}`;
+  const subject = order.expectedDate
+    ? t("Order from {shop} for {date}", { shop: order.shopName, date: formatShopDate(order.expectedDate, { locale }) })
+    : t("Order from {shop}", { shop: order.shopName });
   return (
     <Card className="mt-4 p-5">
-      <h3 className="font-semibold text-stone-900">{onMarkSent ? "Send this order" : "Order as sent"}</h3>
+      <h3 className="font-semibold text-stone-900">{onMarkSent ? <Tr text={"Send this order"} /> : <Tr text={"Order as sent"} />}</h3>
       {onMarkSent && (
-        <p className="mb-3 text-sm text-stone-500">
-          Email it, paste it into the vendor&apos;s portal, or read it over the phone. Then
-          mark it as sent.
-        </p>
+        <p className="mb-3 text-sm text-stone-500"><Tr text={"Email it, paste it into the vendor's portal, or read it over the phone. Then mark it as sent."} /></p>
       )}
       <pre className="mt-2 max-h-72 overflow-auto rounded-lg bg-stone-50 p-3 font-sans text-sm whitespace-pre-wrap text-stone-800 ring-1 ring-stone-200">
         {text}
@@ -429,15 +420,25 @@ function SendPanel({
           }}
         >
           {copied ? <Check className="size-4" /> : <ClipboardCopy className="size-4" />}
-          {copied ? "Copied" : "Copy"}
+          {copied ? <Tr text={"Copied"} /> : <Tr text={"Copy"} />}
         </Button>
+        <a
+          href={`/print/orders/${order.id}`}
+          target="_blank"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-stone-800 ring-1 ring-stone-300 ring-inset hover:bg-stone-50"
+        >
+          <Printer className="size-4" />{" "}<Tr text={"Order sheet"} /></a>
+        <a
+          href={`/api/orders/${order.id}/csv`}
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-stone-800 ring-1 ring-stone-300 ring-inset hover:bg-stone-50"
+        >
+          <Download className="size-4" />{" "}<Tr text={"CSV"} /></a>
         {order.vendor.email && (
           <a
             href={`mailto:${order.vendor.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`}
             className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-medium text-stone-800 ring-1 ring-stone-300 ring-inset hover:bg-stone-50"
           >
-            <Mail className="size-4" /> Email {order.vendor.email}
-          </a>
+            <Mail className="size-4" />{" "}<Tr text={"Email {email}"} vars={{ email: order.vendor.email }} /></a>
         )}
         {order.vendor.website && (
           <a
@@ -445,20 +446,15 @@ function SendPanel({
             target="_blank"
             rel="noreferrer"
             className="inline-flex h-10 items-center rounded-lg bg-white px-4 text-sm font-medium text-stone-800 ring-1 ring-stone-300 ring-inset hover:bg-stone-50"
-          >
-            Ordering site
-          </a>
+          ><Tr text={"Ordering site"} /></a>
         )}
         {onMarkSent && (
           <div className="ml-auto flex gap-2">
             {onClose && (
-              <Button variant="ghost" onClick={onClose}>
-                Not yet
-              </Button>
+              <Button variant="ghost" onClick={onClose}><Tr text={"Not yet"} /></Button>
             )}
             <Button variant="primary" onClick={onMarkSent} disabled={pending}>
-              <Check className="size-4" /> Mark as sent
-            </Button>
+              <Check className="size-4" />{" "}<Tr text={"Mark as sent"} /></Button>
           </div>
         )}
       </div>
@@ -475,6 +471,7 @@ function ReceiveForm({
   pending: boolean;
   run: (fn: () => Promise<{ ok: boolean; error?: string }>) => void;
 }) {
+  const t = useT();
   const [received, setReceived] = useState<Record<string, string>>(() =>
     Object.fromEntries(order.lines.map((l) => [l.id, String(l.packsOrdered)])),
   );
@@ -484,8 +481,8 @@ function ReceiveForm({
     <Card className="overflow-hidden">
       <div className="flex items-center gap-2 border-b border-stone-100 px-4 py-3">
         <Truck className="size-5 text-stone-400" />
-        <h3 className="font-semibold text-stone-900">Receive the delivery</h3>
-        <span className="text-sm text-stone-500">Check each line against what arrived.</span>
+        <h3 className="font-semibold text-stone-900"><Tr text={"Receive the delivery"} /></h3>
+        <span className="text-sm text-stone-500"><Tr text={"Check each line against what arrived."} /></span>
       </div>
       <ul className="divide-y divide-stone-100">
         {order.lines.map((l) => {
@@ -495,14 +492,10 @@ function ReceiveForm({
             <li key={l.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3", short && "bg-red-50/60")}>
               <div className="min-w-0 flex-1">
                 <p className="font-medium text-stone-900">{l.itemName}</p>
-                <p className="text-xs text-stone-500">
-                  Ordered {formatNumber(l.packsOrdered)} × {l.packDescription}
-                </p>
+                <p className="text-xs text-stone-500"><Tr text={"Ordered {packsOrdered} × {packDescription}"} vars={{ packsOrdered: formatNumber(l.packsOrdered), packDescription: l.packDescription }} /></p>
               </div>
-              <label className="flex items-center gap-2 text-sm text-stone-600">
-                Received
-                <input
-                  aria-label={`${l.itemName} packs received`}
+              <label className="flex items-center gap-2 text-sm text-stone-600"><Tr text={"Received"} /><input
+                  aria-label={t("{item} packs received", { item: l.itemName })}
                   inputMode="decimal"
                   value={received[l.id] ?? ""}
                   onChange={(e) => setReceived({ ...received, [l.id]: e.target.value })}
@@ -511,10 +504,10 @@ function ReceiveForm({
               </label>
               {short && (
                 <input
-                  aria-label={`${l.itemName} note`}
+                  aria-label={t("{itemName} note", { itemName: l.itemName })}
                   value={notes[l.id] ?? ""}
                   onChange={(e) => setNotes({ ...notes, [l.id]: e.target.value })}
-                  placeholder="What happened? e.g. Out of stock, credit promised"
+                  placeholder={t("What happened? e.g. Out of stock, credit promised")}
                   className={cn(inputClass, "basis-full sm:ml-auto sm:basis-80")}
                 />
               )}
@@ -540,8 +533,7 @@ function ReceiveForm({
             )
           }
         >
-          <Check className="size-5" /> Receive and add to stock
-        </Button>
+          <Check className="size-5" />{" "}<Tr text={"Receive and add to stock"} /></Button>
       </div>
     </Card>
   );

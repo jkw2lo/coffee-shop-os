@@ -1,5 +1,7 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,6 +24,7 @@ export function BarRecipe({
   next: Nav;
   position: { index: number; total: number } | null;
 }) {
+  const tr = useT();
   const router = useRouter();
   const [variantId, setVariantId] = useState(recipe.variants[0]?.id ?? "");
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -69,8 +72,7 @@ export function BarRecipe({
           href="/bar"
           className="flex h-12 items-center gap-2 rounded-xl bg-white/10 px-4 text-lg font-medium text-white hover:bg-white/15"
         >
-          <LayoutGrid className="size-5" /> All
-        </Link>
+          <LayoutGrid className="size-5" />{" "}<Tr text={"All"} /></Link>
         {position && (
           <span className="text-lg text-brand-200/60 tabular-nums">
             {position.index} / {position.total}
@@ -85,13 +87,12 @@ export function BarRecipe({
             {recipe.name}
           </h1>
           {recipe.allergens.length > 0 && (
-            <p className="mt-3 text-xl font-medium text-red-300">
-              Contains: {recipe.allergens.join(", ")}
+            <p className="mt-3 text-xl font-medium text-red-300"><Tr text={"Contains:"} />{" "}{recipe.allergens.map((a) => tr(a)).join(tr(", "))}
             </p>
           )}
 
           {hasSizes && (
-            <div className="mt-6 flex flex-wrap gap-3" role="tablist" aria-label="Size">
+            <div className="mt-6 flex flex-wrap gap-3" role="tablist" aria-label={tr("Size")}>
               {recipe.variants.map((v) => (
                 <button
                   key={v.id}
@@ -127,7 +128,7 @@ export function BarRecipe({
                   </li>
                 ))}
                 {rows.length === 0 && (
-                  <li className="px-5 py-4 text-xl text-brand-200/60">No ingredients listed.</li>
+                  <li className="px-5 py-4 text-xl text-brand-200/60"><Tr text={"No ingredients listed."} /></li>
                 )}
               </ul>
               {packaging.length > 0 && (
@@ -146,7 +147,7 @@ export function BarRecipe({
                     </span>
                     <div className="pt-1">
                       <p className="text-2xl leading-snug text-brand-50">{s.text}</p>
-                      {s.photo && <StepPhoto name={s.photo} alt={`Step ${i + 1}`} large />}
+                      {s.photo && <StepPhoto name={s.photo} alt={tr("Step {n}", { n: i + 1 })} large />}
                     </div>
                   </li>
                 ))}

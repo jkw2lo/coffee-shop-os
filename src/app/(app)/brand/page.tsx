@@ -1,3 +1,6 @@
+import { LocalDate } from "@/components/local-date";
+import { getT } from "@/i18n/server";
+import { Tr } from "@/components/tr";
 import { Plus, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -14,12 +17,9 @@ import { requireCapability } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Brand studio" };
 
-function ago(ms: number) {
-  return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
 export default async function BrandStudioPage() {
   const user = await requireCapability("manageBrand");
+  const t = await getT();
   const { kit, saved } = await getBrandKit();
   const [designs, menu] = await Promise.all([getDesigns(kit), getMenuSource()]);
   const ctx = designContext(kit, user.name);
@@ -30,12 +30,8 @@ export default async function BrandStudioPage() {
         <div className="mb-6 flex flex-col gap-3 rounded-xl bg-brand-50 p-4 ring-1 ring-brand-200 sm:flex-row sm:items-center">
           <Sparkles className="hidden size-6 shrink-0 text-brand-700 sm:block" />
           <p className="flex-1 text-sm text-stone-700">
-            <span className="font-semibold text-stone-900">Start with your brand kit.</span> Upload the logo you
-            have or make one, then pick colours and fonts. Everything below updates to match.
-          </p>
-          <LinkButton href="/brand/kit" variant="primary" size="sm">
-            Set up brand kit
-          </LinkButton>
+            <span className="font-semibold text-stone-900"><Tr text={"Start with your brand kit."} /></span>{" "}<Tr text={"Upload the logo you have or make one, then pick colours and fonts. Everything below updates to match."} /></p>
+          <LinkButton href="/brand/kit" variant="primary" size="sm"><Tr text={"Set up brand kit"} /></LinkButton>
         </div>
       )}
 
@@ -56,11 +52,10 @@ export default async function BrandStudioPage() {
             <span key={i} className="size-8 rounded-lg ring-1 ring-black/10" style={{ background: c }} />
           ))}
         </div>
-        <span className="text-sm font-medium text-brand-700">Edit kit →</span>
+        <span className="text-sm font-medium text-brand-700"><Tr text={"Edit kit →"} /></span>
       </Link>
 
-      <h2 className="mb-3 flex items-center gap-1.5 font-semibold text-stone-900">
-        Make something <InfoTip id="brand.designs" />
+      <h2 className="mb-3 flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Make something"} />{" "}<InfoTip id="brand.designs" />
       </h2>
       <div className="mb-10 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {DESIGN_KINDS.map((kind) => (
@@ -80,20 +75,18 @@ export default async function BrandStudioPage() {
               </span>
               <span className="flex flex-1 flex-col p-3">
                 <span className="flex items-center gap-1 font-medium text-stone-900">
-                  <Plus className="size-4 text-brand-700" /> {DESIGN_INFO[kind].label}
+                  <Plus className="size-4 text-brand-700" /> {t(DESIGN_INFO[kind].label)}
                 </span>
-                <span className="mt-0.5 text-xs text-stone-500">{DESIGN_INFO[kind].blurb}</span>
+                <span className="mt-0.5 text-xs text-stone-500">{t(DESIGN_INFO[kind].blurb)}</span>
               </span>
             </button>
           </form>
         ))}
       </div>
 
-      <h2 className="mb-3 font-semibold text-stone-900">Your designs</h2>
+      <h2 className="mb-3 font-semibold text-stone-900"><Tr text={"Your designs"} /></h2>
       {designs.length === 0 ? (
-        <p className="rounded-xl bg-white p-6 text-sm text-stone-500 ring-1 ring-stone-200">
-          Nothing yet. Pick something above to start; it opens with your kit already applied.
-        </p>
+        <p className="rounded-xl bg-white p-6 text-sm text-stone-500 ring-1 ring-stone-200"><Tr text={"Nothing yet. Pick something above to start; it opens with your kit already applied."} /></p>
       ) : (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
           {designs.map((d) => (
@@ -114,7 +107,7 @@ export default async function BrandStudioPage() {
               <span className="p-3">
                 <span className="block truncate font-medium text-stone-900">{d.name}</span>
                 <span className="text-xs text-stone-500">
-                  {DESIGN_INFO[d.kind].label} · {ago(d.updatedAt)}
+                  {t(DESIGN_INFO[d.kind].label)} · <LocalDate value={d.updatedAt} />
                 </span>
               </span>
             </Link>

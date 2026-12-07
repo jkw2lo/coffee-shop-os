@@ -1,3 +1,5 @@
+import { getT } from "@/i18n/server";
+import { Tr } from "@/components/tr";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -20,6 +22,7 @@ export async function TodayOrders() {
 
 /** Items below par or out, worst first. */
 export async function TodayLowStock() {
+  const t = await getT();
   await connection();
   const loc = await getMainLocation();
   const rows = (await loadStockRows(loc.id)).filter(
@@ -32,7 +35,7 @@ export async function TodayLowStock() {
         (b.onHandBase ?? 0) / ((b.parLevel ?? 1) * b.countFactor),
   );
   if (rows.length === 0) {
-    return <Card className="p-4 text-sm text-stone-500">Everything counted is at or above par.</Card>;
+    return <Card className="p-4 text-sm text-stone-500"><Tr text={"Everything counted is at or above par."} /></Card>;
   }
   return (
     <Card className="divide-y divide-stone-100">
@@ -40,19 +43,17 @@ export async function TodayLowStock() {
         <div key={r.itemId} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
           <span className="min-w-0">
             <span className="block truncate font-medium text-stone-900">{r.name}</span>
-            <span className="text-xs text-stone-500">
-              {formatCount(r.onHandBase, r.countFactor, r.countUnit)} of {r.parLevel} par
-              {r.costPack && ` · ${r.costPack.vendorName}`}
+            <span className="text-xs text-stone-500"><Tr text={"{countUnit} of {parLevel} par"} vars={{ countUnit: formatCount(r.onHandBase, r.countFactor, r.countUnit), parLevel: r.parLevel }} />{r.costPack && ` · ${r.costPack.vendorName}`}
             </span>
           </span>
-          <Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+          <Badge tone={STATUS_TONE[r.status]}><Tr text={STATUS_LABEL[r.status]} /></Badge>
         </div>
       ))}
       <Link
         href="/stock/inventory"
         className="flex items-center justify-between px-4 py-2.5 text-sm font-medium text-brand-700 hover:bg-stone-50"
       >
-        {rows.length > 6 ? `${rows.length - 6} more below par` : "Inventory"}
+        {rows.length > 6 ? t("{n} more below par", { n: rows.length - 6 }) : <Tr text={"Inventory"} />}
         <ArrowRight className="size-4" />
       </Link>
     </Card>

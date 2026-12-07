@@ -1,5 +1,6 @@
 "use client";
 
+import { Tr } from "@/components/tr";
 import { Archive, ArchiveRestore } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui";
@@ -22,15 +23,13 @@ export function VendorArchiveButton({ id, archived }: { id: string; archived: bo
       >
         {archived ? (
           <>
-            <ArchiveRestore className="size-4" /> Restore
-          </>
+            <ArchiveRestore className="size-4" />{" "}<Tr text={"Restore"} /></>
         ) : (
           <>
-            <Archive className="size-4" /> Archive
-          </>
+            <Archive className="size-4" />{" "}<Tr text={"Archive"} /></>
         )}
       </Button>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-600"><Tr text={error} /></p>}
     </>
   );
 }

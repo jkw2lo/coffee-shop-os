@@ -1,5 +1,7 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/components/ui";
@@ -22,19 +24,20 @@ function Tabs({
   soon?: string[];
   pathname: string;
 }) {
+  const t = useT();
   return (
     <nav
       aria-label={label}
       className="mb-6 flex gap-1 overflow-x-auto border-b border-stone-200 print:hidden"
     >
-      {tabs.map((t) => {
-        const active = t.exact
-          ? pathname === t.href
-          : pathname === t.href || pathname.startsWith(`${t.href}/`);
+      {tabs.map((tab) => {
+        const active = tab.exact
+          ? pathname === tab.href
+          : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
         return (
           <Link
-            key={t.href}
-            href={t.href}
+            key={tab.href}
+            href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
               "-mb-px border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap",
@@ -43,7 +46,7 @@ function Tabs({
                 : "border-transparent text-stone-500 hover:text-stone-800",
             )}
           >
-            {t.label}
+            {t(tab.label)}
           </Link>
         );
       })}
@@ -51,9 +54,9 @@ function Tabs({
         <span
           key={s}
           className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm whitespace-nowrap text-stone-400"
-          title="Coming soon"
+          title={t("Coming soon")}
         >
-          {s} <span className="text-xs">· soon</span>
+          {t(s)} <span className="text-xs"><Tr text={"· soon"} /></span>
         </span>
       ))}
     </nav>

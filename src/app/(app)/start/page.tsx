@@ -1,3 +1,5 @@
+import { Tr } from "@/components/tr";
+import { getT } from "@/i18n/server";
 import { ArrowRight, Check, Minus } from "lucide-react";
 import type { Metadata } from "next";
 import { InfoTip } from "@/components/info-tip";
@@ -11,8 +13,9 @@ import { requireCapability } from "@/lib/session";
 export const metadata: Metadata = { title: "Getting started" };
 
 export default async function StartPage() {
+  const t = await getT();
   const user = await requireCapability("editRecipes");
-  const [steps, hidden, features] = await Promise.all([getSetupSteps(), getGuideHidden(), getFeatures()]);
+  const [steps, hidden, features] = await Promise.all([getSetupSteps(t), getGuideHidden(), getFeatures()]);
   const required = steps.filter((s) => !s.optional);
   const doneCount = required.filter((s) => s.status === "done").length;
   const next = steps.find((s) => s.status === "todo");
@@ -21,18 +24,15 @@ export default async function StartPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader
-        title="Getting started"
+        title={t("Getting started")}
         info={<InfoTip id="setup" />}
-        description="Work down the list at your own pace. Each step ticks itself off once it's done, and you can skip anything that doesn't fit your shop."
+        description={t("Work down the list at your own pace. Each step ticks itself off once it's done, and you can skip anything that doesn't fit your shop.")}
       />
 
       {!features.chosen && user.can.manageSettings && (
         <section className="mb-8">
-          <h2 className="text-lg font-semibold text-stone-900">First: how much of the app do you want?</h2>
-          <p className="mb-4 text-sm text-stone-600">
-            Already have procedures, a stock system or a designer? Leave those parts off and use only what helps.
-            You can change this later in Settings → Features.
-          </p>
+          <h2 className="text-lg font-semibold text-stone-900"><Tr text={"First: how much of the app do you want?"} /></h2>
+          <p className="mb-4 text-sm text-stone-600"><Tr text={"Already have procedures, a stock system or a designer? Leave those parts off and use only what helps. You can change this later in Settings → Features."} /></p>
           <FeaturePicker initial={features.enabled} chosen={false} compact />
         </section>
       )}
@@ -41,8 +41,8 @@ export default async function StartPage() {
         <div className="mb-2 flex items-baseline justify-between gap-3">
           <p className="font-semibold text-stone-900">
             {doneCount === required.length
-              ? "You're all set up"
-              : `${doneCount} of ${required.length} essentials done`}
+              ? <Tr text={"You're all set up"} />
+              : t("{done} of {total} essentials done", { done: doneCount, total: required.length })}
           </p>
           <HideGuideButton hidden={hidden} />
         </div>
@@ -52,13 +52,12 @@ export default async function StartPage() {
           aria-valuenow={doneCount}
           aria-valuemin={0}
           aria-valuemax={required.length}
-          aria-label="Setup progress"
+          aria-label={t("Setup progress")}
         >
           <div className="h-full rounded-full bg-brand-700 transition-all" style={{ width: `${pct}%` }} />
         </div>
         {next && (
-          <p className="mt-3 text-sm text-stone-600">
-            Next up: <span className="font-medium text-stone-900">{next.title}</span>
+          <p className="mt-3 text-sm text-stone-600"><Tr text={"Next up:"} />{" "}<span className="font-medium text-stone-900">{next.title}</span>
           </p>
         )}
       </Card>
@@ -103,9 +102,9 @@ export default async function StartPage() {
                       >
                         {step.title}
                       </h2>
-                      {step.optional && <Badge>Optional</Badge>}
-                      {step.status === "done" && <Badge tone="green">Done</Badge>}
-                      {step.status === "skipped" && <Badge>Skipped</Badge>}
+                      {step.optional && <Badge><Tr text={"Optional"} /></Badge>}
+                      {step.status === "done" && <Badge tone="green"><Tr text={"Done"} /></Badge>}
+                      {step.status === "skipped" && <Badge><Tr text={"Skipped"} /></Badge>}
                       {step.detail && <span className="text-sm text-stone-500">· {step.detail}</span>}
                     </div>
                     {(step.status === "todo" || isNext) && (

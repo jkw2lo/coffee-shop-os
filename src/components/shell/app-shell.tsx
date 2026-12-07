@@ -1,6 +1,7 @@
 import { Coffee } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { LocaleBoundary } from "@/components/locale-boundary";
 import { Skeleton } from "@/components/ui";
 import { BarModeLink, RoleNav } from "./role-nav";
 import { UserMenu } from "./user-menu";
@@ -84,7 +85,9 @@ export function AppShell({
 
       <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12 print:p-0">
         {/* Pages read the signed-in user, which happens at request time. */}
-        <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+        <Suspense fallback={<PageSkeleton />}>
+          <LocaleBoundary>{children}</LocaleBoundary>
+        </Suspense>
       </main>
 
       {/* Bottom tabs: phones and portrait tablets */}

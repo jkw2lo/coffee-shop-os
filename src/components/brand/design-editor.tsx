@@ -1,5 +1,7 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { ArrowDown, ArrowUp, Check, Copy, Download, ImageUp, Printer, Trash2, X } from "lucide-react";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { Button, Card, cn, inputClass } from "@/components/ui";
@@ -24,6 +26,7 @@ type Props = {
 };
 
 export function DesignEditor({ id, kind, initialName, initialData, kit, menu }: Props) {
+  const t = useT();
   const [name, setName] = useState(initialName);
   const [data, setData] = useState<AnyDesignData>(initialData);
   const [dirty, setDirty] = useState(false);
@@ -70,7 +73,7 @@ export function DesignEditor({ id, kind, initialName, initialData, kit, menu }: 
       <div className="min-w-0 space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <input
-            aria-label="Design name"
+            aria-label={t("Design name")}
             className={cn(inputClass, "max-w-xs font-medium")}
             value={name}
             maxLength={80}
@@ -80,12 +83,12 @@ export function DesignEditor({ id, kind, initialName, initialData, kit, menu }: 
             }}
           />
           <Button variant="primary" onClick={save} disabled={pending || !dirty}>
-            {pending ? "Saving…" : dirty ? "Save" : "Saved"}
+            {pending ? <Tr text={"Saving…"} /> : dirty ? <Tr text={"Save"} /> : <Tr text={"Saved"} />}
           </Button>
           {status && (
             <span className={cn("flex items-center gap-1 text-sm", status.ok ? "text-emerald-700" : "text-red-600")}>
               {status.ok && <Check className="size-4" />}
-              {status.text}
+              <Tr text={status.text} />
             </span>
           )}
           <span className="ml-auto flex gap-1">
@@ -104,20 +107,18 @@ export function DesignEditor({ id, kind, initialName, initialData, kit, menu }: 
                 )
               }
             >
-              <Printer className="size-4" /> Print
-            </Button>
+              <Printer className="size-4" />{" "}<Tr text={"Print"} /></Button>
             <form action={duplicateDesign.bind(null, id)}>
               <Button size="sm" variant="ghost" type="submit">
-                <Copy className="size-4" /> Duplicate
-              </Button>
+                <Copy className="size-4" />{" "}<Tr text={"Duplicate"} /></Button>
             </form>
             <form
               action={deleteDesign.bind(null, id)}
               onSubmit={(e) => {
-                if (!confirm(`Delete "${name}"? This can't be undone.`)) e.preventDefault();
+                if (!confirm(t("Delete \"{name}\"? This can't be undone.", { name }))) e.preventDefault();
               }}
             >
-              <Button size="sm" variant="ghost" type="submit" aria-label="Delete design">
+              <Button size="sm" variant="ghost" type="submit" aria-label={t("Delete design")}>
                 <Trash2 className="size-4" />
               </Button>
             </form>
@@ -145,30 +146,26 @@ export function DesignEditor({ id, kind, initialName, initialData, kit, menu }: 
               />
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-              <span className="font-medium text-stone-700">{views.length > 1 ? v.label : "Download"}</span>
-              <span className="text-stone-400">
-                {v.width} × {v.height}px
-              </span>
+              <span className="font-medium text-stone-700">{views.length > 1 ? t(v.label) : <Tr text={"Download"} />}</span>
+              <span className="text-stone-400"><Tr text={"{width} × {height}px"} vars={{ width: v.width, height: v.height }} /></span>
               <Button size="sm" disabled={!!busy} onClick={() => run(`png-${v.id}`, async () => {
                 const svg = svgOf(v.id);
                 if (svg) await downloadPng(svg, v.width, v.height, fileBase(v.id));
               })}>
-                <Download className="size-4" /> {busy === `png-${v.id}` ? "Preparing…" : "PNG"}
+                <Download className="size-4" /> {busy === `png-${v.id}` ? <Tr text={"Preparing…"} /> : <Tr text={"PNG"} />}
               </Button>
               <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => run(`svg-${v.id}`, async () => {
                 const svg = svgOf(v.id);
                 if (svg) await downloadSvg(svg, v.width, v.height, fileBase(v.id));
-              })}>
-                SVG
-              </Button>
+              })}><Tr text={"SVG"} /></Button>
             </div>
           </div>
         ))}
-        <p className="rounded-lg bg-stone-50 px-3 py-2 text-sm text-stone-600 ring-1 ring-stone-200">{info.printNote}</p>
+        <p className="rounded-lg bg-stone-50 px-3 py-2 text-sm text-stone-600 ring-1 ring-stone-200">{t(info.printNote)}</p>
       </div>
 
       <Card className="space-y-5 p-5 lg:sticky lg:top-6 lg:self-start">
-        <h2 className="font-semibold text-stone-900">{info.label} options</h2>
+        <h2 className="font-semibold text-stone-900"><Tr text={"{label} options"} vars={{ label: t(info.label) }} /></h2>
         <Options kind={kind} data={data} set={set} kit={kit} menu={menu} />
       </Card>
     </div>
@@ -188,17 +185,18 @@ function Options({
   kit: BrandKit;
   menu: MenuRecipe[];
 }) {
+  const t = useT();
   const colors = kit.colors;
   switch (kind) {
     case "cup": {
       const d = data as DesignData<"cup">;
       return (
         <>
-          <ColorPick label="Cup colour" value={d.body} options={["primary", "secondary", "accent", "paper", "ink"]} colors={colors} onChange={(body) => set({ body })} />
-          <Segmented label="Pattern" value={d.pattern} options={PATTERN_OPTIONS} onChange={(pattern) => set({ pattern })} />
-          <Toggle label="Kraft sleeve with logo" checked={d.sleeve} onChange={(sleeve) => set({ sleeve })} />
-          <TextInput label="Line under the logo" value={d.line} max={60} onChange={(line) => set({ line })} />
-          <Toggle label="Show website" checked={d.showWebsite} onChange={(showWebsite) => set({ showWebsite })} />
+          <ColorPick label={t("Cup colour")} value={d.body} options={["primary", "secondary", "accent", "paper", "ink"]} colors={colors} onChange={(body) => set({ body })} />
+          <Segmented label={t("Pattern")} value={d.pattern} options={PATTERN_OPTIONS} onChange={(pattern) => set({ pattern })} />
+          <Toggle label={t("Kraft sleeve with logo")} checked={d.sleeve} onChange={(sleeve) => set({ sleeve })} />
+          <TextInput label={t("Line under the logo")} value={d.line} max={60} onChange={(line) => set({ line })} />
+          <Toggle label={t("Show website")} checked={d.showWebsite} onChange={(showWebsite) => set({ showWebsite })} />
         </>
       );
     }
@@ -206,11 +204,11 @@ function Options({
       const d = data as DesignData<"bag">;
       return (
         <>
-          <ColorPick label="Bag" value={d.paper} options={["kraft", "white", "primary", "secondary"]} colors={colors} onChange={(paper) => set({ paper })} />
-          <Segmented label="Logo size" value={d.logoSize} options={[{ value: "large", label: "Large" }, { value: "small", label: "Small" }]} onChange={(logoSize) => set({ logoSize })} />
-          <TextInput label="Line under the logo" value={d.line} max={60} onChange={(line) => set({ line })} />
-          <Toggle label="Show website" checked={d.showWebsite} onChange={(showWebsite) => set({ showWebsite })} />
-          <Toggle label="Show Instagram" checked={d.showInstagram} onChange={(showInstagram) => set({ showInstagram })} />
+          <ColorPick label={t("Bag")} value={d.paper} options={["kraft", "white", "primary", "secondary"]} colors={colors} onChange={(paper) => set({ paper })} />
+          <Segmented label={t("Logo size")} value={d.logoSize} options={[{ value: "large", label: "Large" }, { value: "small", label: "Small" }]} onChange={(logoSize) => set({ logoSize })} />
+          <TextInput label={t("Line under the logo")} value={d.line} max={60} onChange={(line) => set({ line })} />
+          <Toggle label={t("Show website")} checked={d.showWebsite} onChange={(showWebsite) => set({ showWebsite })} />
+          <Toggle label={t("Show Instagram")} checked={d.showInstagram} onChange={(showInstagram) => set({ showInstagram })} />
         </>
       );
     }
@@ -218,10 +216,10 @@ function Options({
       const d = data as DesignData<"napkin">;
       return (
         <>
-          <ColorPick label="Napkin" value={d.color} options={["white", "kraft", "paper", "primary", "secondary"]} colors={colors} onChange={(color) => set({ color })} />
-          <Segmented label="Logo" value={d.placement} options={[{ value: "corner", label: "In the corner" }, { value: "center", label: "In the middle" }]} onChange={(placement) => set({ placement })} />
-          <Segmented label="Pattern" value={d.pattern} options={PATTERN_OPTIONS} onChange={(pattern) => set({ pattern })} />
-          <TextInput label="Short line" value={d.line} max={40} placeholder="Thanks for stopping by" onChange={(line) => set({ line })} />
+          <ColorPick label={t("Napkin")} value={d.color} options={["white", "kraft", "paper", "primary", "secondary"]} colors={colors} onChange={(color) => set({ color })} />
+          <Segmented label={t("Logo")} value={d.placement} options={[{ value: "corner", label: "In the corner" }, { value: "center", label: "In the middle" }]} onChange={(placement) => set({ placement })} />
+          <Segmented label={t("Pattern")} value={d.pattern} options={PATTERN_OPTIONS} onChange={(pattern) => set({ pattern })} />
+          <TextInput label={t("Short line")} value={d.line} max={40} placeholder={t("Thanks for stopping by")} onChange={(line) => set({ line })} />
         </>
       );
     }
@@ -229,17 +227,15 @@ function Options({
       const d = data as DesignData<"card">;
       return (
         <>
-          <Segmented label="Layout" value={d.layout} options={[{ value: "classic", label: "Classic" }, { value: "bold", label: "Bold" }, { value: "minimal", label: "Minimal" }]} onChange={(layout) => set({ layout })} />
-          <TextInput label="Name" value={d.person} max={60} onChange={(person) => set({ person })} />
-          <TextInput label="Title" value={d.title} max={60} onChange={(title) => set({ title })} />
-          <TextInput label="Phone" value={d.phone} max={30} onChange={(phone) => set({ phone })} />
-          <TextInput label="Email" value={d.email} max={80} onChange={(email) => set({ email })} />
-          <TextInput label="Website" value={d.website} max={80} onChange={(website) => set({ website })} />
-          <TextInput label="Instagram" value={d.instagram} max={40} onChange={(instagram) => set({ instagram })} />
-          <TextInput label="Address" value={d.address} max={120} onChange={(address) => set({ address })} />
-          <Button size="sm" variant="ghost" onClick={() => set({ ...kit.contact })}>
-            Fill contact details from the kit
-          </Button>
+          <Segmented label={t("Layout")} value={d.layout} options={[{ value: "classic", label: "Classic" }, { value: "bold", label: "Bold" }, { value: "minimal", label: "Minimal" }]} onChange={(layout) => set({ layout })} />
+          <TextInput label={t("Name")} value={d.person} max={60} onChange={(person) => set({ person })} />
+          <TextInput label={t("Title")} value={d.title} max={60} onChange={(title) => set({ title })} />
+          <TextInput label={t("Phone")} value={d.phone} max={30} onChange={(phone) => set({ phone })} />
+          <TextInput label={t("Email")} value={d.email} max={80} onChange={(email) => set({ email })} />
+          <TextInput label={t("Website")} value={d.website} max={80} onChange={(website) => set({ website })} />
+          <TextInput label={t("Instagram")} value={d.instagram} max={40} onChange={(instagram) => set({ instagram })} />
+          <TextInput label={t("Address")} value={d.address} max={120} onChange={(address) => set({ address })} />
+          <Button size="sm" variant="ghost" onClick={() => set({ ...kit.contact })}><Tr text={"Fill contact details from the kit"} /></Button>
         </>
       );
     }
@@ -251,6 +247,7 @@ function Options({
 }
 
 function MenuOptions({ d, set, menu }: { d: DesignData<"menu">; set: (p: Partial<DesignData<"menu">>) => void; menu: MenuRecipe[] }) {
+  const t = useT();
   const priced = useMemo(() => menu.filter((r) => r.sizes.some((s) => s.price !== null)), [menu]);
   const allCats = useMemo(() => [...new Set(priced.map((r) => r.category || "Other"))].sort(), [priced]);
   const order = d.categories.length ? d.categories : allCats;
@@ -270,28 +267,28 @@ function MenuOptions({ d, set, menu }: { d: DesignData<"menu">; set: (p: Partial
 
   return (
     <>
-      <Segmented label="Screen" value={d.orientation} options={[{ value: "landscape", label: "Landscape TV" }, { value: "portrait", label: "Portrait" }]} onChange={(orientation) => set({ orientation })} />
-      <Segmented label="Look" value={d.theme} options={[{ value: "dark", label: "Chalkboard" }, { value: "light", label: "Light" }, { value: "brand", label: "Brand colour" }]} onChange={(theme) => set({ theme })} />
-      <TextInput label="Title" value={d.title} max={60} onChange={(title) => set({ title })} />
-      <TextInput label="Subtitle" value={d.subtitle} max={80} onChange={(subtitle) => set({ subtitle })} />
-      <TextInput label="Footer" value={d.footer} max={120} onChange={(footer) => set({ footer })} />
-      <Toggle label="Show descriptions" checked={d.showDescriptions} onChange={(showDescriptions) => set({ showDescriptions })} />
+      <Segmented label={t("Screen")} value={d.orientation} options={[{ value: "landscape", label: "Landscape TV" }, { value: "portrait", label: "Portrait" }]} onChange={(orientation) => set({ orientation })} />
+      <Segmented label={t("Look")} value={d.theme} options={[{ value: "dark", label: "Chalkboard" }, { value: "light", label: "Light" }, { value: "brand", label: "Brand colour" }]} onChange={(theme) => set({ theme })} />
+      <TextInput label={t("Title")} value={d.title} max={60} onChange={(title) => set({ title })} />
+      <TextInput label={t("Subtitle")} value={d.subtitle} max={80} onChange={(subtitle) => set({ subtitle })} />
+      <TextInput label={t("Footer")} value={d.footer} max={120} onChange={(footer) => set({ footer })} />
+      <Toggle label={t("Show descriptions")} checked={d.showDescriptions} onChange={(showDescriptions) => set({ showDescriptions })} />
       <div>
-        <p className="mb-1 text-sm font-medium text-stone-700">Sections</p>
+        <p className="mb-1 text-sm font-medium text-stone-700"><Tr text={"Sections"} /></p>
         {allCats.length === 0 ? (
-          <p className="text-sm text-stone-500">Add menu prices to your recipes and they show up here.</p>
+          <p className="text-sm text-stone-500"><Tr text={"Add menu prices to your recipes and they show up here."} /></p>
         ) : (
           <ul className="divide-y divide-stone-100 rounded-lg ring-1 ring-stone-200">
             {[...order.filter((c) => allCats.includes(c)), ...allCats.filter((c) => !shown.has(c))].map((cat) => (
               <li key={cat} className="flex items-center gap-2 px-2 py-1.5 text-sm">
-                <input type="checkbox" className="size-4 accent-brand-800" checked={shown.has(cat)} onChange={() => toggleCat(cat)} aria-label={`Show ${cat}`} />
+                <input type="checkbox" className="size-4 accent-brand-800" checked={shown.has(cat)} onChange={() => toggleCat(cat)} aria-label={t("Show {cat}", { cat })} />
                 <span className={cn("flex-1", !shown.has(cat) && "text-stone-400")}>{cat}</span>
                 {shown.has(cat) && (
                   <>
-                    <button type="button" aria-label={`Move ${cat} up`} className="rounded p-1 text-stone-400 hover:bg-stone-100" onClick={() => move(cat, -1)}>
+                    <button type="button" aria-label={t("Move {cat} up", { cat })} className="rounded p-1 text-stone-400 hover:bg-stone-100" onClick={() => move(cat, -1)}>
                       <ArrowUp className="size-3.5" />
                     </button>
-                    <button type="button" aria-label={`Move ${cat} down`} className="rounded p-1 text-stone-400 hover:bg-stone-100" onClick={() => move(cat, 1)}>
+                    <button type="button" aria-label={t("Move {cat} down", { cat })} className="rounded p-1 text-stone-400 hover:bg-stone-100" onClick={() => move(cat, 1)}>
                       <ArrowDown className="size-3.5" />
                     </button>
                   </>
@@ -303,7 +300,7 @@ function MenuOptions({ d, set, menu }: { d: DesignData<"menu">; set: (p: Partial
       </div>
       {priced.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-sm font-medium text-stone-700">Items on the board</summary>
+          <summary className="cursor-pointer text-sm font-medium text-stone-700"><Tr text={"Items on the board"} /></summary>
           <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto">
             {priced.map((r) => (
               <li key={r.id}>
@@ -317,37 +314,37 @@ function MenuOptions({ d, set, menu }: { d: DesignData<"menu">; set: (p: Partial
           </ul>
         </details>
       )}
-      <p className="text-xs text-stone-500">Prices come from your recipes. Change a price there and the board follows.</p>
+      <p className="text-xs text-stone-500"><Tr text={"Prices come from your recipes. Change a price there and the board follows."} /></p>
     </>
   );
 }
 
 function PromoOptions({ d, set, kit }: { d: DesignData<"promo">; set: (p: Partial<DesignData<"promo">>) => void; kit: BrandKit }) {
+  const t = useT();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
     <>
-      <Segmented label="Size" value={d.format} options={[{ value: "poster", label: "Poster 2:3" }, { value: "square", label: "Square post" }]} onChange={(format) => set({ format })} />
-      <Segmented label="Style" value={d.style} options={[{ value: "block", label: "Block" }, { value: "framed", label: "Framed" }, { value: "split", label: "Split" }]} onChange={(style) => set({ style })} />
-      <ColorPick label="Colour" value={d.color} options={["primary", "secondary", "accent", "ink"]} colors={kit.colors} onChange={(color) => set({ color })} />
-      <TextInput label="Small heading" value={d.eyebrow} max={40} onChange={(eyebrow) => set({ eyebrow })} />
-      <TextInput label="Headline" value={d.headline} max={60} onChange={(headline) => set({ headline })} />
-      <TextInput label="Description" value={d.subhead} max={120} onChange={(subhead) => set({ subhead })} />
-      <TextInput label="Price" value={d.price} max={20} placeholder="$5.75" onChange={(price) => set({ price })} />
-      <TextInput label="Details" value={d.details} max={160} placeholder="Weekdays 2–4pm" onChange={(details) => set({ details })} />
+      <Segmented label={t("Size")} value={d.format} options={[{ value: "poster", label: "Poster 2:3" }, { value: "square", label: "Square post" }]} onChange={(format) => set({ format })} />
+      <Segmented label={t("Style")} value={d.style} options={[{ value: "block", label: "Block" }, { value: "framed", label: "Framed" }, { value: "split", label: "Split" }]} onChange={(style) => set({ style })} />
+      <ColorPick label={t("Colour")} value={d.color} options={["primary", "secondary", "accent", "ink"]} colors={kit.colors} onChange={(color) => set({ color })} />
+      <TextInput label={t("Small heading")} value={d.eyebrow} max={40} onChange={(eyebrow) => set({ eyebrow })} />
+      <TextInput label={t("Headline")} value={d.headline} max={60} onChange={(headline) => set({ headline })} />
+      <TextInput label={t("Description")} value={d.subhead} max={120} onChange={(subhead) => set({ subhead })} />
+      <TextInput label={t("Price")} value={d.price} max={20} placeholder="$5.75" onChange={(price) => set({ price })} />
+      <TextInput label={t("Details")} value={d.details} max={160} placeholder={t("Weekdays 2–4pm")} onChange={(details) => set({ details })} />
       <div>
-        <p className="mb-1 text-sm font-medium text-stone-700">Photo</p>
+        <p className="mb-1 text-sm font-medium text-stone-700"><Tr text={"Photo"} /></p>
         {d.photo ? (
           <div className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/api/uploads/${d.photo}`} alt="" className="size-16 rounded-lg object-cover" />
             <Button size="sm" variant="ghost" onClick={() => set({ photo: null })}>
-              <X className="size-4" /> Remove
-            </Button>
+              <X className="size-4" />{" "}<Tr text={"Remove"} /></Button>
           </div>
         ) : (
           <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-medium text-stone-800 ring-1 ring-stone-300 ring-inset hover:bg-stone-50">
-            <ImageUp className="size-4" /> {uploading ? "Uploading…" : "Add a photo"}
+            <ImageUp className="size-4" /> {uploading ? <Tr text={"Uploading…"} /> : <Tr text={"Add a photo"} />}
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
@@ -370,8 +367,8 @@ function PromoOptions({ d, set, kit }: { d: DesignData<"promo">; set: (p: Partia
             />
           </label>
         )}
-        {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
-        <p className="mt-1 text-xs text-stone-500">Block and Split styles show the photo.</p>
+        {error && <p className="mt-1 text-sm text-red-600"><Tr text={error} /></p>}
+        <p className="mt-1 text-xs text-stone-500"><Tr text={"Block and Split styles show the photo."} /></p>
       </div>
     </>
   );

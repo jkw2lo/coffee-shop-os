@@ -1,5 +1,7 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -62,6 +64,7 @@ export function ChecklistEditor({
   checklist?: ChecklistDef;
   sops: SopOption[];
 }) {
+  const t = useT();
   const router = useRouter();
   const [name, setName] = useState(checklist?.name ?? "");
   const [description, setDescription] = useState(checklist?.description ?? "");
@@ -97,7 +100,7 @@ export function ChecklistEditor({
       const min = measured ? num(i.min) : null;
       const max = measured ? num(i.max) : null;
       if (min === "bad" || max === "bad") {
-        setError(`Item ${idx + 1}: limits must be numbers.`);
+        setError(t("Item {n}: limits must be numbers.", { n: idx + 1 }));
         return;
       }
       out.push({
@@ -130,31 +133,31 @@ export function ChecklistEditor({
     <form onSubmit={submit} className="max-w-3xl space-y-6">
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+          <Tr text={error} />
         </p>
       )}
       <Card className="p-5">
         <div className="space-y-4">
-          <Field label="Name">
+          <Field label={t("Name")}>
             <input
               className={inputClass}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Opening"
+              placeholder={t("e.g. Opening")}
               autoFocus={!checklist}
               required
             />
           </Field>
-          <Field label="Description">
+          <Field label={t("Description")}>
             <input
               className={inputClass}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Before the doors open"
+              placeholder={t("e.g. Before the doors open")}
             />
           </Field>
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-stone-700">Days</legend>
+            <legend className="mb-1.5 text-sm font-medium text-stone-700"><Tr text={"Days"} /></legend>
             <div className="flex flex-wrap gap-1.5">
               {WEEKDAYS.map((d) => {
                 const on = days.includes(d);
@@ -171,14 +174,14 @@ export function ChecklistEditor({
                         : "bg-white text-stone-600 ring-stone-300 hover:bg-stone-50",
                     )}
                   >
-                    {WEEKDAY_LABELS[d]}
+                    <Tr text={WEEKDAY_LABELS[d]} />
                   </button>
                 );
               })}
             </div>
           </fieldset>
           <div className="grid grid-cols-2 gap-4 sm:max-w-sm">
-            <Field label="Start from">
+            <Field label={t("Start from")}>
               <input
                 type="time"
                 className={inputClass}
@@ -186,7 +189,7 @@ export function ChecklistEditor({
                 onChange={(e) => setWindowStart(e.target.value)}
               />
             </Field>
-            <Field label="Finish by">
+            <Field label={t("Finish by")}>
               <input
                 type="time"
                 className={inputClass}
@@ -195,19 +198,13 @@ export function ChecklistEditor({
               />
             </Field>
           </div>
-          <p className="-mt-2 text-xs text-stone-500">
-            Leave the times empty for a checklist that can be done any time that day. Past
-            &ldquo;finish by&rdquo;, it shows as late.
-          </p>
+          <p className="-mt-2 text-xs text-stone-500"><Tr text={"Leave the times empty for a checklist that can be done any time that day. Past “finish by”, it shows as late."} /></p>
         </div>
       </Card>
 
       <Card className="p-5">
-        <h2 className="font-semibold text-stone-900">Items</h2>
-        <p className="mb-4 text-sm text-stone-500">
-          Readings outside their limits are flagged, and staff must say what they did about
-          it before signing off.
-        </p>
+        <h2 className="font-semibold text-stone-900"><Tr text={"Items"} /></h2>
+        <p className="mb-4 text-sm text-stone-500"><Tr text={"Readings outside their limits are flagged, and staff must say what they did about it before signing off."} /></p>
         <ol className="space-y-3">
           {items.map((item, i) => {
             const measured = item.kind === "temperature" || item.kind === "number";
@@ -216,14 +213,14 @@ export function ChecklistEditor({
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="w-6 text-sm font-medium text-stone-400">{i + 1}</span>
                   <input
-                    aria-label={`Item ${i + 1} label`}
+                    aria-label={t("Item {n} label", { n: i + 1 })}
                     className={cn(inputClass, "min-w-48 flex-1 w-auto!")}
                     value={item.label}
                     onChange={(e) => update(item.id, { label: e.target.value })}
-                    placeholder="e.g. Walk-in fridge temperature"
+                    placeholder={t("e.g. Walk-in fridge temperature")}
                   />
                   <select
-                    aria-label={`Item ${i + 1} type`}
+                    aria-label={t("Item {n} type", { n: i + 1 })}
                     className={cn(inputClass, "w-40!")}
                     value={item.kind}
                     onChange={(e) => {
@@ -245,7 +242,7 @@ export function ChecklistEditor({
                   <div className="ml-auto flex items-center">
                     <button
                       type="button"
-                      aria-label={`Move item ${i + 1} up`}
+                      aria-label={t("Move item {n} up", { n: i + 1 })}
                       disabled={i === 0}
                       onClick={() => setItems((l) => move(l, i, -1))}
                       className="rounded-md p-1.5 text-stone-400 hover:bg-stone-200 disabled:opacity-30"
@@ -254,7 +251,7 @@ export function ChecklistEditor({
                     </button>
                     <button
                       type="button"
-                      aria-label={`Move item ${i + 1} down`}
+                      aria-label={t("Move item {n} down", { n: i + 1 })}
                       disabled={i === items.length - 1}
                       onClick={() => setItems((l) => move(l, i, 1))}
                       className="rounded-md p-1.5 text-stone-400 hover:bg-stone-200 disabled:opacity-30"
@@ -263,7 +260,7 @@ export function ChecklistEditor({
                     </button>
                     <button
                       type="button"
-                      aria-label={`Remove item ${i + 1}`}
+                      aria-label={t("Remove item {n}", { n: i + 1 })}
                       onClick={() =>
                         setItems((l) => (l.length > 1 ? l.filter((x) => x.id !== item.id) : [blank()]))
                       }
@@ -275,43 +272,37 @@ export function ChecklistEditor({
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 pl-8 text-sm">
                   {measured && (
-                    <span className="flex items-center gap-1.5 text-stone-600">
-                      OK between
-                      <input
-                        aria-label={`Item ${i + 1} minimum`}
+                    <span className="flex items-center gap-1.5 text-stone-600"><Tr text={"OK between"} /><input
+                        aria-label={t("Item {n} minimum", { n: i + 1 })}
                         className={cn(inputClass, "w-16! py-1 text-right")}
                         inputMode="decimal"
                         value={item.min}
                         onChange={(e) => update(item.id, { min: e.target.value })}
-                      />
-                      and
-                      <input
-                        aria-label={`Item ${i + 1} maximum`}
+                      /><Tr text={"and"} /><input
+                        aria-label={t("Item {n} maximum", { n: i + 1 })}
                         className={cn(inputClass, "w-16! py-1 text-right")}
                         inputMode="decimal"
                         value={item.max}
                         onChange={(e) => update(item.id, { max: e.target.value })}
                       />
                       <input
-                        aria-label={`Item ${i + 1} unit`}
+                        aria-label={t("Item {n} unit", { n: i + 1 })}
                         className={cn(inputClass, "w-16! py-1")}
                         value={item.unit}
-                        placeholder="unit"
+                        placeholder={t("unit")}
                         onChange={(e) => update(item.id, { unit: e.target.value })}
                       />
                     </span>
                   )}
                   <select
-                    aria-label={`Item ${i + 1} procedure`}
+                    aria-label={t("Item {n} procedure", { n: i + 1 })}
                     className={cn(inputClass, "w-56! py-1", !item.sopId && "text-stone-400")}
                     value={item.sopId}
                     onChange={(e) => update(item.id, { sopId: e.target.value })}
                   >
-                    <option value="">No linked procedure</option>
+                    <option value="">{t("No linked procedure")}</option>
                     {sops.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        How to: {s.title}
-                      </option>
+                      <option key={s.id} value={s.id}>{t("How to: {title}")}</option>
                     ))}
                   </select>
                   <label className="flex items-center gap-1.5 text-stone-600">
@@ -320,9 +311,7 @@ export function ChecklistEditor({
                       checked={item.required}
                       onChange={(e) => update(item.id, { required: e.target.checked })}
                       className="size-4 accent-brand-700"
-                    />
-                    Required
-                  </label>
+                    /><Tr text={"Required"} /></label>
                 </div>
               </li>
             );
@@ -334,19 +323,16 @@ export function ChecklistEditor({
           className="mt-3"
           onClick={() => setItems((l) => [...l, blank()])}
         >
-          <Plus className="size-4" /> Add item
-        </Button>
+          <Plus className="size-4" />{" "}<Tr text={"Add item"} /></Button>
       </Card>
 
       <div className="flex justify-end gap-2">
         <Link
           href={checklist ? `/playbook/checklists/${checklist.id}` : "/playbook/checklists"}
           className={buttonClass("ghost")}
-        >
-          Cancel
-        </Link>
+        ><Tr text={"Cancel"} /></Link>
         <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "Saving…" : checklist ? "Save checklist" : "Create checklist"}
+          {pending ? <Tr text={"Saving…"} /> : checklist ? <Tr text={"Save checklist"} /> : <Tr text={"Create checklist"} />}
         </Button>
       </div>
     </form>

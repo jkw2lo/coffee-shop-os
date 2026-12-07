@@ -1,3 +1,4 @@
+import { fill, type T } from "@/i18n/translate";
 import { addDays } from "@/lib/playbook/time";
 
 /** Whole days from `from` to `to` ("YYYY-MM-DD"); negative if `to` is earlier. */
@@ -45,9 +46,9 @@ export function expiryStatus(
 }
 
 /** "in 5 days", "today", "3 days ago". */
-export function describeDays(daysLeft: number): string {
-  if (daysLeft === 0) return "today";
-  if (daysLeft === 1) return "tomorrow";
-  if (daysLeft === -1) return "yesterday";
-  return daysLeft > 0 ? `in ${daysLeft} days` : `${-daysLeft} days ago`;
+export function describeDays(daysLeft: number, t: T = (s, v) => fill(s, v)): string {
+  if (daysLeft === 0) return t("today");
+  if (daysLeft === 1) return t("tomorrow");
+  if (daysLeft === -1) return t("yesterday");
+  return daysLeft > 0 ? t("in {n} days", { n: daysLeft }) : t("{n} days ago", { n: -daysLeft });
 }

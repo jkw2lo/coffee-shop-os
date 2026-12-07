@@ -1,15 +1,17 @@
+import { getT } from "@/i18n/server";
 import { SectionLayout } from "@/components/section-layout";
 import { getFeatures } from "@/lib/feature-settings";
 import { pathAllowed } from "@/lib/features";
 import { requireCapability } from "@/lib/session";
 
 export default async function PlaybookLayout({ children }: LayoutProps<"/playbook">) {
+  const t = await getT();
   const [, { on }] = await Promise.all([requireCapability("viewPlaybook"), getFeatures()]);
   return (
     <SectionLayout
-      title="Playbook"
+      title={t("Playbook")}
       help="playbook"
-      description="How the shop runs: daily checklists, food safety logs and procedures."
+      description={t("How the shop runs: daily checklists, food safety logs and procedures.")}
       tabs={[
         { href: "/playbook", label: "Today", exact: true },
         { href: "/playbook/checklists", label: "Checklists" },

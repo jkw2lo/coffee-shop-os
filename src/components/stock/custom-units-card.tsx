@@ -1,5 +1,7 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { InfoTip } from "@/components/info-tip";
 import { Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
@@ -16,6 +18,7 @@ export function CustomUnitsCard({
   units: CustomUnitRow[];
   canEdit: boolean;
 }) {
+  const t = useT();
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("");
   const [unit, setUnit] = useState("ml");
@@ -40,11 +43,8 @@ export function CustomUnitsCard({
 
   return (
     <Card className="p-5">
-      <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Recipe units <InfoTip id="stock.units" /></h2>
-      <p className="mb-4 text-sm text-stone-500">
-        Units your recipes use that aren&apos;t standard measures. Costing uses these to
-        turn &quot;2 pumps&quot; into millilitres.
-      </p>
+      <h2 className="flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Recipe units"} />{" "}<InfoTip id="stock.units" /></h2>
+      <p className="mb-4 text-sm text-stone-500"><Tr text={"Units your recipes use that aren't standard measures. Costing uses these to turn \"2 pumps\" into millilitres."} /></p>
       {units.length > 0 ? (
         <ul className="mb-4 divide-y divide-stone-100 rounded-lg ring-1 ring-stone-200">
           {units.map((u) => (
@@ -60,7 +60,7 @@ export function CustomUnitsCard({
                 <button
                   type="button"
                   onClick={() => startTransition(async () => void (await deleteCustomUnit(u.id)))}
-                  aria-label={`Remove ${u.name}`}
+                  aria-label={t("Remove {name}", { name: u.name })}
                   className="rounded-md p-1.5 text-stone-400 hover:bg-stone-100 hover:text-red-600"
                 >
                   <Trash2 className="size-4" />
@@ -70,21 +70,21 @@ export function CustomUnitsCard({
           ))}
         </ul>
       ) : (
-        <p className="mb-4 text-sm text-stone-400">No custom units yet.</p>
+        <p className="mb-4 text-sm text-stone-400"><Tr text={"No custom units yet."} /></p>
       )}
       {canEdit && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-stone-500">1</span>
           <input
-            aria-label="Unit name"
+            aria-label={t("Unit name")}
             className={cn(inputClass, "w-28!")}
-            placeholder="pump"
+            placeholder={t("pump")}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
           <span className="text-stone-500">=</span>
           <input
-            aria-label="Amount"
+            aria-label={t("Amount")}
             className={cn(inputClass, "w-20!")}
             inputMode="decimal"
             placeholder="7.5"
@@ -92,7 +92,7 @@ export function CustomUnitsCard({
             onChange={(e) => setQuantity(e.target.value)}
           />
           <select
-            aria-label="Measured in"
+            aria-label={t("Measured in")}
             className={cn(inputClass, "w-24!")}
             value={unit}
             onChange={(e) => setUnit(e.target.value)}
@@ -101,10 +101,8 @@ export function CustomUnitsCard({
               <option key={u}>{u}</option>
             ))}
           </select>
-          <Button size="md" onClick={add} disabled={pending}>
-            Add unit
-          </Button>
-          {error && <p className="w-full text-sm text-red-600">{error}</p>}
+          <Button size="md" onClick={add} disabled={pending}><Tr text={"Add unit"} /></Button>
+          {error && <p className="w-full text-sm text-red-600"><Tr text={error} /></p>}
         </div>
       )}
     </Card>

@@ -130,3 +130,66 @@ export function pathAllowed(path: string, on: FeatureSet) {
 
 export const playbookVisible = (f: FeatureSet) => f.checklists || f.procedures || f.training || f.upkeep;
 export const stockVisible = (f: FeatureSet) => f.vendors || f.inventory;
+
+// ── Step-by-step mode ────────────────────────────────────────────────────
+
+/** The order features are suggested in step-by-step mode. */
+export const GRADUAL_PATH: FeatureId[] = [
+  "checklists",
+  "procedures",
+  "training",
+  "vendors",
+  "inventory",
+  "upkeep",
+  "sales",
+  "brand",
+];
+
+/** What earns each suggestion, in plain words. Counts come from the shop's data. */
+export const MILESTONES: Record<FeatureId, { label: string; target: number }> = {
+  checklists: { label: "Add {target} recipes", target: 5 },
+  procedures: { label: "Complete checklists on {target} days", target: 5 },
+  training: { label: "Write {target} procedures", target: 3 },
+  vendors: { label: "Add {target} recipes", target: 10 },
+  inventory: { label: "Enter {target} vendor prices", target: 5 },
+  upkeep: { label: "Finish a stock count", target: 1 },
+  sales: { label: "Receive an order", target: 1 },
+  brand: { label: "Import sales once", target: 1 },
+};
+
+/** After this long, the next feature is suggested even if its milestone isn't met. */
+export const GRADUAL_FALLBACK_DAYS = 14;
+
+export type GradualState = {
+  enabled: readonly FeatureId[];
+  skipped: readonly FeatureId[];
+  lastUnlockAt: number;
+  snoozedUntil: number | null;
+};
+
+export type GradualSuggestion = {
+  feature: FeatureId;
+  current: number;
+  target: number;
+  ready: boolean;
+  /** Days until it's suggested anyway, if not ready. */
+  daysLeft: number;
+};
+
+/** The next feature to suggest, or null when the path is done or snoozed. */
+export function nextSuggestion(
+  state: GradualState,
+  progress: Record<FeatureId, number>,
+  now: number,
+): GradualSuggestion | null {
+  const feature = GRADUAL_PATH.find((f) => !state.enabled.includes(f) && !state.skipped.includes(f));
+  if (!feature) return null;
+  const { target } = MILESTONES[feature];
+  const current = Math.min(progress[feature] ?? 0, target);
+  const day = 24 * 60 * 60 * 1000;
+  const elapsed = (now - state.lastUnlockAt) / day;
+  const ready = current >= target || elapsed >= GRADUAL_FALLBACK_DAYS;
+  const snoozed = state.snoozedUntil !== null && now < state.snoozedUntil;
+  if (snoozed && ready) return null;
+  return { feature, current, target, ready, daysLeft: Math.max(0, Math.ceil(GRADUAL_FALLBACK_DAYS - elapsed)) };
+}

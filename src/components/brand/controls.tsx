@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cn, inputClass } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import type { BrandColors, ColorRole } from "@/lib/brand/kit";
 
 export function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -66,6 +67,7 @@ export function Segmented<T extends string>({
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
+  const t = useT();
   return (
     <fieldset>
       <legend className="mb-1 text-sm font-medium text-stone-700">{label}</legend>
@@ -81,7 +83,7 @@ export function Segmented<T extends string>({
               value === o.value ? "bg-brand-800 text-white ring-brand-800" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50",
             )}
           >
-            {o.label}
+            {t(o.label)}
           </button>
         ))}
       </div>
@@ -123,6 +125,7 @@ export function ColorPick<T extends string>({
   colors: BrandColors;
   onChange: (v: T) => void;
 }) {
+  const t = useT();
   return (
     <fieldset>
       <legend className="mb-1 text-sm font-medium text-stone-700">{label}</legend>
@@ -141,7 +144,7 @@ export function ColorPick<T extends string>({
               )}
             >
               <span className="size-6 rounded-md ring-1 ring-black/10" style={{ background: hex }} />
-              {ROLE_NAMES[o] ?? o}
+              {t(ROLE_NAMES[o] ?? o)}
             </button>
           );
         })}

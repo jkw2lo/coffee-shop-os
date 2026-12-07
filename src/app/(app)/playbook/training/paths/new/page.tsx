@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import type { Metadata } from "next";
 import { PathEditor } from "@/components/training/path-editor";
 import { getSopOptions } from "@/lib/playbook/queries";
@@ -11,7 +12,7 @@ export default async function NewPathPage() {
   const [sops, recipes] = await Promise.all([getSopOptions(), getRecipeOptions()]);
   return (
     <>
-      <h2 className="mb-4 text-lg font-semibold text-stone-900">New training path</h2>
+      <h2 className="mb-4 text-lg font-semibold text-stone-900"><Tr text={"New training path"} /></h2>
       <PathEditor sops={sops} recipes={recipes} />
     </>
   );

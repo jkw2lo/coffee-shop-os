@@ -47,6 +47,14 @@ describe("parseRecipeCsv", () => {
   });
 });
 
+describe("Chinese headings", () => {
+  it("reads a sheet with Chinese column names", () => {
+    const { recipes, errors } = parseRecipeCsv("配方,类型,规格,价格,原料,用量,单位\n拿铁,饮品,中杯,28,牛奶,270,ml");
+    expect(errors).toEqual([]);
+    expect(recipes[0]).toMatchObject({ name: "拿铁", type: "drink", sizes: [{ name: "中杯", price: 28 }] });
+  });
+});
+
 describe("planRecipeImport", () => {
   it("orders sub-recipes first and finds new ingredients", () => {
     const plan = planRecipeImport(parseRecipeCsv(TEMPLATE_CSV), [], ["whole milk"]);

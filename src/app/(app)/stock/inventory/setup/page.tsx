@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -15,11 +16,9 @@ export default function StockSetupPage() {
   return (
     <>
       <nav className="mb-3 flex items-center gap-1 text-sm text-stone-500">
-        <Link href="/stock/inventory" className="hover:text-stone-800">
-          Inventory
-        </Link>
+        <Link href="/stock/inventory" className="hover:text-stone-800"><Tr text={"Inventory"} /></Link>
         <ChevronRight className="size-4" />
-        <span>Pars & storage areas</span>
+        <span><Tr text={"Pars & storage areas"} /></span>
       </nav>
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Setup />

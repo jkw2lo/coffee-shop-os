@@ -1,3 +1,6 @@
+import { getLocale } from "@/i18n/server";
+import { Tr } from "@/components/tr";
+import { getT } from "@/i18n/server";
 import { InfoTip } from "@/components/info-tip";
 import { AlertTriangle, ArrowRight, FileUp } from "lucide-react";
 import type { Metadata } from "next";
@@ -26,6 +29,8 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
 }
 
 export default async function PlanOverviewPage({ searchParams }: PageProps<"/plan">) {
+  const locale = await getLocale();
+  const t = await getT();
   await connection();
   const [{ days: daysParam }, loc, user] = await Promise.all([searchParams, getMainLocation(), getCurrentUser()]);
   const days = RANGES.find((r) => String(r) === daysParam) ?? 7;
@@ -37,8 +42,7 @@ export default async function PlanOverviewPage({ searchParams }: PageProps<"/pla
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-stone-600">
-          {formatShopDate(from)} to {formatShopDate(today, { year: true })} <InfoTip id="plan.overview" />
+        <p className="text-sm text-stone-600"><Tr text={"{from} to {to}"} vars={{ from: formatShopDate(from, { locale }), to: formatShopDate(today, { year: true, locale }) }} /> <InfoTip id="plan.overview" />
         </p>
         <div className="flex gap-1 rounded-lg bg-stone-200/60 p-1">
           {RANGES.map((d) => (
@@ -50,22 +54,19 @@ export default async function PlanOverviewPage({ searchParams }: PageProps<"/pla
                 "rounded-md px-3 py-1.5 text-sm font-medium",
                 d === days ? "bg-white text-stone-900 shadow-sm" : "text-stone-600 hover:text-stone-900",
               )}
-            >
-              {d} days
-            </Link>
+            ><Tr text={"{d} days"} vars={{ d }} /></Link>
           ))}
         </div>
       </div>
 
       {r.netSales === 0 && r.unitsSold === 0 ? (
         <EmptyState
-          title="No sales in this period"
-          description="Import an item sales export from your POS to see sales, food cost and variance."
+          title={t("No sales in this period")}
+          description={t("Import an item sales export from your POS to see sales, food cost and variance.")}
           action={
             user.can.importSales ? (
               <LinkButton href="/plan/sales" variant="primary">
-                <FileUp className="size-4" /> Import sales
-              </LinkButton>
+                <FileUp className="size-4" />{" "}<Tr text={"Import sales"} /></LinkButton>
             ) : undefined
           }
         />
@@ -76,28 +77,24 @@ export default async function PlanOverviewPage({ searchParams }: PageProps<"/pla
               href="/plan/sales"
               className="flex items-center gap-2 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100/70"
             >
-              <AlertTriangle className="size-4 shrink-0" />
-              {r.unmatchedItems} POS item{r.unmatchedItems > 1 ? "s aren't" : " isn't"} matched to a recipe (
-              {formatMoney(r.unmatchedNetSales)} of sales), so they&apos;re left out of food cost and stock.
-              <span className="ml-auto flex items-center gap-1 font-medium">
-                Match them <ArrowRight className="size-4" />
+              <AlertTriangle className="size-4 shrink-0" />{r.unmatchedItems === 1 ? <Tr text={"{n} POS item isn't matched to a recipe ({amount} of sales), so it's left out of food cost and stock."} vars={{ n: r.unmatchedItems, amount: formatMoney(r.unmatchedNetSales) }} /> : <Tr text={"{n} POS items aren't matched to a recipe ({amount} of sales), so they're left out of food cost and stock."} vars={{ n: r.unmatchedItems, amount: formatMoney(r.unmatchedNetSales) }} />}<span className="ml-auto flex items-center gap-1 font-medium"><Tr text={"Match them"} />{" "}<ArrowRight className="size-4" />
               </span>
             </Link>
           )}
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Net sales" value={formatMoney(r.netSales)} note={`${Math.round(r.unitsSold)} items sold`} />
+            <Stat label={t("Net sales")} value={formatMoney(r.netSales)} note={t("{unitsSold} items sold", { unitsSold: Math.round(r.unitsSold) })} />
             <Stat
-              label="Food & packaging cost"
+              label={t("Food & packaging cost")}
               value={costPct === null ? "—" : formatPercent(costPct, 1)}
-              note={`${formatMoney(r.theoreticalCost)} by recipe${r.costComplete ? "" : " (some prices missing)"}`}
+              note={t(r.costComplete ? "{amount} by recipe" : "{amount} by recipe (some prices missing)", { amount: formatMoney(r.theoreticalCost) })}
             />
             <Stat
-              label="Waste"
+              label={t("Waste")}
               value={formatMoney(r.wasteValue)}
-              note={r.netSales > 0 ? `${formatPercent(r.wasteValue / r.netSales, 1)} of sales` : undefined}
+              note={r.netSales > 0 ? t("{percent} of sales", { percent: formatPercent(r.wasteValue / r.netSales, 1) }) : undefined}
             />
-            <Stat label="Deliveries received" value={formatMoney(r.purchases)} note="At order prices" />
+            <Stat label={t("Deliveries received")} value={formatMoney(r.purchases)} note={t("At order prices")} />
           </div>
 
           <Card className="p-5">
@@ -105,16 +102,16 @@ export default async function PlanOverviewPage({ searchParams }: PageProps<"/pla
           </Card>
 
           <Card className="overflow-hidden">
-            <h2 className="border-b border-stone-100 px-5 py-3 font-semibold text-stone-900">Top sellers</h2>
+            <h2 className="border-b border-stone-100 px-5 py-3 font-semibold text-stone-900"><Tr text={"Top sellers"} /></h2>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] text-sm">
                 <thead>
                   <tr className="border-b border-stone-100 bg-stone-50 text-left text-xs text-stone-500">
-                    <th className="px-5 py-2 font-medium">Item</th>
-                    <th className="px-3 py-2 text-right font-medium">Sold</th>
-                    <th className="px-3 py-2 text-right font-medium">Net sales</th>
-                    <th className="px-3 py-2 text-right font-medium">Cost</th>
-                    <th className="px-5 py-2 text-right font-medium">Cost %</th>
+                    <th className="px-5 py-2 font-medium"><Tr text={"Item"} /></th>
+                    <th className="px-3 py-2 text-right font-medium"><Tr text={"Sold"} /></th>
+                    <th className="px-3 py-2 text-right font-medium"><Tr text={"Net sales"} /></th>
+                    <th className="px-3 py-2 text-right font-medium"><Tr text={"Cost"} /></th>
+                    <th className="px-5 py-2 text-right font-medium"><Tr text={"Cost %"} /></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
@@ -133,10 +130,7 @@ export default async function PlanOverviewPage({ searchParams }: PageProps<"/pla
               </table>
             </div>
           </Card>
-          <p className="text-xs text-stone-500">
-            Cost is what each item should cost to make from its recipe at current prices. The
-            variance report shows how actual use compares.
-          </p>
+          <p className="text-xs text-stone-500"><Tr text={"Cost is what each item should cost to make from its recipe at current prices. The variance report shows how actual use compares."} /></p>
         </>
       )}
     </div>

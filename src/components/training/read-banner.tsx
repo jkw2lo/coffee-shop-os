@@ -1,5 +1,7 @@
 "use client";
 
+import { LocalDate } from "@/components/local-date";
+import { Tr } from "@/components/tr";
 import { BellRing, Check } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui";
@@ -15,9 +17,8 @@ export function ReadBanner({ docType, pending }: { docType: DocType; pending: Pe
     <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl bg-sky-50 px-4 py-3 ring-1 ring-sky-200 print:hidden">
       <BellRing className="size-5 shrink-0 text-sky-700" />
       <div className="min-w-0 flex-1 text-sm">
-        <p className="font-semibold text-sky-950">
-          This {docType === "recipe" ? "recipe" : "procedure"} changed{" "}
-          {new Date(pending.changedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+        <p className="font-semibold text-sky-950">{docType === "recipe" ? <Tr text={"This recipe changed"} /> : <Tr text={"This procedure changed"} />}{" "}
+          <LocalDate value={pending.changedAt} options={{ month: "short", day: "numeric" }} />
           {pending.changedBy && ` (${pending.changedBy})`}
         </p>
         <p className="text-sky-900">{pending.changeNote}</p>
@@ -32,8 +33,7 @@ export function ReadBanner({ docType, pending }: { docType: DocType; pending: Pe
           })
         }
       >
-        <Check className="size-4" /> I&apos;ve read this
-      </Button>
+        <Check className="size-4" />{" "}<Tr text={"I've read this"} /></Button>
     </div>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -28,6 +30,7 @@ export function SopEditor({
   sop?: SopDetail;
   categories: string[];
 }) {
+  const t = useT();
   const router = useRouter();
   const [title, setTitle] = useState(sop?.title ?? "");
   const [category, setCategory] = useState(sop?.category ?? "");
@@ -73,22 +76,22 @@ export function SopEditor({
     <form onSubmit={submit} className="max-w-3xl space-y-6">
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+          <Tr text={error} />
         </p>
       )}
       <Card className="p-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Title" className="sm:col-span-2">
+          <Field label={t("Title")} className="sm:col-span-2">
             <input
               className={inputClass}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Backflushing the espresso machine"
+              placeholder={t("e.g. Backflushing the espresso machine")}
               autoFocus={!sop}
               required
             />
           </Field>
-          <Field label="Category" hint="e.g. Opening, Closing, Cleaning, Food safety">
+          <Field label={t("Category")} hint={t("e.g. Opening, Closing, Cleaning, Food safety")}>
             <input
               className={inputClass}
               value={category}
@@ -101,17 +104,17 @@ export function SopEditor({
               ))}
             </datalist>
           </Field>
-          <Field label="Status">
+          <Field label={t("Status")}>
             <select
               className={inputClass}
               value={status}
               onChange={(e) => setStatus(e.target.value as "active" | "draft")}
             >
-              <option value="active">Published: visible to staff</option>
-              <option value="draft">Draft</option>
+              <option value="active">{t("Published: visible to staff")}</option>
+              <option value="draft">{t("Draft")}</option>
             </select>
           </Field>
-          <Field label="Summary" hint="When and why to do this" className="sm:col-span-2">
+          <Field label={t("Summary")} hint={t("When and why to do this")} className="sm:col-span-2">
             <textarea
               className={cn(inputClass, "min-h-16")}
               rows={2}
@@ -123,7 +126,7 @@ export function SopEditor({
       </Card>
 
       <Card className="p-5">
-        <h2 className="mb-4 font-semibold text-stone-900">Steps</h2>
+        <h2 className="mb-4 font-semibold text-stone-900"><Tr text={"Steps"} /></h2>
         <ol className="space-y-4">
           {steps.map((s, i) => (
             <li key={s.id} className="flex items-start gap-3">
@@ -132,39 +135,37 @@ export function SopEditor({
               </span>
               <div className="flex-1 space-y-2">
                 <textarea
-                  aria-label={`Step ${i + 1}`}
+                  aria-label={t("Step {n}", { n: i + 1 })}
                   className={cn(inputClass, "min-h-11")}
                   rows={1}
                   value={s.text}
                   onChange={(e) => updateStep(s.id, { text: e.target.value })}
                 />
                 <PhotoField
-                  label={`Step ${i + 1} photo`}
+                  label={t("Step {n} photo", { n: i + 1 })}
                   value={s.photo}
                   onChange={(photo) => updateStep(s.id, { photo })}
                 />
                 {s.showNote ? (
                   <input
-                    aria-label={`Step ${i + 1} tip or warning`}
+                    aria-label={t("Step {n} tip or warning", { n: i + 1 })}
                     className={cn(inputClass, "bg-amber-50/60")}
                     value={s.note}
                     onChange={(e) => updateStep(s.id, { note: e.target.value })}
-                    placeholder="Tip or warning, e.g. Never spray water near the grinder"
+                    placeholder={t("Tip or warning, e.g. Never spray water near the grinder")}
                   />
                 ) : (
                   <button
                     type="button"
                     onClick={() => updateStep(s.id, { showNote: true })}
                     className="text-xs font-medium text-brand-700 hover:text-brand-900"
-                  >
-                    + Add a tip or warning
-                  </button>
+                  ><Tr text={"+ Add a tip or warning"} /></button>
                 )}
               </div>
               <div className="flex shrink-0 items-center pt-1">
                 <button
                   type="button"
-                  aria-label={`Move step ${i + 1} up`}
+                  aria-label={t("Move step {n} up", { n: i + 1 })}
                   disabled={i === 0}
                   onClick={() => setSteps((l) => move(l, i, -1))}
                   className="rounded-md p-1.5 text-stone-400 hover:bg-stone-100 disabled:opacity-30"
@@ -173,7 +174,7 @@ export function SopEditor({
                 </button>
                 <button
                   type="button"
-                  aria-label={`Move step ${i + 1} down`}
+                  aria-label={t("Move step {n} down", { n: i + 1 })}
                   disabled={i === steps.length - 1}
                   onClick={() => setSteps((l) => move(l, i, 1))}
                   className="rounded-md p-1.5 text-stone-400 hover:bg-stone-100 disabled:opacity-30"
@@ -182,7 +183,7 @@ export function SopEditor({
                 </button>
                 <button
                   type="button"
-                  aria-label={`Remove step ${i + 1}`}
+                  aria-label={t("Remove step {n}", { n: i + 1 })}
                   onClick={() =>
                     setSteps((l) =>
                       l.length > 1
@@ -206,18 +207,17 @@ export function SopEditor({
             setSteps((l) => [...l, { id: uid(), text: "", note: "", showNote: false, photo: null }])
           }
         >
-          <Plus className="size-4" /> Add step
-        </Button>
+          <Plus className="size-4" />{" "}<Tr text={"Add step"} /></Button>
       </Card>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         {sop && (
           <input
-            aria-label="What changed"
+            aria-label={t("What changed")}
             className={cn(inputClass, "sm:max-w-md")}
             value={changeNote}
             onChange={(e) => setChangeNote(e.target.value)}
-            placeholder="What changed? e.g. Added the weekly soak"
+            placeholder={t("What changed? e.g. Added the weekly soak")}
             maxLength={300}
           />
         )}
@@ -228,19 +228,15 @@ export function SopEditor({
                 checked={notify}
                 onChange={(e) => setNotify(e.target.checked)}
                 className="size-4 accent-brand-700"
-              />
-              Ask the team to read this change
-            </label>
+              /><Tr text={"Ask the team to read this change"} /></label>
         )}
         <div className="flex gap-2 sm:ml-auto">
           <Link
             href={sop ? `/playbook/procedures/${sop.id}` : "/playbook/procedures"}
             className={buttonClass("ghost")}
-          >
-            Cancel
-          </Link>
+          ><Tr text={"Cancel"} /></Link>
           <Button type="submit" variant="primary" disabled={pending}>
-            {pending ? "Saving…" : sop ? "Save changes" : "Create procedure"}
+            {pending ? <Tr text={"Saving…"} /> : sop ? <Tr text={"Save changes"} /> : <Tr text={"Create procedure"} />}
           </Button>
         </div>
       </div>

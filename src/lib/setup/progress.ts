@@ -15,6 +15,7 @@ import {
 } from "@/db/schema";
 import { getFeatures } from "@/lib/feature-settings";
 import { MODES, type FeatureId } from "@/lib/features";
+import { fill, type T } from "@/i18n/translate";
 
 export type SetupStepId =
   | "mode"
@@ -60,7 +61,7 @@ export const getShopConfirmed = () => getSetting<boolean>("setup.shopConfirmed",
 const n = async (q: Promise<{ n: number }[]>) => (await q)[0]?.n ?? 0;
 
 /** Every setup step with its status, worked out from what's actually in the app. */
-export async function getSetupSteps(): Promise<SetupStep[]> {
+export async function getSetupSteps(t: T = (s, v) => fill(s, v)): Promise<SetupStep[]> {
   const [
     skipped,
     shopConfirmed,
@@ -93,109 +94,109 @@ export async function getSetupSteps(): Promise<SetupStep[]> {
     getFeatures(),
   ]);
 
-  const plural = (k: number, word: string) => `${k} ${word}${k === 1 ? "" : "s"}`;
+  const howMany = (k: number, one: string, many: string) => t(k === 1 ? one : many, { n: k });
   const steps: (Omit<SetupStep, "status"> & { needs?: FeatureId[] })[] = [
     {
       id: "mode",
-      title: "Choose how much of the app you'll use",
-      why: "Start with just recipes and checklists, or switch on everything. Features you leave off stay out of the way, and you can change this any time.",
+      title: t("Choose how much of the app you'll use"),
+      why: t("Start with just recipes and checklists, or switch on everything. Features you leave off stay out of the way, and you can change this any time."),
       optional: false,
-      links: [{ href: "/settings/features", label: "Choose features", primary: true }],
-      detail: features.chosen ? (features.mode === "custom" ? "Custom" : MODES[features.mode].label) : "",
+      links: [{ href: "/settings/features", label: t("Choose features"), primary: true }],
+      detail: !features.chosen ? "" : t(features.mode === "custom" ? "Custom" : features.mode === "gradual" ? "Step by step" : MODES[features.mode].label),
     },
     {
       id: "shop",
-      title: "Check your shop's name and timezone",
-      why: "The timezone decides when checklists are late and when order cutoffs pass.",
+      title: t("Check your shop's name and timezone"),
+      why: t("The timezone decides when checklists are late and when order cutoffs pass."),
       optional: false,
-      links: [{ href: "/settings", label: "Shop settings", primary: true }],
-      detail: shopConfirmed ? "Confirmed" : "",
+      links: [{ href: "/settings", label: t("Shop settings"), primary: true }],
+      detail: shopConfirmed ? t("Confirmed") : "",
     },
     {
       id: "team",
-      title: "Add your team",
-      why: "Everyone gets their own PIN, so checklists, counts and deliveries show who did them. Roles keep costs and editing to managers.",
+      title: t("Add your team"),
+      why: t("Everyone gets their own PIN, so checklists, counts and deliveries show who did them. Roles keep costs and editing to managers."),
       optional: false,
-      links: [{ href: "/settings/team", label: "Add people", primary: true }],
-      detail: plural(people, "person").replace("persons", "people"),
+      links: [{ href: "/settings/team", label: t("Add people"), primary: true }],
+      detail: howMany(people, "{n} person", "{n} people"),
     },
     {
       id: "recipes",
-      title: "Add your recipes",
-      why: "Recipes are the heart of the app: staff make drinks from them, and costing, allergens and stock all build on them. Start from the library and adjust.",
+      title: t("Add your recipes"),
+      why: t("Recipes are the heart of the app: staff make drinks from them, and costing, allergens and stock all build on them. Start from the library and adjust."),
       optional: false,
       links: [
-        { href: "/start/recipes", label: "Pick from the starter library", primary: true },
-        { href: "/start/recipes/import", label: "Import a spreadsheet" },
-        { href: "/recipes/new", label: "Write one from scratch" },
+        { href: "/start/recipes", label: t("Pick from the starter library"), primary: true },
+        { href: "/start/recipes/import", label: t("Import a spreadsheet") },
+        { href: "/recipes/new", label: t("Write one from scratch") },
       ],
-      detail: plural(recipeCount, "recipe"),
+      detail: howMany(recipeCount, "{n} recipe", "{n} recipes"),
     },
     {
       id: "checklists",
       needs: ["checklists"],
-      title: "Set up opening and closing checklists",
-      why: "Checklists replace the paper on the wall, record fridge temperatures for the inspector, and flag anything late.",
+      title: t("Set up opening and closing checklists"),
+      why: t("Checklists replace the paper on the wall, record fridge temperatures for the inspector, and flag anything late."),
       optional: false,
       links: [
-        { href: "/start/checklists", label: "Add starter checklists", primary: true },
-        { href: "/playbook/checklists/new", label: "Write your own" },
+        { href: "/start/checklists", label: t("Add starter checklists"), primary: true },
+        { href: "/playbook/checklists/new", label: t("Write your own") },
       ],
-      detail: plural(checklistCount, "checklist"),
+      detail: howMany(checklistCount, "{n} checklist", "{n} checklists"),
     },
     {
       id: "vendors",
       needs: ["vendors", "inventory"],
-      title: "Add vendors and their prices",
-      why: "Prices let the app cost every recipe and price waste. Add each supplier, then the packs and prices you buy from them.",
+      title: t("Add vendors and their prices"),
+      why: t("Prices let the app cost every recipe and price waste. Add each supplier, then the packs and prices you buy from them."),
       optional: false,
       links: [
-        { href: "/stock/vendors/new", label: "Add a vendor", primary: true },
-        { href: "/stock/items", label: "Add prices to items" },
+        { href: "/stock/vendors/new", label: t("Add a vendor"), primary: true },
+        { href: "/stock/items", label: t("Add prices to items") },
       ],
-      detail: `${plural(vendorCount, "vendor")} · ${plural(pricedItems, "price")}`,
+      detail: `${howMany(vendorCount, "{n} vendor", "{n} vendors")} · ${howMany(pricedItems, "{n} price", "{n} prices")}`,
     },
     {
       id: "orderDays",
       needs: ["inventory"],
-      title: "Set each vendor's order days",
-      why: "With order days and cutoff times, Today reminds you who to order from and when.",
+      title: t("Set each vendor's order days"),
+      why: t("With order days and cutoff times, Today reminds you who to order from and when."),
       optional: false,
-      links: [{ href: "/stock/vendors", label: "Edit vendors", primary: true }],
-      detail: `${vendorsWithDays} of ${vendorCount} set`,
+      links: [{ href: "/stock/vendors", label: t("Edit vendors"), primary: true }],
+      detail: t("{done} of {total} set", { done: vendorsWithDays, total: vendorCount }),
     },
     {
       id: "stock",
       needs: ["inventory"],
-      title: "Set par levels and do a first count",
-      why: "Par levels say how much you want on hand. A first count gives the app a starting point, so it can suggest orders.",
+      title: t("Set par levels and do a first count"),
+      why: t("Par levels say how much you want on hand. A first count gives the app a starting point, so it can suggest orders."),
       optional: false,
       links: [
-        { href: "/stock/inventory/setup", label: "Set pars", primary: true },
-        { href: "/stock/inventory", label: "Start a count" },
+        { href: "/stock/inventory/setup", label: t("Set pars"), primary: true },
+        { href: "/stock/inventory", label: t("Start a count") },
       ],
-      detail: `${plural(pars, "par")} · ${plural(counts, "count")}`,
+      detail: `${howMany(pars, "{n} par", "{n} pars")} · ${howMany(counts, "{n} count", "{n} counts")}`,
     },
     {
       id: "equipment",
       needs: ["upkeep"],
-      title: "Add equipment and permits",
-      why: "Get reminded about maintenance, warranties and renewals before they become a problem.",
+      title: t("Add equipment and permits"),
+      why: t("Get reminded about maintenance, warranties and renewals before they become a problem."),
       optional: true,
       links: [
-        { href: "/playbook/equipment/new", label: "Add equipment", primary: true },
-        { href: "/playbook/compliance", label: "Add permits" },
+        { href: "/playbook/equipment/new", label: t("Add equipment"), primary: true },
+        { href: "/playbook/compliance", label: t("Add permits") },
       ],
-      detail: `${plural(equipmentCount, "machine")} · ${plural(complianceCount, "record")}`,
+      detail: `${howMany(equipmentCount, "{n} machine", "{n} machines")} · ${howMany(complianceCount, "{n} record", "{n} records")}`,
     },
     {
       id: "sales",
       needs: ["sales"],
-      title: "Import sales from your POS",
-      why: "Unlocks food cost %, top sellers and the variance report, and lets stock go down as you sell.",
+      title: t("Import sales from your POS"),
+      why: t("Unlocks food cost %, top sellers and the variance report, and lets stock go down as you sell."),
       optional: true,
-      links: [{ href: "/plan/sales", label: "Import sales", primary: true }],
-      detail: plural(imports, "import"),
+      links: [{ href: "/plan/sales", label: t("Import sales"), primary: true }],
+      detail: howMany(imports, "{n} import", "{n} imports"),
     },
   ];
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { Tr } from "@/components/tr";
 import { Archive, ArchiveRestore } from "lucide-react";
 import { useTransition } from "react";
 import { Button } from "@/components/ui";
@@ -15,12 +16,10 @@ export function ChecklistArchiveButton({ id, archived }: { id: string; archived:
     >
       {archived ? (
         <>
-          <ArchiveRestore className="size-4" /> Restore
-        </>
+          <ArchiveRestore className="size-4" />{" "}<Tr text={"Restore"} /></>
       ) : (
         <>
-          <Archive className="size-4" /> Archive
-        </>
+          <Archive className="size-4" />{" "}<Tr text={"Archive"} /></>
       )}
     </Button>
   );

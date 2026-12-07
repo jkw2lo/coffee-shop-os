@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "@/i18n/client";
+import { Tr } from "@/components/tr";
+import { useT } from "@/i18n/client";
 import { InfoTip } from "@/components/info-tip";
 import { Archive, ExternalLink, Pencil, Plus, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
@@ -12,6 +15,8 @@ import type { ComplianceRow } from "@/lib/equipment/queries";
 import { formatShopDate } from "@/lib/playbook/time";
 
 export function ComplianceManager({ rows, canEdit }: { rows: ComplianceRow[]; canEdit: boolean }) {
+  const locale = useLocale();
+  const t = useT();
   const [editing, setEditing] = useState<ComplianceRow | "new" | null>(null);
   const [pending, startTransition] = useTransition();
   const active = rows.filter((r) => !r.archived);
@@ -20,30 +25,27 @@ export function ComplianceManager({ rows, canEdit }: { rows: ComplianceRow[]; ca
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-stone-600">
-          Licenses, permits, inspections, insurance and food handler cards. Anything expiring
-          within 30 days shows on Today. <InfoTip id="playbook.compliance" />
-          {attention > 0 && <span className="ml-1 font-medium text-red-700">{attention} need attention.</span>}
+        <p className="text-sm text-stone-600"><Tr text={"Licenses, permits, inspections, insurance and food handler cards. Anything expiring within 30 days shows on Today."} />{" "}<InfoTip id="playbook.compliance" />
+          {attention > 0 && <span className="ml-1 font-medium text-red-700"><Tr text={"{attention} need attention."} vars={{ attention }} /></span>}
         </p>
         {canEdit && (
           <Button variant="primary" className="shrink-0" onClick={() => setEditing("new")}>
-            <Plus className="size-4" /> Add record
-          </Button>
+            <Plus className="size-4" />{" "}<Tr text={"Add record"} /></Button>
         )}
       </div>
 
       {active.length === 0 ? (
-        <EmptyState title="Nothing tracked yet" description="Start with your health permit, business license and food handler cards." />
+        <EmptyState title={t("Nothing tracked yet")} description={t("Start with your health permit, business license and food handler cards.")} />
       ) : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-stone-100 bg-stone-50 text-left text-xs text-stone-500">
-                  <th className="px-4 py-2 font-medium">What</th>
-                  <th className="px-3 py-2 font-medium">Holder</th>
-                  <th className="px-3 py-2 font-medium">Expires</th>
-                  <th className="px-3 py-2 font-medium">Status</th>
+                  <th className="px-4 py-2 font-medium"><Tr text={"What"} /></th>
+                  <th className="px-3 py-2 font-medium"><Tr text={"Holder"} /></th>
+                  <th className="px-3 py-2 font-medium"><Tr text={"Expires"} /></th>
+                  <th className="px-3 py-2 font-medium"><Tr text={"Status"} /></th>
                   {canEdit && <th className="w-20 px-2 py-2" />}
                 </tr>
               </thead>
@@ -53,31 +55,30 @@ export function ComplianceManager({ rows, canEdit }: { rows: ComplianceRow[]; ca
                     <td className="px-4 py-2.5">
                       <span className="font-medium text-stone-900">{r.name}</span>
                       <span className="block text-xs text-stone-500">
-                        {COMPLIANCE_KIND_LABELS[r.kind]}
+                        <Tr text={COMPLIANCE_KIND_LABELS[r.kind]} />
                         {r.reference && ` · #${r.reference}`}
                         {r.documentUrl && (
-                          <a href={r.documentUrl} target="_blank" rel="noreferrer" className="ml-2 inline-flex items-center gap-0.5 text-brand-700 hover:underline">
-                            Document <ExternalLink className="size-3" />
+                          <a href={r.documentUrl} target="_blank" rel="noreferrer" className="ml-2 inline-flex items-center gap-0.5 text-brand-700 hover:underline"><Tr text={"Document"} />{" "}<ExternalLink className="size-3" />
                           </a>
                         )}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-stone-600">{r.holder || "Shop"}</td>
+                    <td className="px-3 py-2.5 text-stone-600">{r.holder || <Tr text={"Shop"} />}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap text-stone-700">
-                      {r.expiresDate ? formatShopDate(r.expiresDate, { year: true }) : "—"}
-                      {r.daysLeft !== null && <span className="block text-xs text-stone-500">{describeDays(r.daysLeft)}</span>}
+                      {r.expiresDate ? formatShopDate(r.expiresDate, { year: true, locale }) : "—"}
+                      {r.daysLeft !== null && <span className="block text-xs text-stone-500">{describeDays(r.daysLeft, t)}</span>}
                     </td>
                     <td className="px-3 py-2.5">
-                      <Badge tone={EXPIRY_TONE[r.status]}>{EXPIRY_LABEL[r.status]}</Badge>
+                      <Badge tone={EXPIRY_TONE[r.status]}><Tr text={EXPIRY_LABEL[r.status]} /></Badge>
                     </td>
                     {canEdit && (
                       <td className="px-2 py-2.5 text-right whitespace-nowrap">
-                        <button type="button" aria-label={`Edit ${r.name}`} onClick={() => setEditing(r)} className="rounded-md p-1.5 text-stone-400 hover:bg-stone-100">
+                        <button type="button" aria-label={t("Edit {name}", { name: r.name })} onClick={() => setEditing(r)} className="rounded-md p-1.5 text-stone-400 hover:bg-stone-100">
                           <Pencil className="size-4" />
                         </button>
                         <button
                           type="button"
-                          aria-label={`Archive ${r.name}`}
+                          aria-label={t("Archive {name}", { name: r.name })}
                           disabled={pending}
                           onClick={() => confirm(`Archive "${r.name}"?`) && startTransition(async () => void (await setComplianceArchived(r.id, true)))}
                           className="rounded-md p-1.5 text-stone-400 hover:bg-stone-100"
@@ -99,6 +100,7 @@ export function ComplianceManager({ rows, canEdit }: { rows: ComplianceRow[]; ca
 }
 
 function ComplianceDialog({ item, onClose }: { item: ComplianceRow | null; onClose: () => void }) {
+  const t = useT();
   const [v, setV] = useState({
     name: item?.name ?? "",
     kind: (item?.kind ?? "permit") as ComplianceKind,
@@ -124,8 +126,8 @@ function ComplianceDialog({ item, onClose }: { item: ComplianceRow | null; onClo
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-stone-950/40 p-4 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-labelledby="compliance-title" className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 id="compliance-title" className="text-lg font-semibold">{item ? `Edit ${item.name}` : "Add a record"}</h2>
-          <button type="button" aria-label="Close" onClick={onClose} className="rounded-md p-1 text-stone-400 hover:bg-stone-100">
+          <h2 id="compliance-title" className="text-lg font-semibold">{item ? `Edit ${item.name}` : <Tr text={"Add a record"} />}</h2>
+          <button type="button" aria-label={t("Close")} onClick={onClose} className="rounded-md p-1 text-stone-400 hover:bg-stone-100">
             <X className="size-5" />
           </button>
         </div>
@@ -146,43 +148,41 @@ function ComplianceDialog({ item, onClose }: { item: ComplianceRow | null; onClo
             });
           }}
         >
-          <Field label="Name" className="sm:col-span-2">
-            <input className={inputClass} value={v.name} onChange={set("name")} placeholder="e.g. Health permit" autoFocus required />
+          <Field label={t("Name")} className="sm:col-span-2">
+            <input className={inputClass} value={v.name} onChange={set("name")} placeholder={t("e.g. Health permit")} autoFocus required />
           </Field>
-          <Field label="Type">
+          <Field label={t("Type")}>
             <select className={inputClass} value={v.kind} onChange={set("kind")}>
               {COMPLIANCE_KINDS.map((k) => (
                 <option key={k} value={k}>
-                  {COMPLIANCE_KIND_LABELS[k]}
+                  {t(COMPLIANCE_KIND_LABELS[k])}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Holder" hint="Leave empty for the shop">
-            <input className={inputClass} value={v.holder} onChange={set("holder")} placeholder="e.g. Maya" />
+          <Field label={t("Holder")} hint={t("Leave empty for the shop")}>
+            <input className={inputClass} value={v.holder} onChange={set("holder")} placeholder={t("e.g. Maya")} />
           </Field>
-          <Field label="Issued">
+          <Field label={t("Issued")}>
             <input className={inputClass} type="date" value={v.issuedDate} onChange={set("issuedDate")} />
           </Field>
-          <Field label="Expires">
+          <Field label={t("Expires")}>
             <input className={inputClass} type="date" value={v.expiresDate} onChange={set("expiresDate")} />
           </Field>
-          <Field label="Number / reference">
+          <Field label={t("Number / reference")}>
             <input className={inputClass} value={v.reference} onChange={set("reference")} />
           </Field>
-          <Field label="Document link">
-            <input className={inputClass} type="url" value={v.documentUrl} onChange={set("documentUrl")} placeholder="https://" />
+          <Field label={t("Document link")}>
+            <input className={inputClass} type="url" value={v.documentUrl} onChange={set("documentUrl")} placeholder={t("https://")} />
           </Field>
-          <Field label="Notes" className="sm:col-span-2">
-            <textarea className={cn(inputClass, "min-h-16")} rows={2} value={v.notes} onChange={set("notes")} placeholder="Who to call to renew, cost, what's needed" />
+          <Field label={t("Notes")} className="sm:col-span-2">
+            <textarea className={cn(inputClass, "min-h-16")} rows={2} value={v.notes} onChange={set("notes")} placeholder={t("Who to call to renew, cost, what's needed")} />
           </Field>
-          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 sm:col-span-2">{error}</p>}
+          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 sm:col-span-2"><Tr text={error} /></p>}
           <div className="flex justify-end gap-2 sm:col-span-2">
-            <Button variant="ghost" onClick={onClose}>
-              Cancel
-            </Button>
+            <Button variant="ghost" onClick={onClose}><Tr text={"Cancel"} /></Button>
             <Button type="submit" variant="primary" disabled={pending}>
-              {pending ? "Saving…" : "Save"}
+              {pending ? <Tr text={"Saving…"} /> : <Tr text={"Save"} />}
             </Button>
           </div>
         </form>

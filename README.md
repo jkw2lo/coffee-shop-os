@@ -17,6 +17,28 @@ Product spec: https://claude.ai/artifact/A6j5pTLNY9Ss5jWSctWfqM
   switches single features on or off. Switched-off features leave the menus, tabs, Today and
   the setup guide; their pages say they're off, and no data is deleted. Shops that never
   choose keep everything on.
+- **Step by step** — a fourth mode that starts with just recipes. As the shop reaches
+  milestones (5 recipes, checklists done on 5 days, 3 procedures…), Today suggests the next
+  feature with progress toward it; the owner turns it on, snoozes it, or rules it out. A
+  feature is suggested anyway 14 days after the last one, so skipping never blocks the path.
+- **Welcome tour** (`/welcome`, also in the user menu) — one slide per part of the app: what
+  it does, who it's for and when to skip it. The owner ticks what they want as they go, or
+  starts step by step. New shops land here after creating the owner account.
+- **Simplified Chinese** — every screen, message, print page and CSV heading. Each person
+  picks a language in the user menu (also on the sign-in screen), so a shared tablet follows
+  whoever is signed in. Translations live in `src/i18n/zh-CN.ts`, keyed by the English text;
+  a test fails if any string the app shows is missing. Starter recipes and checklists are
+  created in the owner's language, and recipe spreadsheets can use Chinese column names.
+- **Data & exports** (`/data`) — every table behind the app (recipes and sizes, ingredients,
+  costs and margins, items, vendors, prices and history, counts, orders, waste, checklist and
+  temperature log, procedures, equipment, maintenance, permits, training, sales, team) as a
+  sortable, searchable table with CSV download. Each person sees only what their role and the
+  shop's features allow.
+- **Print** — a recipe binder, a procedures binder, a food safety log for a date range with
+  a sign-off line for inspectors, and a vendor order sheet from any order (plus a per-order
+  CSV). Pages are print-ready; use the browser's Save as PDF.
+- **Full backup** (owner) — one zip with a CSV per dataset and every table as JSON.
+  Passwords, PINs, sessions and uploaded photos are left out.
 - **Getting started** (`/start`) — a setup guide for owners and managers. Steps tick
   themselves off from real data (team, recipes, checklists, vendors and prices, order days,
   pars and a first count, plus optional equipment and sales); any step can be skipped. A
@@ -164,6 +186,9 @@ src/lib/usage.ts      sales → ingredient usage, variance (tested)
 src/lib/reports/      sales report and variance report
 src/lib/units.ts      unit conversion (standard + shop-defined units)
 src/lib/costing.ts    pure recipe costing, tested in costing.test.ts
+src/i18n/             language setup, translator, Simplified Chinese dictionary (tested)
+src/lib/data/         datasets, CSV, zip backup
+src/app/print/        print pages (binders, food safety log, order sheet)
 src/lib/features.ts   feature list, modes, and which feature each path needs (tested)
 src/lib/setup/        setup guide progress, starter recipes and checklists, CSV recipe import
 src/lib/brand/        brand kit, design options, menu board layout, queries and actions

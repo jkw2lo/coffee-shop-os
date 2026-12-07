@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/components/ui";
+import { useT } from "@/i18n/client";
 import { NAV_ITEMS } from "./nav-config";
 
 function isActive(pathname: string, href: string) {
@@ -19,6 +20,7 @@ function Items({
   variant: "sidebar" | "tabs";
   allowed?: string[];
 }) {
+  const t = useT();
   return NAV_ITEMS.filter((item) => !allowed || allowed.includes(item.href)).map((item) => {
     const active = isActive(pathname, item.href);
     const Icon = item.icon;
@@ -34,7 +36,7 @@ function Items({
           )}
         >
           <Icon className="size-6" strokeWidth={active ? 2.25 : 1.75} />
-          {item.label}
+          {t(item.label)}
         </Link>
       );
     }
@@ -51,7 +53,7 @@ function Items({
         )}
       >
         <Icon className="size-5" strokeWidth={active ? 2.25 : 1.75} />
-        {item.label}
+        {t(item.label)}
       </Link>
     );
   });

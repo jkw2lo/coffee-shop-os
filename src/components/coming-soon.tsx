@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import { Check } from "lucide-react";
 import { Badge, Card, PageHeader } from "@/components/ui";
 
@@ -38,10 +39,7 @@ export function ComingSoon({
           </Card>
         ))}
       </div>
-      <p className="mt-6 text-sm text-stone-500">
-        This section isn&apos;t built yet. The list above is the planned scope from the
-        product spec.
-      </p>
+      <p className="mt-6 text-sm text-stone-500"><Tr text={"This section isn't built yet. The list above is the planned scope from the product spec."} /></p>
     </>
   );
 }

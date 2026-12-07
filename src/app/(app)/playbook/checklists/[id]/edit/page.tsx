@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ChecklistEditor } from "@/components/playbook/checklist-editor";
@@ -20,10 +21,8 @@ async function Loader({ params }: Pick<PageProps<"/playbook/checklists/[id]/edit
   if (!checklist) notFound();
   return (
     <>
-      <h2 className="mb-1 text-lg font-semibold text-stone-900">Edit {checklist.name}</h2>
-      <p className="mb-4 text-sm text-stone-500">
-        Changes apply from the next run. Past logs keep what was recorded.
-      </p>
+      <h2 className="mb-1 text-lg font-semibold text-stone-900"><Tr text={"Edit {name}"} vars={{ name: checklist.name }} /></h2>
+      <p className="mb-4 text-sm text-stone-500"><Tr text={"Changes apply from the next run. Past logs keep what was recorded."} /></p>
       <ChecklistEditor checklist={checklist} sops={sops} />
     </>
   );

@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import { InfoTip } from "@/components/info-tip";
 import { BellRing, ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -13,7 +14,7 @@ export async function TodayReads() {
   return (
     <section className="mb-8">
       <h2 className="mb-3 flex items-center gap-2 font-semibold text-stone-900">
-        <BellRing className="size-4 text-sky-700" /> Changes to read ({pending.length}) <InfoTip id="today.reads" />
+        <BellRing className="size-4 text-sky-700" />{" "}<Tr text={"Changes to read ({length})"} vars={{ length: pending.length }} />{" "}<InfoTip id="today.reads" />
       </h2>
       <Card className="divide-y divide-stone-100 ring-sky-200">
         {pending.map((p) => (
@@ -26,8 +27,7 @@ export async function TodayReads() {
               <span className="block font-medium text-stone-900">
                 {p.title}
                 <span className="ml-2 text-xs font-normal text-stone-500">
-                  {p.docType === "recipe" ? "Recipe" : "Procedure"} · v{p.version}
-                </span>
+                  {p.docType === "recipe" ? <Tr text={"Recipe"} /> : <Tr text={"Procedure"} />}{" "}<Tr text={"· v{version}"} vars={{ version: p.version }} /></span>
               </span>
               <span className="block truncate text-sm text-stone-600">{p.changeNote}</span>
             </span>

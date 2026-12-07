@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ChecklistEditor } from "@/components/playbook/checklist-editor";
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "New checklist" };
 export default function NewChecklistPage() {
   return (
     <>
-      <h2 className="mb-4 text-lg font-semibold text-stone-900">New checklist</h2>
+      <h2 className="mb-4 text-lg font-semibold text-stone-900"><Tr text={"New checklist"} /></h2>
       <Suspense fallback={<Skeleton className="h-96 max-w-3xl" />}>
         <Editor />
       </Suspense>

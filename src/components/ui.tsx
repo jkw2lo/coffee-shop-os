@@ -1,3 +1,4 @@
+import { Tr } from "@/components/tr";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -183,7 +184,7 @@ export function Field({
       <span className="mb-1 block text-sm font-medium text-stone-700">{label}</span>
       {children}
       {error ? (
-        <span className="mt-1 block text-xs text-red-600">{error}</span>
+        <span className="mt-1 block text-xs text-red-600"><Tr text={error} /></span>
       ) : hint ? (
         <span className="mt-1 block text-xs text-stone-500">{hint}</span>
       ) : null}

@@ -1,3 +1,5 @@
+import { Tr } from "@/components/tr";
+import { getT } from "@/i18n/server";
 import { InfoTip } from "@/components/info-tip";
 import { ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
@@ -9,6 +11,7 @@ import { getCurrentUser } from "@/lib/session";
 export const metadata: Metadata = { title: "Procedures" };
 
 export default async function ProceduresPage() {
+  const t = await getT();
   const [sops, user] = await Promise.all([getSopList(), getCurrentUser()]);
   const live = sops.filter((s) => s.status !== "archived");
   const groups = new Map<string, typeof live>();
@@ -20,19 +23,17 @@ export default async function ProceduresPage() {
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-sm text-stone-600">
-          Step-by-step instructions for how things are done here. <InfoTip id="playbook.procedures" />
+        <p className="text-sm text-stone-600"><Tr text={"Step-by-step instructions for how things are done here."} />{" "}<InfoTip id="playbook.procedures" />
         </p>
         {user.can.editPlaybook && (
           <LinkButton href="/playbook/procedures/new" variant="primary" className="shrink-0">
-            <Plus className="size-4" /> New procedure
-          </LinkButton>
+            <Plus className="size-4" />{" "}<Tr text={"New procedure"} /></LinkButton>
         )}
       </div>
       {live.length === 0 ? (
         <EmptyState
-          title="No procedures yet"
-          description="Write down how your shop opens, closes, cleans and serves."
+          title={t("No procedures yet")}
+          description={t("Write down how your shop opens, closes, cleans and serves.")}
         />
       ) : (
         <div className="space-y-8">
@@ -51,7 +52,7 @@ export default async function ProceduresPage() {
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2">
                           <span className="font-medium text-stone-900">{s.title}</span>
-                          {s.status === "draft" && <Badge tone="amber">Draft</Badge>}
+                          {s.status === "draft" && <Badge tone="amber"><Tr text={"Draft"} /></Badge>}
                         </span>
                         {s.summary && (
                           <span className="block truncate text-sm text-stone-500">
@@ -59,8 +60,7 @@ export default async function ProceduresPage() {
                           </span>
                         )}
                       </span>
-                      <span className="shrink-0 text-sm text-stone-400">
-                        {s.stepCount} step{s.stepCount === 1 ? "" : "s"}
+                      <span className="shrink-0 text-sm text-stone-400">{s.stepCount === 1 ? <Tr text={"{stepCount} step"} vars={{ stepCount: s.stepCount }} /> : <Tr text={"{stepCount} steps"} vars={{ stepCount: s.stepCount }} />}
                       </span>
                       <ChevronRight className="size-4 shrink-0 text-stone-300" />
                     </Link>
