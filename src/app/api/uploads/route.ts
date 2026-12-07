@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return Response.json({ error: "Sign in first." }, { status: 401 });
   const can = capabilitiesFor(user.role);
-  if (!can.editRecipes && !can.editPlaybook) {
+  if (!can.editRecipes && !can.editPlaybook && !can.manageBrand) {
     return Response.json({ error: "You can't upload photos." }, { status: 403 });
   }
   const form = await request.formData().catch(() => null);

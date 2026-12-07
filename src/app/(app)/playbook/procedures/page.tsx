@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -20,7 +21,7 @@ export default async function ProceduresPage() {
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-sm text-stone-600">
-          Step-by-step instructions for how things are done here.
+          Step-by-step instructions for how things are done here. <InfoTip id="playbook.procedures" />
         </p>
         {user.can.editPlaybook && (
           <LinkButton href="/playbook/procedures/new" variant="primary" className="shrink-0">

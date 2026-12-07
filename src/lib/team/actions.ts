@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, ne, sql } from "drizzle-orm";
+import { setSetting } from "@/lib/setup/progress";
 import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
@@ -27,6 +28,7 @@ export async function saveShopSettings(raw: unknown): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form." };
   const loc = await getMainLocation();
   await db.update(locations).set({ ...parsed.data, updatedAt: new Date() }).where(eq(locations.id, loc.id));
+  await setSetting("setup.shopConfirmed", true);
   updateTag(LOCATIONS_TAG);
   return { ok: true, data: null };
 }

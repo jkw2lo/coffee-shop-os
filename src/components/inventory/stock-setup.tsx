@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import { ArrowDown, ArrowUp, Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 import { Button, Card, cn, inputClass } from "@/components/ui";
@@ -62,7 +63,7 @@ export function StockSetup({ rows, areas }: { rows: StockRow[]; areas: StorageAr
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-sm text-stone-600">
             Choose how each item is counted and the par level to restock to. Changes save
-            automatically.
+            automatically. <InfoTip id="stock.pars" />
           </p>
           <label className="flex shrink-0 items-center gap-2 text-sm text-stone-600">
             <input

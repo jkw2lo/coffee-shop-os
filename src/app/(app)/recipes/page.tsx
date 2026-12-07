@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { MonitorPlay, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { LinkButton, PageHeader } from "@/components/ui";
@@ -13,6 +14,7 @@ export default async function RecipesPage() {
     <>
       <PageHeader
         title="Recipes"
+        info={<InfoTip id="recipes" />}
         description="Every drink, food item and batch recipe, with sizes, steps and allergens."
         actions={
           <>

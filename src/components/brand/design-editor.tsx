@@ -1,0 +1,378 @@
+"use client";
+
+import { ArrowDown, ArrowUp, Check, Copy, Download, ImageUp, Printer, Trash2, X } from "lucide-react";
+import { useMemo, useRef, useState, useTransition } from "react";
+import { Button, Card, cn, inputClass } from "@/components/ui";
+import type { DesignKind } from "@/db/schema";
+import { deleteDesign, duplicateDesign, saveDesign } from "@/lib/brand/actions";
+import { DESIGN_INFO, PATTERNS, viewsFor, type AnyDesignData, type DesignData, type MenuRecipe } from "@/lib/brand/designs";
+import type { BrandKit } from "@/lib/brand/kit";
+import { ColorPick, Segmented, TextInput, Toggle } from "./controls";
+import { DesignArt } from "./design-art";
+import { downloadPng, downloadSvg, printSvgs, safeFilename } from "./export";
+import { uploadBrandImage } from "./upload";
+
+const PATTERN_OPTIONS = PATTERNS.map((p) => ({ value: p, label: p === "none" ? "None" : p[0].toUpperCase() + p.slice(1) }));
+
+type Props = {
+  id: string;
+  kind: DesignKind;
+  initialName: string;
+  initialData: AnyDesignData;
+  kit: BrandKit;
+  menu: MenuRecipe[];
+};
+
+export function DesignEditor({ id, kind, initialName, initialData, kit, menu }: Props) {
+  const [name, setName] = useState(initialName);
+  const [data, setData] = useState<AnyDesignData>(initialData);
+  const [dirty, setDirty] = useState(false);
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const viewRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const views = viewsFor(kind, data);
+  const info = DESIGN_INFO[kind];
+  const set = (patch: Partial<AnyDesignData>) => {
+    setData((d) => ({ ...d, ...patch }) as AnyDesignData);
+    setDirty(true);
+    setStatus(null);
+  };
+
+  const svgOf = (view: string) => viewRefs.current[view]?.querySelector("svg") ?? null;
+  const fileBase = (view: string) => safeFilename(kit.name, name, views.length > 1 ? view : "");
+
+  async function run(label: string, fn: () => Promise<void>) {
+    setBusy(label);
+    setStatus(null);
+    try {
+      await fn();
+    } catch (e) {
+      setStatus({ ok: false, text: e instanceof Error ? e.message : "Export failed." });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function save() {
+    startTransition(async () => {
+      const res = await saveDesign(id, name, data);
+      if (res.ok) {
+        setDirty(false);
+        setStatus({ ok: true, text: "Saved" });
+      } else setStatus({ ok: false, text: res.error });
+    });
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="min-w-0 space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            aria-label="Design name"
+            className={cn(inputClass, "max-w-xs font-medium")}
+            value={name}
+            maxLength={80}
+            onChange={(e) => {
+              setName(e.target.value);
+              setDirty(true);
+            }}
+          />
+          <Button variant="primary" onClick={save} disabled={pending || !dirty}>
+            {pending ? "Saving…" : dirty ? "Save" : "Saved"}
+          </Button>
+          {status && (
+            <span className={cn("flex items-center gap-1 text-sm", status.ok ? "text-emerald-700" : "text-red-600")}>
+              {status.ok && <Check className="size-4" />}
+              {status.text}
+            </span>
+          )}
+          <span className="ml-auto flex gap-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={!!busy}
+              onClick={() =>
+                run("print", () =>
+                  printSvgs(
+                    views.flatMap((v) => {
+                      const svg = svgOf(v.id);
+                      return svg ? [{ svg, width: v.width, height: v.height }] : [];
+                    }),
+                  ),
+                )
+              }
+            >
+              <Printer className="size-4" /> Print
+            </Button>
+            <form action={duplicateDesign.bind(null, id)}>
+              <Button size="sm" variant="ghost" type="submit">
+                <Copy className="size-4" /> Duplicate
+              </Button>
+            </form>
+            <form
+              action={deleteDesign.bind(null, id)}
+              onSubmit={(e) => {
+                if (!confirm(`Delete "${name}"? This can't be undone.`)) e.preventDefault();
+              }}
+            >
+              <Button size="sm" variant="ghost" type="submit" aria-label="Delete design">
+                <Trash2 className="size-4" />
+              </Button>
+            </form>
+          </span>
+        </div>
+
+        {views.map((v) => (
+          <div key={v.id}>
+            <div
+              ref={(el) => {
+                viewRefs.current[v.id] = el;
+              }}
+              className="flex justify-center rounded-xl bg-stone-100 p-4 sm:p-8"
+            >
+              <DesignArt
+                kind={kind}
+                kit={kit}
+                data={data}
+                view={v.id}
+                menu={menu}
+                className={cn(
+                  "w-full overflow-hidden rounded-md shadow-md [&>svg]:block [&>svg]:h-auto [&>svg]:w-full",
+                  v.height > v.width * 1.2 ? "max-w-md" : v.height > v.width ? "max-w-lg" : "max-w-3xl",
+                )}
+              />
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-medium text-stone-700">{views.length > 1 ? v.label : "Download"}</span>
+              <span className="text-stone-400">
+                {v.width} × {v.height}px
+              </span>
+              <Button size="sm" disabled={!!busy} onClick={() => run(`png-${v.id}`, async () => {
+                const svg = svgOf(v.id);
+                if (svg) await downloadPng(svg, v.width, v.height, fileBase(v.id));
+              })}>
+                <Download className="size-4" /> {busy === `png-${v.id}` ? "Preparing…" : "PNG"}
+              </Button>
+              <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => run(`svg-${v.id}`, async () => {
+                const svg = svgOf(v.id);
+                if (svg) await downloadSvg(svg, v.width, v.height, fileBase(v.id));
+              })}>
+                SVG
+              </Button>
+            </div>
+          </div>
+        ))}
+        <p className="rounded-lg bg-stone-50 px-3 py-2 text-sm text-stone-600 ring-1 ring-stone-200">{info.printNote}</p>
+      </div>
+
+      <Card className="space-y-5 p-5 lg:sticky lg:top-6 lg:self-start">
+        <h2 className="font-semibold text-stone-900">{info.label} options</h2>
+        <Options kind={kind} data={data} set={set} kit={kit} menu={menu} />
+      </Card>
+    </div>
+  );
+}
+
+function Options({
+  kind,
+  data,
+  set,
+  kit,
+  menu,
+}: {
+  kind: DesignKind;
+  data: AnyDesignData;
+  set: (p: Partial<AnyDesignData>) => void;
+  kit: BrandKit;
+  menu: MenuRecipe[];
+}) {
+  const colors = kit.colors;
+  switch (kind) {
+    case "cup": {
+      const d = data as DesignData<"cup">;
+      return (
+        <>
+          <ColorPick label="Cup colour" value={d.body} options={["primary", "secondary", "accent", "paper", "ink"]} colors={colors} onChange={(body) => set({ body })} />
+          <Segmented label="Pattern" value={d.pattern} options={PATTERN_OPTIONS} onChange={(pattern) => set({ pattern })} />
+          <Toggle label="Kraft sleeve with logo" checked={d.sleeve} onChange={(sleeve) => set({ sleeve })} />
+          <TextInput label="Line under the logo" value={d.line} max={60} onChange={(line) => set({ line })} />
+          <Toggle label="Show website" checked={d.showWebsite} onChange={(showWebsite) => set({ showWebsite })} />
+        </>
+      );
+    }
+    case "bag": {
+      const d = data as DesignData<"bag">;
+      return (
+        <>
+          <ColorPick label="Bag" value={d.paper} options={["kraft", "white", "primary", "secondary"]} colors={colors} onChange={(paper) => set({ paper })} />
+          <Segmented label="Logo size" value={d.logoSize} options={[{ value: "large", label: "Large" }, { value: "small", label: "Small" }]} onChange={(logoSize) => set({ logoSize })} />
+          <TextInput label="Line under the logo" value={d.line} max={60} onChange={(line) => set({ line })} />
+          <Toggle label="Show website" checked={d.showWebsite} onChange={(showWebsite) => set({ showWebsite })} />
+          <Toggle label="Show Instagram" checked={d.showInstagram} onChange={(showInstagram) => set({ showInstagram })} />
+        </>
+      );
+    }
+    case "napkin": {
+      const d = data as DesignData<"napkin">;
+      return (
+        <>
+          <ColorPick label="Napkin" value={d.color} options={["white", "kraft", "paper", "primary", "secondary"]} colors={colors} onChange={(color) => set({ color })} />
+          <Segmented label="Logo" value={d.placement} options={[{ value: "corner", label: "In the corner" }, { value: "center", label: "In the middle" }]} onChange={(placement) => set({ placement })} />
+          <Segmented label="Pattern" value={d.pattern} options={PATTERN_OPTIONS} onChange={(pattern) => set({ pattern })} />
+          <TextInput label="Short line" value={d.line} max={40} placeholder="Thanks for stopping by" onChange={(line) => set({ line })} />
+        </>
+      );
+    }
+    case "card": {
+      const d = data as DesignData<"card">;
+      return (
+        <>
+          <Segmented label="Layout" value={d.layout} options={[{ value: "classic", label: "Classic" }, { value: "bold", label: "Bold" }, { value: "minimal", label: "Minimal" }]} onChange={(layout) => set({ layout })} />
+          <TextInput label="Name" value={d.person} max={60} onChange={(person) => set({ person })} />
+          <TextInput label="Title" value={d.title} max={60} onChange={(title) => set({ title })} />
+          <TextInput label="Phone" value={d.phone} max={30} onChange={(phone) => set({ phone })} />
+          <TextInput label="Email" value={d.email} max={80} onChange={(email) => set({ email })} />
+          <TextInput label="Website" value={d.website} max={80} onChange={(website) => set({ website })} />
+          <TextInput label="Instagram" value={d.instagram} max={40} onChange={(instagram) => set({ instagram })} />
+          <TextInput label="Address" value={d.address} max={120} onChange={(address) => set({ address })} />
+          <Button size="sm" variant="ghost" onClick={() => set({ ...kit.contact })}>
+            Fill contact details from the kit
+          </Button>
+        </>
+      );
+    }
+    case "menu":
+      return <MenuOptions d={data as DesignData<"menu">} set={set} menu={menu} />;
+    case "promo":
+      return <PromoOptions d={data as DesignData<"promo">} set={set} kit={kit} />;
+  }
+}
+
+function MenuOptions({ d, set, menu }: { d: DesignData<"menu">; set: (p: Partial<DesignData<"menu">>) => void; menu: MenuRecipe[] }) {
+  const priced = useMemo(() => menu.filter((r) => r.sizes.some((s) => s.price !== null)), [menu]);
+  const allCats = useMemo(() => [...new Set(priced.map((r) => r.category || "Other"))].sort(), [priced]);
+  const order = d.categories.length ? d.categories : allCats;
+  const shown = new Set(order);
+  const hidden = new Set(d.hidden);
+
+  const move = (cat: string, dir: -1 | 1) => {
+    const list = [...order];
+    const i = list.indexOf(cat);
+    const j = i + dir;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    set({ categories: list });
+  };
+  const toggleCat = (cat: string) =>
+    set({ categories: shown.has(cat) ? order.filter((c) => c !== cat) : [...order, cat] });
+
+  return (
+    <>
+      <Segmented label="Screen" value={d.orientation} options={[{ value: "landscape", label: "Landscape TV" }, { value: "portrait", label: "Portrait" }]} onChange={(orientation) => set({ orientation })} />
+      <Segmented label="Look" value={d.theme} options={[{ value: "dark", label: "Chalkboard" }, { value: "light", label: "Light" }, { value: "brand", label: "Brand colour" }]} onChange={(theme) => set({ theme })} />
+      <TextInput label="Title" value={d.title} max={60} onChange={(title) => set({ title })} />
+      <TextInput label="Subtitle" value={d.subtitle} max={80} onChange={(subtitle) => set({ subtitle })} />
+      <TextInput label="Footer" value={d.footer} max={120} onChange={(footer) => set({ footer })} />
+      <Toggle label="Show descriptions" checked={d.showDescriptions} onChange={(showDescriptions) => set({ showDescriptions })} />
+      <div>
+        <p className="mb-1 text-sm font-medium text-stone-700">Sections</p>
+        {allCats.length === 0 ? (
+          <p className="text-sm text-stone-500">Add menu prices to your recipes and they show up here.</p>
+        ) : (
+          <ul className="divide-y divide-stone-100 rounded-lg ring-1 ring-stone-200">
+            {[...order.filter((c) => allCats.includes(c)), ...allCats.filter((c) => !shown.has(c))].map((cat) => (
+              <li key={cat} className="flex items-center gap-2 px-2 py-1.5 text-sm">
+                <input type="checkbox" className="size-4 accent-brand-800" checked={shown.has(cat)} onChange={() => toggleCat(cat)} aria-label={`Show ${cat}`} />
+                <span className={cn("flex-1", !shown.has(cat) && "text-stone-400")}>{cat}</span>
+                {shown.has(cat) && (
+                  <>
+                    <button type="button" aria-label={`Move ${cat} up`} className="rounded p-1 text-stone-400 hover:bg-stone-100" onClick={() => move(cat, -1)}>
+                      <ArrowUp className="size-3.5" />
+                    </button>
+                    <button type="button" aria-label={`Move ${cat} down`} className="rounded p-1 text-stone-400 hover:bg-stone-100" onClick={() => move(cat, 1)}>
+                      <ArrowDown className="size-3.5" />
+                    </button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      {priced.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-sm font-medium text-stone-700">Items on the board</summary>
+          <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto">
+            {priced.map((r) => (
+              <li key={r.id}>
+                <Toggle
+                  label={r.name}
+                  checked={!hidden.has(r.id)}
+                  onChange={(on) => set({ hidden: on ? d.hidden.filter((x) => x !== r.id) : [...d.hidden, r.id] })}
+                />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <p className="text-xs text-stone-500">Prices come from your recipes. Change a price there and the board follows.</p>
+    </>
+  );
+}
+
+function PromoOptions({ d, set, kit }: { d: DesignData<"promo">; set: (p: Partial<DesignData<"promo">>) => void; kit: BrandKit }) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <>
+      <Segmented label="Size" value={d.format} options={[{ value: "poster", label: "Poster 2:3" }, { value: "square", label: "Square post" }]} onChange={(format) => set({ format })} />
+      <Segmented label="Style" value={d.style} options={[{ value: "block", label: "Block" }, { value: "framed", label: "Framed" }, { value: "split", label: "Split" }]} onChange={(style) => set({ style })} />
+      <ColorPick label="Colour" value={d.color} options={["primary", "secondary", "accent", "ink"]} colors={kit.colors} onChange={(color) => set({ color })} />
+      <TextInput label="Small heading" value={d.eyebrow} max={40} onChange={(eyebrow) => set({ eyebrow })} />
+      <TextInput label="Headline" value={d.headline} max={60} onChange={(headline) => set({ headline })} />
+      <TextInput label="Description" value={d.subhead} max={120} onChange={(subhead) => set({ subhead })} />
+      <TextInput label="Price" value={d.price} max={20} placeholder="$5.75" onChange={(price) => set({ price })} />
+      <TextInput label="Details" value={d.details} max={160} placeholder="Weekdays 2–4pm" onChange={(details) => set({ details })} />
+      <div>
+        <p className="mb-1 text-sm font-medium text-stone-700">Photo</p>
+        {d.photo ? (
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/api/uploads/${d.photo}`} alt="" className="size-16 rounded-lg object-cover" />
+            <Button size="sm" variant="ghost" onClick={() => set({ photo: null })}>
+              <X className="size-4" /> Remove
+            </Button>
+          </div>
+        ) : (
+          <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-medium text-stone-800 ring-1 ring-stone-300 ring-inset hover:bg-stone-50">
+            <ImageUp className="size-4" /> {uploading ? "Uploading…" : "Add a photo"}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="sr-only"
+              disabled={uploading}
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (!f) return;
+                setUploading(true);
+                setError(null);
+                try {
+                  set({ photo: await uploadBrandImage(f) });
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Upload failed.");
+                } finally {
+                  setUploading(false);
+                }
+              }}
+            />
+          </label>
+        )}
+        {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+        <p className="mt-1 text-xs text-stone-500">Block and Split styles show the photo.</p>
+      </div>
+    </>
+  );
+}

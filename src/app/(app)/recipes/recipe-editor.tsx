@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import {
   ArrowDown,
   ArrowUp,
@@ -421,7 +422,7 @@ export function RecipeEditor({
 
       {/* Sizes */}
       <Card className="p-5">
-        <h2 className="font-semibold text-stone-900">Sizes & menu prices</h2>
+        <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Sizes & menu prices <InfoTip id="recipe.sizes" /></h2>
         <p className="mb-4 text-sm text-stone-500">
           Each size gets its own amounts below. Leave as one size if it&apos;s always made
           the same way. Menu prices are optional and used to show margins.
@@ -512,7 +513,7 @@ export function RecipeEditor({
       {/* Ingredients */}
       <Card className="overflow-hidden">
         <div className="p-5 pb-3">
-          <h2 className="font-semibold text-stone-900">Ingredients & packaging</h2>
+          <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Ingredients & packaging <InfoTip id="recipe.subRecipe" /></h2>
           <p className="text-sm text-stone-500">
             Leave an amount blank if that size doesn&apos;t use the item. Allergens are
             filled in from the items you pick.

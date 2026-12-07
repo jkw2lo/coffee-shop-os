@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { Check, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -25,7 +26,7 @@ export default async function MatrixPage() {
         <ChevronRight className="size-4" />
         <span>Skills matrix</span>
       </nav>
-      <p className="mb-4 text-sm text-stone-600">Who&apos;s trained on what. Open a cell to see their progress or sign off steps.</p>
+      <p className="mb-4 text-sm text-stone-600">Who&apos;s trained on what. Open a cell to see their progress or sign off steps. <InfoTip id="training.matrix" /></p>
       {live.length === 0 ? (
         <EmptyState title="No training paths yet" />
       ) : (

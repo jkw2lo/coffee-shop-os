@@ -1,4 +1,6 @@
 import { Suspense, type ReactNode } from "react";
+import { InfoTip } from "@/components/info-tip";
+import type { HelpId } from "@/lib/help";
 import {
   ActiveSectionTabs,
   StaticSectionTabs,
@@ -11,10 +13,12 @@ export function SectionLayout({
   description,
   tabs,
   soon,
+  help,
   children,
 }: {
   title: string;
   description: string;
+  help?: HelpId;
   tabs: SectionTab[];
   soon?: string[];
   children: ReactNode;
@@ -22,8 +26,9 @@ export function SectionLayout({
   return (
     <>
       <div className="mb-4">
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
+        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
           {title}
+          {help && <InfoTip id={help} />}
         </h1>
         <p className="mt-1 text-stone-600">{description}</p>
       </div>

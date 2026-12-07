@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import { Check, ChevronRight, CircleCheck, Minus, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -82,7 +83,7 @@ export function CountSheet({
       {!finished && (
         <p className="mb-4 text-sm text-stone-500">
           Count what&apos;s on the shelf and skip anything you can&apos;t get to. Each number
-          saves as you enter it.
+          saves as you enter it. <InfoTip id="stock.count" />
         </p>
       )}
 

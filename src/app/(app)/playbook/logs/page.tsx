@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { AlertTriangle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -51,7 +52,7 @@ async function Logs() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-stone-600">
           The last {DAYS} days: {formatShopDate(from, { year: true })} to{" "}
-          {formatShopDate(today, { year: true })}.
+          {formatShopDate(today, { year: true })}. <InfoTip id="playbook.logs" />
           {flagged > 0 && (
             <span className="ml-1 font-medium text-red-700">
               {flagged} reading{flagged > 1 ? "s" : ""} out of range.

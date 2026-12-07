@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { AlertTriangle, Plus, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -22,7 +23,7 @@ export default async function EquipmentPage() {
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-sm text-stone-600">
-          Every machine, what maintenance it needs, and who to call when it breaks.
+          Every machine, what maintenance it needs, and who to call when it breaks. <InfoTip id="playbook.equipment" />
         </p>
         {user.can.manageEquipment && (
           <LinkButton href="/playbook/equipment/new" variant="primary" className="shrink-0">

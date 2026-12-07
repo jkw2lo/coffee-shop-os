@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import { Archive, ExternalLink, Pencil, Plus, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { COMPLIANCE_KINDS, type ComplianceKind } from "@/db/schema";
@@ -21,7 +22,7 @@ export function ComplianceManager({ rows, canEdit }: { rows: ComplianceRow[]; ca
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-stone-600">
           Licenses, permits, inspections, insurance and food handler cards. Anything expiring
-          within 30 days shows on Today.
+          within 30 days shows on Today. <InfoTip id="playbook.compliance" />
           {attention > 0 && <span className="ml-1 font-medium text-red-700">{attention} need attention.</span>}
         </p>
         {canEdit && (

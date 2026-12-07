@@ -1,11 +1,14 @@
 import { SectionLayout } from "@/components/section-layout";
+import { getFeatures } from "@/lib/feature-settings";
+import { pathAllowed } from "@/lib/features";
 import { requireCapability } from "@/lib/session";
 
 export default async function PlaybookLayout({ children }: LayoutProps<"/playbook">) {
-  await requireCapability("viewPlaybook");
+  const [, { on }] = await Promise.all([requireCapability("viewPlaybook"), getFeatures()]);
   return (
     <SectionLayout
       title="Playbook"
+      help="playbook"
       description="How the shop runs: daily checklists, food safety logs and procedures."
       tabs={[
         { href: "/playbook", label: "Today", exact: true },
@@ -15,7 +18,7 @@ export default async function PlaybookLayout({ children }: LayoutProps<"/playboo
         { href: "/playbook/equipment", label: "Equipment" },
         { href: "/playbook/compliance", label: "Compliance" },
         { href: "/playbook/training", label: "Training" },
-      ]}
+      ].filter((t) => pathAllowed(t.href, on))}
     >
       {children}
     </SectionLayout>

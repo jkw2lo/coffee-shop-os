@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -34,7 +35,7 @@ async function Orders() {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <section>
-        <h2 className="mb-1 font-semibold text-stone-900">Order schedule</h2>
+        <h2 className="mb-1 flex items-center gap-1.5 font-semibold text-stone-900">Order schedule <InfoTip id="stock.orders" /></h2>
         <p className="mb-3 text-sm text-stone-500">
           From each vendor&apos;s order days and cutoff. New orders start with everything
           below par.

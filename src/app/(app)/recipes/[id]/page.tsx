@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui";
 import { getRecipeCost } from "@/lib/recipes/costs";
 import { getRecipe } from "@/lib/recipes/queries";
+import { getFeatures } from "@/lib/feature-settings";
 import { getCurrentUser } from "@/lib/session";
 import { RecipeView } from "./recipe-view";
 import { ReadBanner } from "@/components/training/read-banner";
@@ -19,10 +20,10 @@ export default function RecipePage({ params }: PageProps<"/recipes/[id]">) {
 
 async function RecipeLoader({ params }: Pick<PageProps<"/recipes/[id]">, "params">) {
   const { id } = await params;
-  const [recipe, user] = await Promise.all([getRecipe(id), getCurrentUser()]);
+  const [recipe, user, { on }] = await Promise.all([getRecipe(id), getCurrentUser(), getFeatures()]);
   if (!recipe) notFound();
   const [cost, pending, status] = await Promise.all([
-    user.canSeeCosts ? getRecipeCost(id) : Promise.resolve(null),
+    user.canSeeCosts && on.vendors ? getRecipeCost(id) : Promise.resolve(null),
     getPendingReads(user),
     user.canEditRecipes ? getReadStatus("recipe", id) : Promise.resolve(null),
   ]);

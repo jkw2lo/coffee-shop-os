@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { BellRing, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Card } from "@/components/ui";
@@ -12,7 +13,7 @@ export async function TodayReads() {
   return (
     <section className="mb-8">
       <h2 className="mb-3 flex items-center gap-2 font-semibold text-stone-900">
-        <BellRing className="size-4 text-sky-700" /> Changes to read ({pending.length})
+        <BellRing className="size-4 text-sky-700" /> Changes to read ({pending.length}) <InfoTip id="today.reads" />
       </h2>
       <Card className="divide-y divide-stone-100 ring-sky-200">
         {pending.map((p) => (

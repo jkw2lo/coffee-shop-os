@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import { FileUp } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 import { Button, Card, cn, Field, inputClass } from "@/components/ui";
@@ -77,7 +78,7 @@ export function SalesImporter() {
 
   return (
     <Card className="p-5">
-      <h2 className="font-semibold text-stone-900">Import sales</h2>
+      <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Import sales <InfoTip id="plan.sales" /></h2>
       <p className="mb-4 text-sm text-stone-500">
         Export an item sales report as CSV from your POS (one row per item per day, or per
         sale) and drop it here.

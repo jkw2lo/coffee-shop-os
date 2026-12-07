@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import { Trash2 } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 import { WASTE_REASONS, type WasteReason } from "@/db/schema";
@@ -99,7 +100,7 @@ export function WasteLog({
       <div className="space-y-6">
         {canLog && (
         <Card className="p-5">
-          <h2 className="mb-4 font-semibold text-stone-900">Log waste</h2>
+          <h2 className="mb-4 flex items-center gap-1.5 font-semibold text-stone-900">Log waste <InfoTip id="stock.waste" /></h2>
           <form onSubmit={submit} className="space-y-4">
             <Field label="What">
               <select

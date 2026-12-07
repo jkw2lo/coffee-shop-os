@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import { KeyRound, Mail, Pencil, Plus, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { ROLES, type Role } from "@/db/schema";
@@ -18,7 +19,7 @@ export function TeamManager({ team, myId }: { team: TeamMember[]; myId: string }
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-sm text-stone-600">
           Everyone signs in with a PIN on the shop tablet. Owners, managers and bookkeepers can
-          also use email and a password from anywhere.
+          also use email and a password from anywhere. <InfoTip id="settings.team" />
         </p>
         <Button variant="primary" className="shrink-0" onClick={() => setEditing("new")}>
           <Plus className="size-4" /> Add person

@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { Settings2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -39,7 +40,7 @@ async function Inventory() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-stone-600">
           {tracked} items tracked
-          {areas.length > 0 && ` across ${areas.length} storage areas`}.
+          {areas.length > 0 && ` across ${areas.length} storage areas`}. <InfoTip id="stock.inventory" />
         </p>
         <div className="flex gap-2">
           {user.canManageStock && (

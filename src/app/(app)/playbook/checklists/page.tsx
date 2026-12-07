@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -16,7 +17,7 @@ export default async function ChecklistsPage() {
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-sm text-stone-600">
-          The checklists your team runs, and when each is due.
+          The checklists your team runs, and when each is due. <InfoTip id="playbook.checklists" />
         </p>
         {user.can.editPlaybook && (
           <LinkButton href="/playbook/checklists/new" variant="primary" className="shrink-0">

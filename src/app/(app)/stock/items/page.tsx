@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { CustomUnitsCard } from "@/components/stock/custom-units-card";
@@ -19,7 +20,7 @@ export default async function ItemsPage() {
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-sm text-stone-600">
           Ingredients, packaging and retail goods. Add a vendor price to cost the recipes
-          that use them.
+          that use them. <InfoTip id="stock.items" />
         </p>
         {user.canManageStock && (
           <LinkButton href="/stock/items/new" variant="primary" className="shrink-0">

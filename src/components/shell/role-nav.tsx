@@ -1,17 +1,21 @@
 import { MonitorPlay } from "lucide-react";
 import Link from "next/link";
+import { getFeatures } from "@/lib/feature-settings";
+import { playbookVisible, stockVisible } from "@/lib/features";
 import { getCurrentUser } from "@/lib/session";
 import { ActiveNavItems } from "./nav";
 import { NAV_ITEMS } from "./nav-config";
 
 /** Navigation showing only the sections the user's role can open. */
 export async function RoleNav({ variant }: { variant: "sidebar" | "tabs" }) {
-  const user = await getCurrentUser();
+  const [user, { on }] = await Promise.all([getCurrentUser(), getFeatures()]);
   const allowed = NAV_ITEMS.map((i) => i.href).filter(
     (href) =>
       (href !== "/recipes" || user.can.viewRecipes) &&
-      (href !== "/playbook" || user.can.viewPlaybook) &&
-      (href !== "/plan" || user.can.viewReports),
+      (href !== "/playbook" || (user.can.viewPlaybook && playbookVisible(on))) &&
+      (href !== "/stock" || stockVisible(on)) &&
+      (href !== "/plan" || (user.can.viewReports && on.sales)) &&
+      (href !== "/brand" || (user.can.manageBrand && on.brand)),
   );
   return <ActiveNavItems variant={variant} allowed={allowed} />;
 }

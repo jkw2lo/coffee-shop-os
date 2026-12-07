@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -48,7 +49,7 @@ export async function TodayChecklists({ compact = false }: { compact?: boolean }
     <div>
       {!compact && (
         <p className="mb-3 text-sm text-stone-600">
-          {formatShopDate(now.date)} · {doneCount} of {rows.length} done
+          {formatShopDate(now.date)} · {doneCount} of {rows.length} done <InfoTip id="playbook.today" />
         </p>
       )}
       <ul className={cn("grid gap-3", !compact && "md:grid-cols-2")}>

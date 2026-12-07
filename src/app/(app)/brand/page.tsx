@@ -1,0 +1,126 @@
+import { Plus, Sparkles } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { DesignArt } from "@/components/brand/design-art";
+import { Logo } from "@/components/brand/logo";
+import { InfoTip } from "@/components/info-tip";
+import { LinkButton } from "@/components/ui";
+import { DESIGN_KINDS } from "@/db/schema";
+import { createDesign } from "@/lib/brand/actions";
+import { DESIGN_INFO, defaultDesign } from "@/lib/brand/designs";
+import { FONT_LABELS } from "@/lib/brand/kit";
+import { designContext, getBrandKit, getDesigns, getMenuSource } from "@/lib/brand/queries";
+import { requireCapability } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Brand studio" };
+
+function ago(ms: number) {
+  return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+export default async function BrandStudioPage() {
+  const user = await requireCapability("manageBrand");
+  const { kit, saved } = await getBrandKit();
+  const [designs, menu] = await Promise.all([getDesigns(kit), getMenuSource()]);
+  const ctx = designContext(kit, user.name);
+
+  return (
+    <>
+      {!saved && (
+        <div className="mb-6 flex flex-col gap-3 rounded-xl bg-brand-50 p-4 ring-1 ring-brand-200 sm:flex-row sm:items-center">
+          <Sparkles className="hidden size-6 shrink-0 text-brand-700 sm:block" />
+          <p className="flex-1 text-sm text-stone-700">
+            <span className="font-semibold text-stone-900">Start with your brand kit.</span> Upload the logo you
+            have or make one, then pick colours and fonts. Everything below updates to match.
+          </p>
+          <LinkButton href="/brand/kit" variant="primary" size="sm">
+            Set up brand kit
+          </LinkButton>
+        </div>
+      )}
+
+      <Link
+        href="/brand/kit"
+        className="mb-8 flex flex-wrap items-center gap-5 rounded-xl bg-white p-4 ring-1 ring-stone-200 hover:ring-brand-300"
+      >
+        <Logo kit={kit} className="size-20 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-stone-900">{kit.name}</p>
+          {kit.tagline && <p className="text-sm text-stone-600">{kit.tagline}</p>}
+          <p className="mt-1 text-xs text-stone-500">
+            {FONT_LABELS[kit.headingFont].split(" (")[0]} + {FONT_LABELS[kit.bodyFont].split(" (")[0]}
+          </p>
+        </div>
+        <div className="flex gap-1.5">
+          {Object.values(kit.colors).map((c, i) => (
+            <span key={i} className="size-8 rounded-lg ring-1 ring-black/10" style={{ background: c }} />
+          ))}
+        </div>
+        <span className="text-sm font-medium text-brand-700">Edit kit →</span>
+      </Link>
+
+      <h2 className="mb-3 flex items-center gap-1.5 font-semibold text-stone-900">
+        Make something <InfoTip id="brand.designs" />
+      </h2>
+      <div className="mb-10 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {DESIGN_KINDS.map((kind) => (
+          <form key={kind} action={createDesign.bind(null, kind)}>
+            <button
+              type="submit"
+              className="group flex h-full w-full flex-col overflow-hidden rounded-xl bg-white text-left ring-1 ring-stone-200 hover:ring-brand-400"
+            >
+              <span className="flex aspect-square items-center justify-center overflow-hidden bg-stone-100 p-3">
+                <DesignArt
+                  kind={kind}
+                  kit={kit}
+                  data={defaultDesign(kind, ctx)}
+                  menu={menu}
+                  className="w-full overflow-hidden rounded-md shadow-sm [&>svg]:block [&>svg]:h-auto [&>svg]:max-h-full [&>svg]:w-full"
+                />
+              </span>
+              <span className="flex flex-1 flex-col p-3">
+                <span className="flex items-center gap-1 font-medium text-stone-900">
+                  <Plus className="size-4 text-brand-700" /> {DESIGN_INFO[kind].label}
+                </span>
+                <span className="mt-0.5 text-xs text-stone-500">{DESIGN_INFO[kind].blurb}</span>
+              </span>
+            </button>
+          </form>
+        ))}
+      </div>
+
+      <h2 className="mb-3 font-semibold text-stone-900">Your designs</h2>
+      {designs.length === 0 ? (
+        <p className="rounded-xl bg-white p-6 text-sm text-stone-500 ring-1 ring-stone-200">
+          Nothing yet. Pick something above to start; it opens with your kit already applied.
+        </p>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+          {designs.map((d) => (
+            <Link
+              key={d.id}
+              href={`/brand/designs/${d.id}`}
+              className="flex flex-col overflow-hidden rounded-xl bg-white ring-1 ring-stone-200 hover:ring-brand-400"
+            >
+              <span className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-stone-100 p-3">
+                <DesignArt
+                  kind={d.kind}
+                  kit={kit}
+                  data={d.data}
+                  menu={menu}
+                  className="flex h-full w-full items-center justify-center [&>svg]:block [&>svg]:max-h-full [&>svg]:max-w-full [&>svg]:rounded-md [&>svg]:shadow-sm"
+                />
+              </span>
+              <span className="p-3">
+                <span className="block truncate font-medium text-stone-900">{d.name}</span>
+                <span className="text-xs text-stone-500">
+                  {DESIGN_INFO[d.kind].label} · {ago(d.updatedAt)}
+                </span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

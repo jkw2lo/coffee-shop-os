@@ -802,3 +802,35 @@ export const trainingProgress = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.assignmentId, t.stepId] })],
 );
+
+/** Small shop-wide settings, e.g. which setup guide steps were skipped. */
+export const appSettings = sqliteTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value", { mode: "json" }).notNull(),
+});
+
+export const BRAND_FILE_KINDS = ["logo", "photo", "artwork", "print", "other"] as const;
+export type BrandFileKind = (typeof BRAND_FILE_KINDS)[number];
+
+/** Logos, photos and print-ready artwork the shop already has. */
+export const brandFiles = sqliteTable("brand_files", {
+  id: id(),
+  name: text("name").notNull(),
+  /** Upload name in data/uploads. */
+  file: text("file").notNull(),
+  kind: text("kind", { enum: BRAND_FILE_KINDS }).notNull().default("other"),
+  notes: text("notes").notNull().default(""),
+  ...timestamps,
+});
+
+export const DESIGN_KINDS = ["cup", "bag", "napkin", "card", "menu", "promo"] as const;
+export type DesignKind = (typeof DESIGN_KINDS)[number];
+
+/** A design made in the brand studio. `data` holds the template's options. */
+export const brandDesigns = sqliteTable("brand_designs", {
+  id: id(),
+  kind: text("kind", { enum: DESIGN_KINDS }).notNull(),
+  name: text("name").notNull(),
+  data: text("data", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+  ...timestamps,
+});

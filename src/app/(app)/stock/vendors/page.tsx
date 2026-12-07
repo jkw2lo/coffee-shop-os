@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { Clock, Mail, Phone, Plus, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -17,7 +18,7 @@ export default async function VendorsPage() {
     <>
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-sm text-stone-600">
-          Who you buy from, how to reach them, and when to order.
+          Who you buy from, how to reach them, and when to order. <InfoTip id="stock.vendors" />
         </p>
         {user.canManageStock && (
           <LinkButton href="/stock/vendors/new" variant="primary" className="shrink-0">

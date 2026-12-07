@@ -9,6 +9,7 @@ export async function UserMenu({ variant }: { variant: "sidebar" | "header" }) {
       name={user.name}
       role={user.role}
       canOpenSettings={user.can.manageSettings || user.can.manageTeam}
+      canSetUp={user.can.editRecipes}
     />
   );
 }

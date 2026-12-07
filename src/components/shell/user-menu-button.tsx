@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Settings, UsersRound } from "lucide-react";
+import { LogOut, Rocket, Settings, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Role } from "@/db/schema";
@@ -22,11 +22,13 @@ export function UserMenuButton({
   name,
   role,
   canOpenSettings,
+  canSetUp,
 }: {
   variant: "sidebar" | "header";
   name: string;
   role: Role;
   canOpenSettings: boolean;
+  canSetUp: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -85,6 +87,16 @@ export function UserMenuButton({
             <p className="font-medium text-stone-900">{name}</p>
             <p className="text-xs text-stone-500">{ROLE_LABELS[role]}</p>
           </div>
+          {canSetUp && (
+            <Link
+              role="menuitem"
+              href="/start"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 px-3 py-2 text-stone-700 hover:bg-stone-50"
+            >
+              <Rocket className="size-4" /> Getting started
+            </Link>
+          )}
           {canOpenSettings && (
             <>
               <Link

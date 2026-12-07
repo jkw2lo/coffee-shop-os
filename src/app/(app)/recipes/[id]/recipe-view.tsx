@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import {
   Archive,
   ArchiveRestore,
@@ -363,7 +364,7 @@ function AllergenPanel({ allergens }: { allergens: string[] }) {
   }
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl bg-red-50/70 px-4 py-3 ring-1 ring-red-100">
-      <span className="text-sm font-semibold text-red-800">Contains</span>
+      <span className="flex items-center gap-1 text-sm font-semibold text-red-800">Contains <InfoTip id="recipe.allergens" /></span>
       {allergens.map((a) => (
         <Badge key={a} tone="red" className="bg-white">
           {a}
@@ -535,7 +536,8 @@ function CostCard({
   return (
     <Card className="p-4 print:hidden">
       <h2 className="mb-2 flex items-baseline justify-between text-sm font-semibold text-stone-900">
-        Cost{sizeName && <span className="font-normal text-stone-500">{sizeName}</span>}
+        <span className="flex items-center gap-1">Cost <InfoTip id="recipe.cost" /></span>
+        {sizeName && <span className="font-normal text-stone-500">{sizeName}</span>}
       </h2>
       <dl className="divide-y divide-stone-100 text-sm">
         {(isBatch || cost.servings > 1 || scale !== 1) && (

@@ -114,18 +114,22 @@ export function PageHeader({
   description,
   actions,
   eyebrow,
+  info,
 }: {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   eyebrow?: ReactNode;
+  /** An (i) explaining the page, e.g. <InfoTip id="recipes" />. */
+  info?: ReactNode;
 }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <div className="mb-1 text-sm text-stone-500">{eyebrow}</div>}
-        <h1 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
+        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
           {title}
+          {info}
         </h1>
         {description && (
           <p className="mt-1 max-w-2xl text-stone-600">{description}</p>

@@ -26,6 +26,7 @@ const RULES = {
   doMaintenance: ["owner", "manager", "lead", "staff"],
   manageCompliance: ["owner", "manager"],
   manageTraining: ["owner", "manager"],
+  manageBrand: ["owner", "manager"],
   manageTeam: ["owner"],
   manageSettings: ["owner"],
 } satisfies Record<string, Role[]>;

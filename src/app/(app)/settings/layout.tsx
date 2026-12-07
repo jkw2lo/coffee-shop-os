@@ -6,10 +6,11 @@ export default async function SettingsLayout({ children }: LayoutProps<"/setting
   return (
     <SectionLayout
       title="Settings"
-      description="Your shop's details and who can sign in."
+      description="Your shop's details, who can sign in, and which features you use."
       tabs={[
         { href: "/settings", label: "Shop", exact: true },
         { href: "/settings/team", label: "Team" },
+        { href: "/settings/features", label: "Features" },
       ]}
     >
       {children}

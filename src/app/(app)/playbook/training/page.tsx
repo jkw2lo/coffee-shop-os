@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { ChevronRight, Grid3x3, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -24,7 +25,7 @@ export default async function TrainingPage() {
   return (
     <div className="space-y-8">
       <section>
-        <h2 className="mb-3 font-semibold text-stone-900">My training</h2>
+        <h2 className="mb-3 flex items-center gap-1.5 font-semibold text-stone-900">My training <InfoTip id="playbook.training" /></h2>
         {mine.length === 0 ? (
           <p className="text-sm text-stone-500">Nothing assigned to you right now.</p>
         ) : (

@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import { Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Button, Card, cn, inputClass } from "@/components/ui";
@@ -39,7 +40,7 @@ export function CustomUnitsCard({
 
   return (
     <Card className="p-5">
-      <h2 className="font-semibold text-stone-900">Recipe units</h2>
+      <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Recipe units <InfoTip id="stock.units" /></h2>
       <p className="mb-4 text-sm text-stone-500">
         Units your recipes use that aren&apos;t standard measures. Costing uses these to
         turn &quot;2 pumps&quot; into millilitres.

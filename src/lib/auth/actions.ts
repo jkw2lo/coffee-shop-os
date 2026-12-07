@@ -2,6 +2,7 @@
 
 import { eq, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { setSetting } from "@/lib/setup/progress";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
@@ -125,6 +126,8 @@ export async function setupOwner(raw: unknown): Promise<ActionResult> {
     await db.insert(locations).values({ name: s.shopName, timezone: s.timezone });
   }
   updateTag(LOCATIONS_TAG);
+  // They just chose the name and timezone, so that setup step is done.
+  await setSetting("setup.shopConfirmed", true);
   await createSession(owner.id, "password");
-  redirect("/");
+  redirect("/start");
 }

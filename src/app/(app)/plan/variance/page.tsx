@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Card, cn, EmptyState, LinkButton } from "@/components/ui";
@@ -40,7 +41,7 @@ export default async function VariancePage({ searchParams }: PageProps<"/plan/va
       <p className="max-w-3xl text-sm text-stone-600">
         For each item counted both times: opening count + deliveries − waste − what sales
         should have used = what should be on the shelf. The difference from the closing count
-        is variance: over-pouring, unlogged waste, miscounts or theft.
+        is variance: over-pouring, unlogged waste, miscounts or theft. <InfoTip id="plan.variance" />
       </p>
 
       <form className="flex flex-wrap items-end gap-3" method="get">

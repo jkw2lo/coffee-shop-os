@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { ArrowRight, BookOpen, MonitorPlay, Plus } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -5,9 +6,11 @@ import { TodayChecklists } from "@/components/playbook/today-checklists";
 import { TodayLowStock, TodayOrders } from "@/components/today-stock";
 import { TodayUpkeep } from "@/components/equipment/today-upkeep";
 import { TodayReads } from "@/components/training/today-reads";
+import { SetupBanner } from "@/components/setup/setup-banner";
 import { Badge, Card, PageHeader, Skeleton } from "@/components/ui";
 import { RECIPE_TYPE_LABELS } from "@/lib/recipes/constants";
 import { getRecipeList } from "@/lib/recipes/queries";
+import { getFeatures } from "@/lib/feature-settings";
 import { getCurrentUser } from "@/lib/session";
 
 function shortDate(ms: number) {
@@ -15,15 +18,16 @@ function shortDate(ms: number) {
 }
 
 export default async function TodayPage({ searchParams }: PageProps<"/">) {
-  const [user, { denied }] = await Promise.all([getCurrentUser(), searchParams]);
+  const [user, { denied }, { on }] = await Promise.all([getCurrentUser(), searchParams, getFeatures()]);
   const recipes = user.can.viewRecipes ? await getRecipeList() : [];
   const active = recipes.filter((r) => r.status !== "archived");
   const recent = [...active].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 5);
   const drafts = active.filter((r) => r.status === "draft").length;
+  const sideColumn = on.inventory || (user.can.viewPlaybook && on.upkeep);
 
   return (
     <>
-      <PageHeader title="Today" description={`Hi ${user.name.split(" ")[0]}. Here's what needs doing now.`} />
+      <PageHeader title="Today" info={<InfoTip id="today" />} description={`Hi ${user.name.split(" ")[0]}. Here's what needs doing now.`} />
 
       {denied && (
         <p className="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
@@ -31,14 +35,20 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         </p>
       )}
 
+      {user.can.editRecipes && (
+        <Suspense fallback={null}>
+          <SetupBanner />
+        </Suspense>
+      )}
+
       <Suspense fallback={null}>
         <TodayReads />
       </Suspense>
 
-      {user.can.viewPlaybook && (
+      {user.can.viewPlaybook && on.checklists && (
       <section className="mb-8">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-semibold text-stone-900">Checklists</h2>
+          <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Checklists <InfoTip id="today.checklists" /></h2>
           <Link
             href="/playbook"
             className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-900"
@@ -101,7 +111,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-5">
         {user.can.viewRecipes && (
-        <section className="lg:col-span-3">
+        <section className={sideColumn ? "lg:col-span-3" : "lg:col-span-5"}>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold text-stone-900">Recently updated recipes</h2>
             <Link
@@ -138,10 +148,12 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         </section>
         )}
 
+        {sideColumn && (
         <section className="space-y-6 lg:col-span-2">
+          {on.inventory && (
           <div>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-semibold text-stone-900">Orders due</h2>
+              <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Orders due <InfoTip id="today.orders" /></h2>
               <Link
                 href="/stock/orders"
                 className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-900"
@@ -153,10 +165,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
               <TodayOrders />
             </Suspense>
           </div>
-          {user.can.viewPlaybook && (
+          )}
+          {user.can.viewPlaybook && on.upkeep && (
             <div>
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-semibold text-stone-900">Maintenance & renewals</h2>
+                <h2 className="flex items-center gap-1.5 font-semibold text-stone-900">Maintenance & renewals <InfoTip id="today.upkeep" /></h2>
                 <Link
                   href="/playbook/equipment"
                   className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-900"
@@ -169,13 +182,16 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
               </Suspense>
             </div>
           )}
+          {on.inventory && (
           <div>
-            <h2 className="mb-3 font-semibold text-stone-900">Low stock</h2>
+            <h2 className="mb-3 flex items-center gap-1.5 font-semibold text-stone-900">Low stock <InfoTip id="today.lowStock" /></h2>
             <Suspense fallback={<Skeleton className="h-32" />}>
               <TodayLowStock />
             </Suspense>
           </div>
+          )}
         </section>
+        )}
       </div>
     </>
   );

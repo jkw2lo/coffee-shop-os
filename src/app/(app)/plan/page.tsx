@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/info-tip";
 import { AlertTriangle, ArrowRight, FileUp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -37,7 +38,7 @@ export default async function PlanOverviewPage({ searchParams }: PageProps<"/pla
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-stone-600">
-          {formatShopDate(from)} to {formatShopDate(today, { year: true })}
+          {formatShopDate(from)} to {formatShopDate(today, { year: true })} <InfoTip id="plan.overview" />
         </p>
         <div className="flex gap-1 rounded-lg bg-stone-200/60 p-1">
           {RANGES.map((d) => (

@@ -7,8 +7,35 @@ Product spec: https://claude.ai/artifact/A6j5pTLNY9Ss5jWSctWfqM
 
 ## What's built
 
-- **App shell** — sidebar on tablets and laptops, bottom tabs on phones, five sections
-  (Today, Recipes, Playbook, Stock, Plan). Unbuilt sections show their planned scope.
+- **App shell** — sidebar on tablets and laptops, bottom tabs on phones, six sections
+  (Today, Recipes, Playbook, Stock, Plan, Brand). Unbuilt sections show their planned scope.
+- **Info tips** — a small (i) beside each section and feature explains what it's for, on
+  hover, focus or tap. All the wording lives in `src/lib/help.ts`.
+- **Feature modes** (Settings → Features) — the owner picks Essentials (recipes, bar mode
+  and daily checklists), Operations (adds procedures, training, equipment, vendors, costing,
+  inventory and ordering) or Everything (adds sales reports and the brand studio), then
+  switches single features on or off. Switched-off features leave the menus, tabs, Today and
+  the setup guide; their pages say they're off, and no data is deleted. Shops that never
+  choose keep everything on.
+- **Getting started** (`/start`) — a setup guide for owners and managers. Steps tick
+  themselves off from real data (team, recipes, checklists, vendors and prices, order days,
+  pars and a first count, plus optional equipment and sales); any step can be skipped. A
+  banner on Today shows progress until setup is done or hidden, and new shops land here
+  after creating the owner account.
+- **Starter recipes** (`/start/recipes`) — pick from about 20 common café recipes with
+  typical amounts, sizes, prices and steps. Sub-recipes they need (espresso, syrups, cold
+  brew) and missing ingredients are added automatically; anything already there is skipped.
+- **Recipe spreadsheet import** (`/start/recipes/import`) — one row per ingredient per
+  size, saved as CSV from Excel, Numbers or Google Sheets. A template to download, a
+  preview with row-numbered problems, and recipes in the file can be used as ingredients.
+- **Starter checklists** (`/start/checklists`) — opening, mid-day, closing and weekly deep
+  clean, ready to edit.
+- **Brand studio** (`/brand`, owners and managers) — a brand kit (upload a logo or make
+  one from five styles and coffee icons, five colours with palettes, heading and body
+  fonts, contact details, brand voice), a files library for logos, photos and artwork,
+  and designs for cups, takeaway bags, napkins, business cards (front and back), menu
+  boards (drinks and prices pulled from recipes) and promo posters or square posts. Every
+  design downloads as PNG or SVG with fonts embedded, or prints.
 - **Recipes** — drinks, food and batch recipes with:
   - sizes (12 oz hot, 16 oz iced…) with amounts per size
   - sub-recipes (syrups, cold brew, espresso) nested to any depth, with loop protection
@@ -137,6 +164,10 @@ src/lib/usage.ts      sales → ingredient usage, variance (tested)
 src/lib/reports/      sales report and variance report
 src/lib/units.ts      unit conversion (standard + shop-defined units)
 src/lib/costing.ts    pure recipe costing, tested in costing.test.ts
+src/lib/features.ts   feature list, modes, and which feature each path needs (tested)
+src/lib/setup/        setup guide progress, starter recipes and checklists, CSV recipe import
+src/lib/brand/        brand kit, design options, menu board layout, queries and actions
+src/components/brand/ logo maker, design artwork (SVG), editors, PNG/SVG export
 src/lib/auth/         sessions, PIN/password hashing, role permissions, sign-in actions
 src/lib/session.ts    getCurrentUser / requireCapability for pages and actions
 src/proxy.ts          redirects signed-out visitors to /login
@@ -147,5 +178,7 @@ scripts/seed.ts       starter data
 
 - Invoice capture: prices are entered by hand; receiving doesn't update prices yet.
 - Live POS connection: sales come in by CSV export for now.
-- Photos and video on recipes and steps.
+- Video on recipes and steps.
+- Brand files take PNG, JPEG and WebP only; PDF, SVG and AI files need a PNG copy.
+- Cup and bag designs are mockups. Printers fit the art to their own templates.
 - Offline support.

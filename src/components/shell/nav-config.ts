@@ -3,6 +3,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   Package,
+  Palette,
   Sun,
   type LucideIcon,
 } from "lucide-react";
@@ -40,6 +41,12 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Plan",
     icon: CalendarDays,
     description: "Forecast, schedule, marketing, reports",
+  },
+  {
+    href: "/brand",
+    label: "Brand",
+    icon: Palette,
+    description: "Logo, colours, cups, bags, menus and signs",
   },
 ];
 
