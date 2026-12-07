@@ -36,11 +36,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        {/* Apply the person's colour theme and text size before anything is drawn. */}
-        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
-      </head>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        {/* Applies the person's colour theme and text size before anything is drawn.
+            It sits in <body>, not <head>, because browser extensions inject their own
+            scripts into <head> and React would mistake one for this. */}
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
+        {children}
+      </body>
     </html>
   );
 }

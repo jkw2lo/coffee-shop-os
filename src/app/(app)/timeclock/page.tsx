@@ -49,7 +49,7 @@ export default async function TimeClockPage({ searchParams }: PageProps<"/timecl
       />
 
       <div className="mb-6">
-        <ClockButtons shift={open} compact />
+        <ClockButtons shift={open} renderedAt={now} compact />
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">

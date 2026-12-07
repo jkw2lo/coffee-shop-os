@@ -10,14 +10,28 @@ import { clockIn, clockOut, endBreak, startBreak } from "@/lib/timeclock/actions
 import { formatDuration, shiftStatus, workedMinutes, type Shift } from "@/lib/timeclock/hours";
 
 /** Clock in, take a break and clock out, with the time worked so far. */
-export function ClockButtons({ shift, compact = false }: { shift: Shift | null; compact?: boolean }) {
+export function ClockButtons({
+  shift,
+  renderedAt,
+  compact = false,
+}: {
+  shift: Shift | null;
+  /** The server's clock when the page was made, so the first render matches it. */
+  renderedAt: number;
+  compact?: boolean;
+}) {
   const t = useT();
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(renderedAt);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
+    // Catch up right after the page loads, then tick every 30 seconds.
+    const first = setTimeout(() => setNow(Date.now()), 0);
     const id = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, []);
   const status = shiftStatus(shift, now);
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>) =>
