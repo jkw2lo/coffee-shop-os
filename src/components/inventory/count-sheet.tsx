@@ -233,7 +233,9 @@ function CountRow({
         <input
           key={`${row.itemId}-${line?.countedAt ?? 0}`}
           aria-label={t("{name} count", { name: row.name })}
+          data-count
           inputMode="decimal"
+          enterKeyHint="next"
           disabled={disabled}
           defaultValue={line?.quantity ?? ""}
           placeholder={previous ? formatNumber(previous.quantity) : "0"}
@@ -243,7 +245,14 @@ function CountRow({
             if (q !== null && (!Number.isFinite(q) || q < 0)) return;
             if (q !== (line?.quantity ?? null)) onSave(q);
           }}
-          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter") return;
+            // Jump to the next item so a whole shelf can be counted from the keyboard.
+            const all = [...document.querySelectorAll<HTMLInputElement>("input[data-count]:not(:disabled)")];
+            const next = all[all.indexOf(e.currentTarget) + 1];
+            if (next) next.focus();
+            else e.currentTarget.blur();
+          }}
           className={cn(
             inputClass,
             "h-11 w-20! text-center text-lg font-semibold tabular-nums placeholder:font-normal placeholder:text-stone-300",

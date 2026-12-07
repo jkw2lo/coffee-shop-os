@@ -168,6 +168,22 @@ export const HELP = {
     title: "Data & exports",
     body: "Every table the app keeps, ready to view, download as a spreadsheet, or print. Your data is yours to take anywhere.",
   },
+  timeclock: {
+    title: "Time clock",
+    body: "Clock in when you start, take breaks, and clock out when you leave. Managers see weekly hours and can fix a missed punch, with a note saying why.",
+  },
+  appearance: {
+    title: "Appearance",
+    body: "Pick your own colours and text size, and meet the shop mascot. Owners and managers choose what the mascot looks like.",
+  },
+  menus: {
+    title: "Menus",
+    body: "Menus decide what's on offer. An all-day menu stays on; seasonal menus switch on and off by date. Each item can have a customer-facing name that's different from the recipe name staff see.",
+  },
+  assistant: {
+    title: "AI helper",
+    body: "Optional. With an Anthropic API key, Claude can search the web for trending drinks and read your records for patterns the regular alerts miss. Without a key, copy the prompt into Claude yourself. Nothing else in the app depends on it.",
+  },
   setup: {
     title: "Getting started",
     body: "A short guide to setting up the app. Each step explains what to do and why, and ticks itself off when it's done.",

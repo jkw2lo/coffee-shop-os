@@ -9,6 +9,7 @@ export const FEATURE_IDS = [
   "procedures",
   "training",
   "upkeep",
+  "timeclock",
   "vendors",
   "inventory",
   "sales",
@@ -36,6 +37,11 @@ export const FEATURES: Record<FeatureId, { label: string; description: string; w
     label: "Equipment & permits",
     description: "Maintenance schedules, warranties, and renewal reminders for permits and licences.",
     where: "Playbook → Equipment, Compliance",
+  },
+  timeclock: {
+    label: "Time clock",
+    description: "Staff clock in and out on the tablet; managers get weekly timesheets to check payroll against.",
+    where: "Today, Time clock",
   },
   vendors: {
     label: "Vendors & recipe costs",
@@ -74,7 +80,7 @@ export const MODES: Record<ModeId, { label: string; tagline: string; forWho: str
     label: "Operations",
     tagline: "Run the shop day to day",
     forWho: "Add procedures, training, equipment, vendors, costing, inventory and ordering.",
-    features: ["checklists", "procedures", "training", "upkeep", "vendors", "inventory"],
+    features: ["checklists", "procedures", "training", "upkeep", "timeclock", "vendors", "inventory"],
   },
   everything: {
     label: "Everything",
@@ -119,6 +125,7 @@ export function featuresForPath(path: string): FeatureId[] | null {
     [/^\/stock\/(inventory|orders|waste)(\/|$)/, ["inventory"]],
     [/^\/plan(\/|$)/, ["sales"]],
     [/^\/brand(\/|$)/, ["brand"]],
+    [/^\/timeclock(\/|$)/, ["timeclock"]],
   ];
   return rules.find(([re]) => re.test(path))?.[1] ?? null;
 }
@@ -138,6 +145,7 @@ export const GRADUAL_PATH: FeatureId[] = [
   "checklists",
   "procedures",
   "training",
+  "timeclock",
   "vendors",
   "inventory",
   "upkeep",
@@ -150,6 +158,7 @@ export const MILESTONES: Record<FeatureId, { label: string; target: number }> = 
   checklists: { label: "Add {target} recipes", target: 5 },
   procedures: { label: "Complete checklists on {target} days", target: 5 },
   training: { label: "Write {target} procedures", target: 3 },
+  timeclock: { label: "Add {target} people to the team", target: 3 },
   vendors: { label: "Add {target} recipes", target: 10 },
   inventory: { label: "Enter {target} vendor prices", target: 5 },
   upkeep: { label: "Finish a stock count", target: 1 },

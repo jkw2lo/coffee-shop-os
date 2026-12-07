@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import {
@@ -256,11 +256,29 @@ export async function getRunSummaries(opts: {
 export async function getRun(id: string): Promise<RunDetail | null> {
   const run = await db.query.checklistRuns.findFirst({ where: eq(checklistRuns.id, id) });
   if (!run) return null;
-  const [[checklist], results] = await Promise.all([
+  const [[checklist], results, history] = await Promise.all([
     loadChecklists(eq(checklists.id, run.checklistId)),
     db.select().from(checklistResults).where(eq(checklistResults.runId, id)),
+    // Earlier runs of the same checklist, newest first, for quick fills.
+    db
+      .select({ itemId: checklistResults.itemId, value: checklistResults.value, note: checklistResults.note })
+      .from(checklistResults)
+      .innerJoin(checklistRuns, eq(checklistRuns.id, checklistResults.runId))
+      .where(and(eq(checklistRuns.checklistId, run.checklistId), lt(checklistRuns.date, run.date)))
+      .orderBy(desc(checklistRuns.date))
+      .limit(400),
   ]);
   if (!checklist) return null;
+  const lastValues: Record<string, number> = {};
+  const pastNotes: Record<string, string[]> = {};
+  for (const h of history) {
+    if (h.value !== null && !(h.itemId in lastValues)) lastValues[h.itemId] = h.value;
+    const note = h.note.trim();
+    if (note) {
+      const list = (pastNotes[h.itemId] ??= []);
+      if (!list.includes(note) && list.length < 3) list.push(note);
+    }
+  }
   return {
     id: run.id,
     date: run.date,
@@ -269,6 +287,8 @@ export async function getRun(id: string): Promise<RunDetail | null> {
     completedBy: run.completedBy,
     checklist,
     results: Object.fromEntries(results.map((r) => [r.itemId, toResult(r)])),
+    lastValues,
+    pastNotes,
   };
 }
 

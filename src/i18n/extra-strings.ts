@@ -25,4 +25,15 @@ export const extraStrings: string[] = [
   "cancelled",
   "in progress",
   "done",
+  // Quick picks for out-of-range readings (run view)
+  "Moved items to another fridge",
+  "Adjusted the thermostat",
+  "Re-checked 30 minutes later",
+  "Called for service",
+  "Remade the sanitizer",
+  // Short-line reasons when receiving an order
+  "Out of stock",
+  "Back-ordered",
+  "Damaged",
+  "Credit promised",
 ];

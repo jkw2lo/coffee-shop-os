@@ -511,6 +511,20 @@ function ReceiveForm({
                   className={cn(inputClass, "basis-full sm:ml-auto sm:basis-80")}
                 />
               )}
+              {short && (
+                <div className="flex basis-full flex-wrap gap-1.5 sm:justify-end">
+                  {["Out of stock", "Back-ordered", "Damaged", "Credit promised"].map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setNotes({ ...notes, [l.id]: t(r) })}
+                      className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-red-900 ring-1 ring-red-200 hover:bg-red-50 touch:py-2"
+                    >
+                      {t(r)}
+                    </button>
+                  ))}
+                </div>
+              )}
             </li>
           );
         })}

@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
-import { appSettings, BRAND_FILE_KINDS, brandDesigns, brandFiles, DESIGN_KINDS, type DesignKind } from "@/db/schema";
+import { appSettings, BRAND_FILE_KINDS, brandDesigns, brandFiles, DESIGN_KINDS, menus, type DesignKind } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { DESIGN_INFO, defaultDesign, designSchemas } from "./designs";
 import { brandKitSchema } from "./kit";
@@ -44,6 +44,18 @@ export async function createDesign(kind: DesignKind) {
       data: defaultDesign(kind, designContext(kit, user.name)) as Record<string, unknown>,
     })
     .returning({ id: brandDesigns.id });
+  redirect(`/brand/designs/${row.id}`);
+}
+
+/** A menu board design that shows one menu, made from the menu's page. */
+export async function createMenuBoardFor(menuId: string) {
+  const user = await canManage();
+  if (!user) redirect("/recipes/menus");
+  const { kit } = await getBrandKit();
+  const menu = await db.query.menus.findFirst({ where: eq(menus.id, menuId) });
+  if (!menu) redirect("/recipes/menus");
+  const data = { ...(defaultDesign("menu", designContext(kit, user.name)) as Record<string, unknown>), title: menu.name, source: menuId };
+  const [row] = await db.insert(brandDesigns).values({ kind: "menu", name: menu.name, data }).returning({ id: brandDesigns.id });
   redirect(`/brand/designs/${row.id}`);
 }
 

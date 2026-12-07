@@ -3,10 +3,17 @@ import { X } from "lucide-react";
 import Link from "next/link";
 import { barOrder } from "@/lib/recipes/order";
 import { getRecipeList } from "@/lib/recipes/queries";
+import { connection } from "next/server";
+import { getLiveMenuRecipes } from "@/lib/menus/queries";
+import { getMainLocation } from "@/lib/shop";
+import { nowMs, shopDate } from "@/lib/timeclock/hours";
 import { BarIndex } from "./bar-index";
 
 export default async function BarPage() {
-  const recipes = barOrder(await getRecipeList());
+  await connection();
+  const [list, shop] = await Promise.all([getRecipeList(), getMainLocation()]);
+  const recipes = barOrder(list);
+  const onMenu = Object.fromEntries(await getLiveMenuRecipes(shopDate(nowMs(), shop.timezone)));
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8">
       <header className="mb-6 flex items-center justify-between gap-4">
@@ -17,7 +24,7 @@ export default async function BarPage() {
         >
           <X className="size-5" />{" "}<Tr text={"Exit"} /></Link>
       </header>
-      <BarIndex recipes={recipes} />
+      <BarIndex recipes={recipes} onMenu={onMenu} />
     </div>
   );
 }

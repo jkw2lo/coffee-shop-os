@@ -1,6 +1,6 @@
 "use client";
 
-import { Compass, Database, LogOut, Rocket, Settings, UsersRound } from "lucide-react";
+import { Compass, Database, LogOut, Palette, Rocket, Settings, Sparkles, Timer, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Role } from "@/db/schema";
@@ -104,12 +104,38 @@ export function UserMenuButton({
           )}
           <Link
             role="menuitem"
+            href="/timeclock"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 px-3 py-2 text-stone-700 hover:bg-stone-50"
+          >
+            <Timer className="size-4" /> {t("Time clock")}
+          </Link>
+          <Link
+            role="menuitem"
+            href="/appearance"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 px-3 py-2 text-stone-700 hover:bg-stone-50"
+          >
+            <Palette className="size-4" /> {t("Appearance")}
+          </Link>
+          <Link
+            role="menuitem"
             href="/welcome"
             onClick={() => setOpen(false)}
             className="flex items-center gap-2 px-3 py-2 text-stone-700 hover:bg-stone-50"
           >
             <Compass className="size-4" /> {t("Tour of the app")}
           </Link>
+          {canSetUp && (
+            <Link
+              role="menuitem"
+              href="/assistant"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 px-3 py-2 text-stone-700 hover:bg-stone-50"
+            >
+              <Sparkles className="size-4" /> {t("AI helper")}
+            </Link>
+          )}
           {canSeeData && (
             <Link
               role="menuitem"

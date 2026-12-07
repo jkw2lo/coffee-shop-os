@@ -13,6 +13,7 @@ export default async function SettingsLayout({ children }: LayoutProps<"/setting
         { href: "/settings", label: "Shop", exact: true },
         { href: "/settings/team", label: "Team" },
         { href: "/settings/features", label: "Features" },
+        { href: "/settings/ai", label: "AI helper" },
       ]}
     >
       {children}

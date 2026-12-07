@@ -11,13 +11,22 @@ import { getOrderSchedule } from "@/lib/ordering/queries";
 import { shopNow } from "@/lib/playbook/time";
 import { getMainLocation } from "@/lib/shop";
 import { getCurrentUser } from "@/lib/session";
+import { InfoTip } from "@/components/info-tip";
+import { TodaySection } from "@/components/today/today-section";
 
 /** Vendors to order from today. */
 export async function TodayOrders() {
   await connection();
   const loc = await getMainLocation();
   const [rows, user] = await Promise.all([getOrderSchedule(loc.id, shopNow(loc.timezone)), getCurrentUser()]);
-  return <OrderSchedule rows={rows} compact canDraft={user.can.draftOrders} />;
+  // Only vendors that need something today; the full schedule lives under Stock.
+  const due = rows.filter((r) => r.isToday || r.missedToday || r.openOrder?.status === "draft");
+  if (due.length === 0) return null;
+  return (
+    <TodaySection id="orders" title={<Tr text={"Orders due"} />} info={<InfoTip id="today.orders" />} link={{ href: "/stock/orders", label: <Tr text={"Orders"} /> }}>
+      <OrderSchedule rows={due} compact canDraft={user.can.draftOrders} />
+    </TodaySection>
+  );
 }
 
 /** Items below par or out, worst first. */
@@ -34,10 +43,9 @@ export async function TodayLowStock() {
       (a.onHandBase ?? 0) / ((a.parLevel ?? 1) * a.countFactor) -
         (b.onHandBase ?? 0) / ((b.parLevel ?? 1) * b.countFactor),
   );
-  if (rows.length === 0) {
-    return <Card className="p-4 text-sm text-stone-500"><Tr text={"Everything counted is at or above par."} /></Card>;
-  }
+  if (rows.length === 0) return null;
   return (
+    <TodaySection id="stock" title={<Tr text={"Low stock"} />} info={<InfoTip id="today.lowStock" />}>
     <Card className="divide-y divide-stone-100">
       {rows.slice(0, 6).map((r) => (
         <div key={r.itemId} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
@@ -57,5 +65,6 @@ export async function TodayLowStock() {
         <ArrowRight className="size-4" />
       </Link>
     </Card>
+    </TodaySection>
   );
 }

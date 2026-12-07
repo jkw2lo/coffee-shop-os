@@ -49,6 +49,8 @@ export const designSchemas = {
     hidden: z.array(z.string()).max(500),
     footer: short(120),
     showDescriptions: z.boolean(),
+    /** "all" = every priced recipe, "live" = menus on today, or a menu id. */
+    source: short(40),
   }),
   promo: z.object({
     format: z.enum(["poster", "square"]),
@@ -159,6 +161,7 @@ export function defaultDesign(kind: DesignKind, ctx: { tagline: string; website:
         hidden: [],
         footer: "Oat, almond and soy milk available. Ask us about allergens.",
         showDescriptions: false,
+        source: "all",
       };
     case "promo":
       return {

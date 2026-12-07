@@ -12,7 +12,7 @@ export async function TodayReads() {
   const pending = await getPendingReads(user);
   if (!pending.length) return null;
   return (
-    <section className="mb-8">
+    <section id="reads" className="mb-8 scroll-mt-20">
       <h2 className="mb-3 flex items-center gap-2 font-semibold text-stone-900">
         <BellRing className="size-4 text-sky-700" />{" "}<Tr text={"Changes to read ({length})"} vars={{ length: pending.length }} />{" "}<InfoTip id="today.reads" />
       </h2>

@@ -66,8 +66,33 @@ Product spec: https://claude.ai/artifact/A6j5pTLNY9Ss5jWSctWfqM
   - version history with a "what changed" note on every save
   - draft / published / archived, duplicate, print
   - an editor with inline "add new item"
+- **Menus** (`/recipes/menus`) — an all-day menu plus seasonal ones (spring, summer, fall,
+  winter, special) that go live and end by date. Each item can have a board name and
+  description for customers (staff still see the recipe name), a section, a featured star
+  and a sold-out switch shift leads can flip. Seasonal ideas (pumpkin spice, peppermint
+  mocha, gingerbread, lavender honey, brown sugar shaken espresso, espresso tonic…) add the
+  recipe and its syrup in one tap. Menu boards can follow every recipe, whatever is on
+  now, or one menu. Recipes and bar mode show what's on the menu and what's sold out.
 - **Bar mode** (`/bar`) — full-screen, large-text recipes for a shared bar tablet;
   swipe or use the arrow keys to move between recipes.
+- **Time clock** (`/timeclock`, and a card on Today) — clock in, breaks and clock out;
+  managers see a weekly grid, fix missed punches with a required note, and export a CSV.
+  It's a record to check payroll against, not a payroll system.
+- **Appearance** (`/appearance`) — each person picks a colour theme (Espresso, Matcha,
+  Berry, Ocean, Citrus, Slate or the brand colour) and larger text. Owners and managers
+  design the shop mascot (cup, bean, cat or muffin, a colour and an accessory), which
+  greets people on Today and reacts to how the shift is going.
+- **AI helper** (`/assistant`, optional) — with an Anthropic API key (Settings → AI
+  helper, or `ANTHROPIC_API_KEY` on the server), a trend radar searches the web for
+  seasonal and viral drinks and matches them to what the shop stocks, with "add as draft
+  recipe"; a pulse check reads four weeks of records (no staff names) for patterns the
+  rule-based alerts miss. Without a key, both offer a ready-made prompt to paste into
+  Claude. Uses `claude-opus-5-5` with server-side refusal fallbacks
+  (`fallbacks: "default"`). Nothing else depends on it.
+- **Quicker daily entry** — checklist readings with −/+ nudges, "same as last" and Enter
+  to jump to the next reading; quick-pick corrective actions; counts that jump to the next
+  item on Enter; "often logged" waste shortcuts; reason chips for short deliveries; bigger
+  touch targets on phones and tablets; installable to the home screen.
 - **Playbook → Today** — the checklists due today (in the shop's timezone) with live
   progress and late flags; also shown on the Today screen.
 - **Checklists** — opening, mid-day, closing and weekly lists with days, a time window,
@@ -193,6 +218,11 @@ src/lib/features.ts   feature list, modes, and which feature each path needs (te
 src/lib/setup/        setup guide progress, starter recipes and checklists, CSV recipe import
 src/lib/brand/        brand kit, design options, menu board layout, queries and actions
 src/components/brand/ logo maker, design artwork (SVG), editors, PNG/SVG export
+src/lib/menus/        menus, seasons (tested), live menu and board queries, actions
+src/lib/timeclock/    shift maths (tested), queries, clock and edit actions
+src/lib/ai/           optional AI helper: prompts (tested), shop snapshot, Claude calls, actions
+src/lib/mascot.ts     mascot options and greeting rules (tested)
+src/lib/appearance.ts colour themes and text size
 src/lib/auth/         sessions, PIN/password hashing, role permissions, sign-in actions
 src/lib/session.ts    getCurrentUser / requireCapability for pages and actions
 src/proxy.ts          redirects signed-out visitors to /login

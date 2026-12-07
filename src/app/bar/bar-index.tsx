@@ -10,7 +10,13 @@ import type { RecipeListEntry } from "@/lib/recipes/types";
 
 const TYPES: RecipeType[] = ["drink", "food", "batch"];
 
-export function BarIndex({ recipes }: { recipes: RecipeListEntry[] }) {
+export function BarIndex({
+  recipes,
+  onMenu = {},
+}: {
+  recipes: RecipeListEntry[];
+  onMenu?: Record<string, { menus: string[]; available: boolean }>;
+}) {
   const available = TYPES.filter((t) => recipes.some((r) => r.type === t));
   const [type, setType] = useState<RecipeType>(available[0] ?? "drink");
   const shown = recipes.filter((r) => r.type === type);
@@ -63,6 +69,9 @@ export function BarIndex({ recipes }: { recipes: RecipeListEntry[] }) {
                   <span className="text-2xl leading-tight font-semibold text-white">
                     {r.name}
                   </span>
+                  {onMenu[r.id] && !onMenu[r.id].available && (
+                    <span className="mt-2 w-fit rounded-full bg-red-500/20 px-3 py-1 text-sm font-semibold text-red-200"><Tr text={"Sold out"} /></span>
+                  )}
                   {r.allergens.length > 0 && (
                     <span className="mt-3 text-sm text-red-300">
                       {r.allergens.map((a, i) => <span key={a}>{i > 0 && " · "}<Tr text={a} /></span>)}

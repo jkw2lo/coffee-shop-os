@@ -513,13 +513,17 @@ export function DesignArt({
   kit,
   view,
   menu = [],
+  menus,
   className,
 }: {
   kind: DesignKind;
   data: AnyDesignData;
   kit: BrandKit;
   view?: string;
+  /** Every priced recipe. */
   menu?: MenuRecipe[];
+  /** Board rows per source ("live" or a menu id), from the Menus page. */
+  menus?: Record<string, MenuRecipe[]>;
   className?: string;
 }) {
   const uid = useId().replace(/:/g, "");
@@ -539,7 +543,10 @@ export function DesignArt({
       art = <CardArt kit={kit} d={data as DesignData<"card">} side={v === "back" ? "back" : "front"} />;
       break;
     case "menu":
-      art = <MenuArt kit={kit} d={data as DesignData<"menu">} menu={menu} />;
+      {
+        const d = data as DesignData<"menu">;
+        art = <MenuArt kit={kit} d={d} menu={d.source && d.source !== "all" ? (menus?.[d.source] ?? []) : menu} />;
+      }
       break;
     case "promo":
       art = <PromoArt kit={kit} d={data as DesignData<"promo">} uid={uid} />;

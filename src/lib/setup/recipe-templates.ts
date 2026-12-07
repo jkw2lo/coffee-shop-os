@@ -1,4 +1,5 @@
 import type { ItemCategory, RecipeType } from "@/db/schema";
+import type { WeatherSeason } from "@/lib/menus/seasons";
 
 /**
  * A starter library of common café recipes with typical amounts. Shops pick
@@ -36,6 +37,17 @@ export const TEMPLATE_ITEMS: Record<string, TemplateItem> = {
   "Cup, 16 oz cold": { category: "packaging", unit: "each" },
   "Cup, 20 oz cold": { category: "packaging", unit: "each" },
   "Lid, cold sip (16–24 oz)": { category: "packaging", unit: "each" },
+  "Pumpkin puree": { category: "ingredient", unit: "g" },
+  "Pumpkin pie spice": { category: "ingredient", unit: "g" },
+  "Maple syrup": { category: "ingredient", unit: "ml" },
+  "Peppermint extract": { category: "ingredient", unit: "ml" },
+  "Brown sugar": { category: "ingredient", unit: "g" },
+  "Ground ginger": { category: "ingredient", unit: "g" },
+  "Ground cinnamon": { category: "ingredient", unit: "g" },
+  "Dried culinary lavender": { category: "ingredient", unit: "g" },
+  Honey: { category: "ingredient", unit: "ml" },
+  "Tonic water": { category: "ingredient", unit: "ml" },
+  Lemonade: { category: "ingredient", unit: "ml" },
 };
 
 export type TemplateLine = {
@@ -62,6 +74,8 @@ export type RecipeTemplate = {
   notes?: string;
   lines: TemplateLine[];
   steps: string[];
+  /** Seasonal specials are suggested when their season comes round. */
+  season?: WeatherSeason;
 };
 
 const HOT_12_16 = ["12 oz hot", "16 oz hot"];
@@ -429,6 +443,240 @@ export const RECIPE_TEMPLATES: RecipeTemplate[] = [
     ],
     steps: ["Add the chocolate sauce to the cup.", "Steam the milk to 150°F, pour and stir."],
   },
+  // ── Seasonal specials ──
+  {
+    name: "Pumpkin spice sauce",
+    type: "batch",
+    category: "Syrups",
+    season: "fall",
+    blurb: "Real pumpkin, sugar and warm spices.",
+    yieldQty: 0.8,
+    yieldUnit: "L",
+    prepMinutes: 20,
+    notes: "Keeps 7 days refrigerated. Shake before using.",
+    lines: [
+      { item: "Pumpkin puree", unit: "g", qty: 425 },
+      { item: "Granulated sugar", unit: "g", qty: 300 },
+      { item: "Pumpkin pie spice", unit: "g", qty: 10 },
+      { item: "Filtered water", unit: "ml", qty: 250 },
+    ],
+    steps: [
+      "Whisk everything together in a pot over medium heat.",
+      "Simmer 5 minutes, stirring, until smooth and glossy.",
+      "Cool, then funnel into a labeled squeeze bottle.",
+    ],
+  },
+  {
+    name: "Pumpkin spice latte",
+    type: "drink",
+    category: "Seasonal",
+    season: "fall",
+    blurb: "The autumn classic, with house pumpkin sauce.",
+    sizes: HOT_ICED,
+    prices: [5.75, 6.25, 6.5],
+    lines: [
+      { recipe: "Pumpkin spice sauce", unit: "ml", qty: [30, 45, 45] },
+      { recipe: SHOT, unit: "shot", qty: 1 },
+      { item: "Whole milk", unit: "ml", qty: [240, 320, 200], note: "or alt milk" },
+      { item: "Ice", unit: "g", qty: [null, null, 180] },
+      ...hotIcedPackaging,
+    ],
+    steps: [
+      "Add the pumpkin sauce to the cup.",
+      "Pull a double shot into the cup and stir.",
+      "Hot: steam milk and pour. Iced: add ice and cold milk.",
+      "Dust with a pinch of pumpkin spice.",
+    ],
+  },
+  {
+    name: "Maple oat latte",
+    type: "drink",
+    category: "Seasonal",
+    season: "fall",
+    blurb: "Oat milk and real maple syrup.",
+    sizes: HOT_ICED,
+    prices: [5.5, 6.0, 6.25],
+    lines: [
+      { item: "Maple syrup", unit: "ml", qty: [15, 22.5, 22.5] },
+      { recipe: SHOT, unit: "shot", qty: 1 },
+      { item: "Oat milk", unit: "ml", qty: [255, 340, 220] },
+      { item: "Ice", unit: "g", qty: [null, null, 180] },
+      ...hotIcedPackaging,
+    ],
+    steps: ["Add the maple syrup to the cup.", "Pull a double shot into the cup and swirl.", "Hot: steam the oat milk and pour. Iced: add ice and cold oat milk."],
+  },
+  {
+    name: "Peppermint syrup",
+    type: "batch",
+    category: "Syrups",
+    season: "winter",
+    blurb: "Simple syrup with peppermint.",
+    yieldQty: 0.8,
+    yieldUnit: "L",
+    prepMinutes: 15,
+    notes: "Keeps 4 weeks refrigerated.",
+    lines: [
+      { item: "Granulated sugar", unit: "g", qty: 500 },
+      { item: "Filtered water", unit: "ml", qty: 500 },
+      { item: "Peppermint extract", unit: "ml", qty: 10 },
+    ],
+    steps: ["Dissolve the sugar in the water over medium heat.", "Off the heat, stir in the peppermint.", "Cool and bottle."],
+  },
+  {
+    name: "Peppermint mocha",
+    type: "drink",
+    category: "Seasonal",
+    season: "winter",
+    blurb: "Chocolate, peppermint and espresso.",
+    sizes: HOT_ICED,
+    prices: [5.95, 6.45, 6.75],
+    lines: [
+      { recipe: "Chocolate sauce", unit: "ml", qty: [30, 45, 45] },
+      { recipe: "Peppermint syrup", unit: "ml", qty: [10, 15, 15] },
+      { recipe: SHOT, unit: "shot", qty: 1 },
+      { item: "Whole milk", unit: "ml", qty: [230, 310, 190], note: "or alt milk" },
+      { item: "Ice", unit: "g", qty: [null, null, 180] },
+      ...hotIcedPackaging,
+    ],
+    steps: ["Add chocolate sauce and peppermint syrup to the cup.", "Pull a double shot into the cup and stir.", "Hot: steam milk and pour. Iced: add ice and cold milk."],
+  },
+  {
+    name: "Gingerbread syrup",
+    type: "batch",
+    category: "Syrups",
+    season: "winter",
+    blurb: "Brown sugar, ginger and cinnamon.",
+    yieldQty: 0.8,
+    yieldUnit: "L",
+    prepMinutes: 20,
+    notes: "Keeps 3 weeks refrigerated.",
+    lines: [
+      { item: "Brown sugar", unit: "g", qty: 400 },
+      { item: "Filtered water", unit: "ml", qty: 500 },
+      { item: "Ground ginger", unit: "g", qty: 6 },
+      { item: "Ground cinnamon", unit: "g", qty: 4 },
+    ],
+    steps: ["Simmer everything for 10 minutes, stirring.", "Strain through a fine sieve.", "Cool and bottle."],
+  },
+  {
+    name: "Gingerbread latte",
+    type: "drink",
+    category: "Seasonal",
+    season: "winter",
+    blurb: "Spiced gingerbread syrup with steamed milk.",
+    sizes: HOT_ICED,
+    prices: [5.75, 6.25, 6.5],
+    lines: [
+      { recipe: "Gingerbread syrup", unit: "ml", qty: [20, 30, 30] },
+      { recipe: SHOT, unit: "shot", qty: 1 },
+      { item: "Whole milk", unit: "ml", qty: [250, 330, 210], note: "or alt milk" },
+      { item: "Ice", unit: "g", qty: [null, null, 180] },
+      ...hotIcedPackaging,
+    ],
+    steps: ["Add the gingerbread syrup to the cup.", "Pull a double shot into the cup and stir.", "Hot: steam milk and pour. Iced: add ice and cold milk."],
+  },
+  {
+    name: "Lavender syrup",
+    type: "batch",
+    category: "Syrups",
+    season: "spring",
+    blurb: "Floral syrup steeped with culinary lavender.",
+    yieldQty: 0.8,
+    yieldUnit: "L",
+    prepMinutes: 25,
+    notes: "Use culinary lavender only. Keeps 2 weeks refrigerated.",
+    lines: [
+      { item: "Granulated sugar", unit: "g", qty: 500 },
+      { item: "Filtered water", unit: "ml", qty: 500 },
+      { item: "Dried culinary lavender", unit: "g", qty: 8 },
+    ],
+    steps: ["Dissolve the sugar in the water, then turn off the heat.", "Add the lavender and steep 15 minutes.", "Strain, cool and bottle."],
+  },
+  {
+    name: "Lavender honey latte",
+    type: "drink",
+    category: "Seasonal",
+    season: "spring",
+    blurb: "Lavender syrup and a little honey.",
+    sizes: HOT_ICED,
+    prices: [5.75, 6.25, 6.5],
+    lines: [
+      { recipe: "Lavender syrup", unit: "ml", qty: [15, 20, 20] },
+      { item: "Honey", unit: "ml", qty: [7.5, 10, 10] },
+      { recipe: SHOT, unit: "shot", qty: 1 },
+      { item: "Whole milk", unit: "ml", qty: [245, 330, 210], note: "or alt milk" },
+      { item: "Ice", unit: "g", qty: [null, null, 180] },
+      ...hotIcedPackaging,
+    ],
+    steps: ["Stir the lavender syrup and honey into the shot.", "Hot: steam milk and pour. Iced: add ice and cold milk."],
+  },
+  {
+    name: "Brown sugar syrup",
+    type: "batch",
+    category: "Syrups",
+    season: "summer",
+    blurb: "Brown sugar with a touch of cinnamon.",
+    yieldQty: 0.85,
+    yieldUnit: "L",
+    prepMinutes: 15,
+    notes: "Keeps 4 weeks refrigerated.",
+    lines: [
+      { item: "Brown sugar", unit: "g", qty: 500 },
+      { item: "Filtered water", unit: "ml", qty: 500 },
+      { item: "Ground cinnamon", unit: "g", qty: 3 },
+    ],
+    steps: ["Dissolve everything over medium heat.", "Cool and bottle."],
+  },
+  {
+    name: "Iced brown sugar shaken espresso",
+    type: "drink",
+    category: "Seasonal",
+    season: "summer",
+    blurb: "Espresso shaken with brown sugar syrup, topped with oat milk.",
+    sizes: ["16 oz iced", "20 oz iced"],
+    prices: [5.75, 6.25],
+    lines: [
+      { recipe: SHOT, unit: "shot", qty: [1.5, 2] },
+      { recipe: "Brown sugar syrup", unit: "ml", qty: [22.5, 30] },
+      { item: "Ice", unit: "g", qty: [150, 180] },
+      { item: "Oat milk", unit: "ml", qty: [120, 150] },
+      ...coldPackaging,
+    ],
+    steps: ["Shake the shots, syrup and a scoop of ice hard for 10 seconds.", "Pour into a cup of ice.", "Top with oat milk."],
+  },
+  {
+    name: "Espresso tonic",
+    type: "drink",
+    category: "Seasonal",
+    season: "summer",
+    blurb: "Bright and fizzy: espresso over tonic.",
+    sizes: ["16 oz iced"],
+    prices: [5.25],
+    lines: [
+      { item: "Ice", unit: "g", qty: 150 },
+      { item: "Tonic water", unit: "ml", qty: 180 },
+      { recipe: SHOT, unit: "shot", qty: 1 },
+      { item: "Cup, 16 oz cold", unit: "each", qty: 1 },
+      { item: "Lid, cold sip (16–24 oz)", unit: "each", qty: 1 },
+    ],
+    steps: ["Fill the cup with ice and cold tonic.", "Pour the shot slowly over the top so it layers."],
+  },
+  {
+    name: "Cold brew lemonade",
+    type: "drink",
+    category: "Seasonal",
+    season: "summer",
+    blurb: "Half cold brew, half lemonade.",
+    sizes: ["16 oz iced", "20 oz iced"],
+    prices: [5.25, 5.75],
+    lines: [
+      { item: "Ice", unit: "g", qty: [150, 180] },
+      { item: "Lemonade", unit: "ml", qty: [150, 180] },
+      { recipe: "Cold brew concentrate", unit: "ml", qty: [90, 120] },
+      ...coldPackaging,
+    ],
+    steps: ["Fill the cup with ice and lemonade.", "Float the cold brew on top."],
+  },
 ];
 
 export const TEMPLATE_GROUPS: { title: string; names: string[] }[] = [
@@ -442,7 +690,30 @@ export const TEMPLATE_GROUPS: { title: string; names: string[] }[] = [
     title: "Syrups and batches",
     names: ["Simple syrup", "House vanilla syrup", "Chocolate sauce", "Cold brew concentrate"],
   },
+  {
+    title: "Seasonal specials",
+    names: [
+      "Pumpkin spice latte",
+      "Maple oat latte",
+      "Pumpkin spice sauce",
+      "Peppermint mocha",
+      "Gingerbread latte",
+      "Peppermint syrup",
+      "Gingerbread syrup",
+      "Lavender honey latte",
+      "Lavender syrup",
+      "Iced brown sugar shaken espresso",
+      "Espresso tonic",
+      "Cold brew lemonade",
+      "Brown sugar syrup",
+    ],
+  },
 ];
+
+/** Seasonal drinks (not their syrups) suggested for a season. */
+export function seasonalIdeas(season: WeatherSeason) {
+  return RECIPE_TEMPLATES.filter((t) => t.season === season && t.type === "drink");
+}
 
 const byName = new Map(RECIPE_TEMPLATES.map((t) => [t.name, t]));
 const key = (s: string) => s.trim().toLowerCase();

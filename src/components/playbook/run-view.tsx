@@ -3,6 +3,7 @@
 import { LocalDate, ShopDate } from "@/components/local-date";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
+import type { T } from "@/i18n/translate";
 import {
   AlertTriangle,
   Check,
@@ -21,13 +22,30 @@ import type { ChecklistItemDef, ResultRow, RunDetail } from "@/lib/playbook/type
 
 type Patch = { done?: boolean; value?: number | null; text?: string; note?: string };
 
-function rangeText(i: Pick<ChecklistItemDef, "min" | "max" | "unit">) {
+function rangeText(i: Pick<ChecklistItemDef, "min" | "max" | "unit">, t: T) {
   if (i.min !== null && i.max !== null) {
-    return `OK ${formatReading(i.min, i.unit)} – ${formatReading(i.max, i.unit)}`;
+    return t("OK {from} – {to}", { from: formatReading(i.min, i.unit), to: formatReading(i.max, i.unit) });
   }
-  if (i.max !== null) return `OK up to ${formatReading(i.max, i.unit)}`;
-  if (i.min !== null) return `OK from ${formatReading(i.min, i.unit)}`;
+  if (i.max !== null) return t("OK up to {value}", { value: formatReading(i.max, i.unit) });
+  if (i.min !== null) return t("OK from {value}", { value: formatReading(i.min, i.unit) });
   return "";
+}
+
+/** Quick picks for what was done about a reading out of range. */
+const COMMON_ACTIONS = [
+  "Moved items to another fridge",
+  "Adjusted the thermostat",
+  "Re-checked 30 minutes later",
+  "Called for service",
+  "Remade the sanitizer",
+];
+
+/** Enter in one reading jumps to the next, so a fridge round needs no tapping around. */
+function focusNextReading(from: HTMLElement) {
+  const all = [...document.querySelectorAll<HTMLInputElement>("input[data-reading]:not(:disabled)")];
+  const next = all[all.indexOf(from as HTMLInputElement) + 1];
+  if (next) next.focus();
+  else from.blur();
 }
 
 export function RunView({
@@ -134,6 +152,8 @@ export function RunView({
             key={item.id}
             item={item}
             result={results[item.id]}
+            last={run.lastValues[item.id] ?? null}
+            pastNotes={run.pastNotes[item.id] ?? []}
             disabled={signedOff}
             onSave={(patch) => save(item, patch)}
           />
@@ -184,11 +204,15 @@ export function RunView({
 function ItemRow({
   item,
   result,
+  last,
+  pastNotes,
   disabled,
   onSave,
 }: {
   item: ChecklistItemDef;
   result: ResultRow | undefined;
+  last: number | null;
+  pastNotes: string[];
   disabled: boolean;
   onSave: (patch: Patch) => void;
 }) {
@@ -228,7 +252,7 @@ function ItemRow({
           disabled={disabled}
           onClick={() => onSave({ done: !done })}
           className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-lg ring-2 ring-inset transition-colors",
+            "flex size-10 shrink-0 items-center justify-center rounded-lg ring-2 ring-inset transition-colors touch:size-12",
             done
               ? "bg-emerald-600 text-white ring-emerald-600"
               : "bg-white text-transparent ring-stone-300 hover:ring-brand-500",
@@ -241,7 +265,7 @@ function ItemRow({
           type="button"
           disabled={disabled}
           onClick={() => onSave({ done: !done })}
-          className="min-w-0 flex-1 text-left"
+          className="min-w-0 flex-1 py-1 text-left"
         >
           <span className={cn("block text-stone-900", done && "text-stone-500")}>{item.label}</span>
         </button>
@@ -270,33 +294,20 @@ function ItemRow({
           {(item.kind === "temperature" || item.kind === "number") && (
             <span className={cn("text-xs", flagged ? "font-medium text-red-700" : "text-stone-500")}>
               {flagged ? <Tr text={"Out of range · "} /> : ""}
-              {rangeText(item)}
+              {rangeText(item, t)}
             </span>
           )}
         </div>
         {item.kind === "text" ? null : (
-          <div className="flex items-center gap-1.5">
-            <input
-              key={version}
-              aria-label={item.label}
-              inputMode="decimal"
-              disabled={disabled}
-              defaultValue={result?.value ?? ""}
-              onBlur={(e) => {
-                const raw = e.currentTarget.value.trim();
-                const value = raw === "" ? null : Number(raw);
-                if (value !== null && !Number.isFinite(value)) return;
-                if (value !== (result?.value ?? null)) onSave({ value });
-              }}
-              onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-              className={cn(
-                inputClass,
-                "h-11 w-24! text-right text-lg font-semibold tabular-nums",
-                flagged && "ring-red-400",
-              )}
-            />
-            <span className="w-8 text-sm text-stone-500">{item.unit}</span>
-          </div>
+          <ReadingInput
+            key={version}
+            item={item}
+            value={result?.value ?? null}
+            last={last}
+            flagged={flagged}
+            disabled={disabled}
+            onSave={(value) => onSave({ value })}
+          />
         )}
       </div>
       {item.kind === "text" && (
@@ -326,9 +337,108 @@ function ItemRow({
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
             className={cn(inputClass, "ring-red-300")}
           />
+          {!disabled && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[...pastNotes, ...COMMON_ACTIONS.map((a) => t(a))]
+                .filter((n, i, all) => all.indexOf(n) === i)
+                .slice(0, 6)
+                .map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => onSave({ note: n })}
+                    className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-red-900 ring-1 ring-red-200 hover:bg-red-50 touch:py-2"
+                  >
+                    {n}
+                  </button>
+                ))}
+            </div>
+          )}
         </div>
       )}
       <div className="mt-1 flex flex-wrap items-center gap-3 pl-12">{meta}</div>
+    </div>
+  );
+}
+
+/** A reading with − / + nudges and a one-tap "same as last time". */
+function ReadingInput({
+  item,
+  value,
+  last,
+  flagged,
+  disabled,
+  onSave,
+}: {
+  item: ChecklistItemDef;
+  value: number | null;
+  last: number | null;
+  flagged: boolean;
+  disabled: boolean;
+  onSave: (value: number | null) => void;
+}) {
+  const t = useT();
+  const [draft, setDraft] = useState(value === null ? "" : String(value));
+  const step = item.unit === "ppm" ? 50 : item.unit === "s" ? 1 : 1;
+  const commit = (raw: string) => {
+    const v = raw.trim() === "" ? null : Number(raw);
+    if (v !== null && !Number.isFinite(v)) return;
+    if (v !== value) onSave(v);
+  };
+  const nudge = (dir: 1 | -1) => {
+    const base = draft.trim() === "" ? (last ?? item.min ?? 0) : Number(draft);
+    if (!Number.isFinite(base)) return;
+    const next = String(Math.round((base + dir * step) * 10) / 10);
+    setDraft(next);
+    commit(next);
+  };
+  const btn =
+    "flex size-11 items-center justify-center rounded-lg bg-stone-100 text-lg font-semibold text-stone-700 hover:bg-stone-200 disabled:opacity-40";
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <div className="flex items-center gap-1.5">
+        {!disabled && (
+          <button type="button" className={btn} onClick={() => nudge(-1)} aria-label={t("Lower {item}", { item: item.label })}>
+            −
+          </button>
+        )}
+        <input
+          data-reading
+          aria-label={item.label}
+          inputMode="decimal"
+          enterKeyHint="next"
+          disabled={disabled}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={(e) => commit(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              commit(e.currentTarget.value);
+              focusNextReading(e.currentTarget);
+            }
+          }}
+          className={cn(inputClass, "h-11 w-20! text-right text-lg font-semibold tabular-nums", flagged && "ring-red-400")}
+        />
+        {!disabled && (
+          <button type="button" className={btn} onClick={() => nudge(1)} aria-label={t("Raise {item}", { item: item.label })}>
+            +
+          </button>
+        )}
+        <span className="w-8 text-sm text-stone-500">{item.unit}</span>
+      </div>
+      {!disabled && value === null && last !== null && (
+        <button
+          type="button"
+          onClick={() => {
+            setDraft(String(last));
+            onSave(last);
+          }}
+          className="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800 ring-1 ring-brand-200 hover:bg-brand-100"
+        >
+          {t("Same as last: {value}", { value: formatReading(last, item.unit) })}
+        </button>
+      )}
     </div>
   );
 }

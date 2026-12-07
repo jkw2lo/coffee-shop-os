@@ -13,11 +13,15 @@ import type { RecipeListEntry } from "@/lib/recipes/types";
 type Filter = "all" | RecipeType;
 const FILTERS: Filter[] = ["all", "drink", "food", "batch"];
 
-export function RecipeBrowser({ recipes }: { recipes: RecipeListEntry[] }) {
+type OnMenu = Record<string, { menus: string[]; available: boolean; displayName: string }>;
+
+export function RecipeBrowser({ recipes, onMenu = {} }: { recipes: RecipeListEntry[]; onMenu?: OnMenu }) {
   const t = useT();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [showArchived, setShowArchived] = useState(false);
+  const [menuOnly, setMenuOnly] = useState(false);
+  const hasMenu = Object.keys(onMenu).length > 0;
 
   const counts = useMemo(() => {
     const live = recipes.filter((r) => r.status !== "archived");
@@ -36,6 +40,7 @@ export function RecipeBrowser({ recipes }: { recipes: RecipeListEntry[] }) {
       if (!showArchived && r.status === "archived") return false;
       if (showArchived && r.status !== "archived") return false;
       if (filter !== "all" && r.type !== filter) return false;
+      if (menuOnly && !onMenu[r.id]) return false;
       if (!q) return true;
       return (
         r.name.toLowerCase().includes(q) ||
@@ -49,7 +54,7 @@ export function RecipeBrowser({ recipes }: { recipes: RecipeListEntry[] }) {
       byCategory.set(key, [...(byCategory.get(key) ?? []), r]);
     }
     return [...byCategory].sort(([a], [b]) => a.localeCompare(b));
-  }, [recipes, query, filter, showArchived]);
+  }, [recipes, query, filter, showArchived, menuOnly, onMenu]);
 
   return (
     <div>
@@ -99,6 +104,12 @@ export function RecipeBrowser({ recipes }: { recipes: RecipeListEntry[] }) {
             </button>
           ))}
         </div>
+        {hasMenu && (
+          <label className="flex items-center gap-2 text-sm text-stone-600">
+            <input type="checkbox" checked={menuOnly} onChange={(e) => setMenuOnly(e.target.checked)} className="size-4 accent-brand-700" />
+            <Tr text={"On the menu now"} />
+          </label>
+        )}
         {archivedCount > 0 && (
           <label className="flex items-center gap-2 text-sm text-stone-600 md:ml-auto">
             <input
@@ -134,7 +145,7 @@ export function RecipeBrowser({ recipes }: { recipes: RecipeListEntry[] }) {
               </h2>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {list.map((r) => (
-                  <RecipeCard key={r.id} recipe={r} />
+                  <RecipeCard key={r.id} recipe={r} menu={onMenu[r.id]} />
                 ))}
               </div>
             </section>
@@ -145,7 +156,7 @@ export function RecipeBrowser({ recipes }: { recipes: RecipeListEntry[] }) {
   );
 }
 
-function RecipeCard({ recipe: r }: { recipe: RecipeListEntry }) {
+function RecipeCard({ recipe: r, menu }: { recipe: RecipeListEntry; menu?: OnMenu[string] }) {
   return (
     <Link
       href={`/recipes/${r.id}`}
@@ -155,7 +166,11 @@ function RecipeCard({ recipe: r }: { recipe: RecipeListEntry }) {
         <h3 className="font-semibold text-stone-900 group-hover:text-brand-800">{r.name}</h3>
         {r.status === "draft" && <Badge tone="amber"><Tr text={"Draft"} /></Badge>}
         {r.status === "archived" && <Badge><Tr text={"Archived"} /></Badge>}
+        {menu && (menu.available ? <Badge tone="green"><Tr text={"On menu"} /></Badge> : <Badge tone="red"><Tr text={"Sold out"} /></Badge>)}
       </div>
+      {menu?.displayName && menu.displayName !== r.name && (
+        <p className="text-xs text-stone-400"><Tr text={"On the board as “{name}”"} vars={{ name: menu.displayName }} /></p>
+      )}
       {r.description && (
         <p className="mt-1 line-clamp-2 text-sm text-stone-500">{r.description}</p>
       )}

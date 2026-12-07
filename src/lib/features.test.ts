@@ -56,7 +56,7 @@ describe("featuresForPath", () => {
 
 describe("nextSuggestion", () => {
   const day = 24 * 60 * 60 * 1000;
-  const none = { checklists: 0, procedures: 0, training: 0, upkeep: 0, vendors: 0, inventory: 0, sales: 0, brand: 0 };
+  const none = { checklists: 0, procedures: 0, training: 0, upkeep: 0, timeclock: 0, vendors: 0, inventory: 0, sales: 0, brand: 0 };
   const base = { enabled: [], skipped: [], lastUnlockAt: 0, snoozedUntil: null };
 
   it("suggests the first feature on the path, with progress toward its milestone", () => {

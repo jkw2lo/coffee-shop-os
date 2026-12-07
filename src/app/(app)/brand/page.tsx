@@ -13,6 +13,10 @@ import { createDesign } from "@/lib/brand/actions";
 import { DESIGN_INFO, defaultDesign } from "@/lib/brand/designs";
 import { FONT_LABELS } from "@/lib/brand/kit";
 import { designContext, getBrandKit, getDesigns, getMenuSource } from "@/lib/brand/queries";
+import { getBoardSources } from "@/lib/menus/queries";
+import { getMainLocation } from "@/lib/shop";
+import { nowMs, shopDate } from "@/lib/timeclock/hours";
+import { connection } from "next/server";
 import { requireCapability } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Brand studio" };
@@ -21,7 +25,9 @@ export default async function BrandStudioPage() {
   const user = await requireCapability("manageBrand");
   const t = await getT();
   const { kit, saved } = await getBrandKit();
-  const [designs, menu] = await Promise.all([getDesigns(kit), getMenuSource()]);
+  await connection();
+  const shop = await getMainLocation();
+  const [designs, menu, board] = await Promise.all([getDesigns(kit), getMenuSource(), getBoardSources(shopDate(nowMs(), shop.timezone))]);
   const ctx = designContext(kit, user.name);
 
   return (
@@ -70,6 +76,7 @@ export default async function BrandStudioPage() {
                   kit={kit}
                   data={defaultDesign(kind, ctx)}
                   menu={menu}
+                  menus={board.sources}
                   className="w-full overflow-hidden rounded-md shadow-sm [&>svg]:block [&>svg]:h-auto [&>svg]:max-h-full [&>svg]:w-full"
                 />
               </span>
@@ -101,6 +108,7 @@ export default async function BrandStudioPage() {
                   kit={kit}
                   data={d.data}
                   menu={menu}
+                  menus={board.sources}
                   className="flex h-full w-full items-center justify-center [&>svg]:block [&>svg]:max-h-full [&>svg]:max-w-full [&>svg]:rounded-md [&>svg]:shadow-sm"
                 />
               </span>

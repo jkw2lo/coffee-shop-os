@@ -5,6 +5,8 @@ import { cache } from "react";
 import { db } from "@/db";
 import { sessions, users, type Role } from "@/db/schema";
 import { SESSION_COOKIE } from "./cookie";
+import { APPEARANCE_COOKIE, encodeAppearance, readAppearance } from "@/lib/appearance";
+import { LOCALE_COOKIE } from "@/i18n/config";
 
 export { SESSION_COOKIE };
 
@@ -20,7 +22,12 @@ export async function createSession(userId: string, method: "pin" | "password") 
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + LIFETIME_MS[method]);
   await db.insert(sessions).values({ tokenHash: hashToken(token), userId, method, expiresAt });
-  (await cookies()).set(SESSION_COOKIE, token, {
+  // A shared tablet takes on the look and language of whoever signs in.
+  const prefs = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { appearance: true, locale: true } });
+  const store = await cookies();
+  store.set(APPEARANCE_COOKIE, encodeAppearance(readAppearance(prefs?.appearance)), { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+  if (prefs?.locale) store.set(LOCALE_COOKIE, prefs.locale, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+  store.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

@@ -7,6 +7,10 @@ import { Suspense } from "react";
 import { DesignEditor } from "@/components/brand/design-editor";
 import { Skeleton } from "@/components/ui";
 import { getBrandKit, getDesign, getMenuSource } from "@/lib/brand/queries";
+import { getBoardSources } from "@/lib/menus/queries";
+import { getMainLocation } from "@/lib/shop";
+import { nowMs, shopDate } from "@/lib/timeclock/hours";
+import { connection } from "next/server";
 import { requireCapability } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Design" };
@@ -33,7 +37,9 @@ export default function DesignPage({ params }: PageProps<"/brand/designs/[id]">)
 async function DesignLoader({ params }: Pick<PageProps<"/brand/designs/[id]">, "params">) {
   await requireCapability("manageBrand");
   const [{ id }, { kit }] = await Promise.all([params, getBrandKit()]);
-  const [design, menu] = await Promise.all([getDesign(id, kit), getMenuSource()]);
+  await connection();
+  const shop = await getMainLocation();
+  const [design, menu, board] = await Promise.all([getDesign(id, kit), getMenuSource(), getBoardSources(shopDate(nowMs(), shop.timezone))]);
   if (!design) notFound();
   return (
     <DesignEditor
@@ -44,6 +50,8 @@ async function DesignLoader({ params }: Pick<PageProps<"/brand/designs/[id]">, "
       initialData={design.data}
       kit={kit}
       menu={menu}
+      boardSources={board.sources}
+      boardMenus={board.menus}
     />
   );
 }

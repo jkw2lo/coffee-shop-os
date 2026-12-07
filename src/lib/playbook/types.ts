@@ -85,4 +85,8 @@ export type RunDetail = {
   completedBy: string;
   checklist: ChecklistDef;
   results: Record<string, ResultRow>;
+  /** Most recent earlier reading per item, offered as a one-tap fill. */
+  lastValues: Record<string, number>;
+  /** Corrective actions written before for each item, newest first. */
+  pastNotes: Record<string, string[]>;
 };

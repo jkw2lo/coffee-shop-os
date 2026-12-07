@@ -20,6 +20,7 @@ import {
   salesLines,
   sopSteps,
   sops,
+  timeEntries,
   trainingAssignments,
   trainingPaths,
   trainingProgress,
@@ -672,6 +673,41 @@ export const DATASETS: Dataset[] = [
         recipe: recipeFor.get(posKey(l.posItem, l.posVariant)) ?? "",
       }));
     },
+  },
+  {
+    id: "time-entries",
+    title: "Time clock",
+    description: "Every shift clocked, with breaks, hours worked and any manager edits.",
+    group: "Team",
+    capabilities: ["manageTime"],
+    features: ["timeclock"],
+    columns: [
+      { key: "person", label: "Person" },
+      { key: "clockIn", label: "Clock in", type: "datetime" },
+      { key: "clockOut", label: "Clock out", type: "datetime" },
+      { key: "breakMinutes", label: "Break (minutes)", type: "number" },
+      { key: "hours", label: "Hours worked", type: "number" },
+      { key: "editedBy", label: "Edited by" },
+      { key: "editNote", label: "Edit reason" },
+    ],
+    load: async () =>
+      (
+        await db
+          .select({ e: timeEntries, person: users.name })
+          .from(timeEntries)
+          .innerJoin(users, eq(users.id, timeEntries.userId))
+          .orderBy(desc(timeEntries.clockIn))
+      ).map(({ e, person }) => ({
+        person,
+        clockIn: ms(e.clockIn),
+        clockOut: ms(e.clockOut),
+        breakMinutes: e.breakMinutes,
+        hours: e.clockOut
+          ? round((e.clockOut.getTime() - e.clockIn.getTime()) / 3_600_000 - e.breakMinutes / 60, 2)
+          : null,
+        editedBy: e.editedBy,
+        editNote: e.editNote,
+      })),
   },
   {
     id: "team",

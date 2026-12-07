@@ -23,9 +23,11 @@ type Props = {
   initialData: AnyDesignData;
   kit: BrandKit;
   menu: MenuRecipe[];
+  boardSources: Record<string, MenuRecipe[]>;
+  boardMenus: { id: string; name: string }[];
 };
 
-export function DesignEditor({ id, kind, initialName, initialData, kit, menu }: Props) {
+export function DesignEditor({ id, kind, initialName, initialData, kit, menu, boardSources, boardMenus }: Props) {
   const t = useT();
   const [name, setName] = useState(initialName);
   const [data, setData] = useState<AnyDesignData>(initialData);
@@ -139,6 +141,7 @@ export function DesignEditor({ id, kind, initialName, initialData, kit, menu }: 
                 data={data}
                 view={v.id}
                 menu={menu}
+                menus={boardSources}
                 className={cn(
                   "w-full overflow-hidden rounded-md shadow-md [&>svg]:block [&>svg]:h-auto [&>svg]:w-full",
                   v.height > v.width * 1.2 ? "max-w-md" : v.height > v.width ? "max-w-lg" : "max-w-3xl",
@@ -166,7 +169,7 @@ export function DesignEditor({ id, kind, initialName, initialData, kit, menu }: 
 
       <Card className="space-y-5 p-5 lg:sticky lg:top-6 lg:self-start">
         <h2 className="font-semibold text-stone-900"><Tr text={"{label} options"} vars={{ label: t(info.label) }} /></h2>
-        <Options kind={kind} data={data} set={set} kit={kit} menu={menu} />
+        <Options kind={kind} data={data} set={set} kit={kit} menu={menu} boardSources={boardSources} boardMenus={boardMenus} />
       </Card>
     </div>
   );
@@ -178,12 +181,16 @@ function Options({
   set,
   kit,
   menu,
+  boardSources,
+  boardMenus,
 }: {
   kind: DesignKind;
   data: AnyDesignData;
   set: (p: Partial<AnyDesignData>) => void;
   kit: BrandKit;
   menu: MenuRecipe[];
+  boardSources: Record<string, MenuRecipe[]>;
+  boardMenus: { id: string; name: string }[];
 }) {
   const t = useT();
   const colors = kit.colors;
@@ -240,13 +247,29 @@ function Options({
       );
     }
     case "menu":
-      return <MenuOptions d={data as DesignData<"menu">} set={set} menu={menu} />;
+      return <MenuOptions d={data as DesignData<"menu">} set={set} menu={menu} boardSources={boardSources} boardMenus={boardMenus} />;
     case "promo":
       return <PromoOptions d={data as DesignData<"promo">} set={set} kit={kit} />;
   }
 }
 
-function MenuOptions({ d, set, menu }: { d: DesignData<"menu">; set: (p: Partial<DesignData<"menu">>) => void; menu: MenuRecipe[] }) {
+function MenuOptions({
+  d,
+  set,
+  menu: allRecipes,
+  boardSources,
+  boardMenus,
+}: {
+  d: DesignData<"menu">;
+  set: (p: Partial<DesignData<"menu">>) => void;
+  menu: MenuRecipe[];
+  boardSources: Record<string, MenuRecipe[]>;
+  boardMenus: { id: string; name: string }[];
+}) {
+  const menu = useMemo(
+    () => (d.source && d.source !== "all" ? (boardSources[d.source] ?? []) : allRecipes),
+    [d.source, boardSources, allRecipes],
+  );
   const t = useT();
   const priced = useMemo(() => menu.filter((r) => r.sizes.some((s) => s.price !== null)), [menu]);
   const allCats = useMemo(() => [...new Set(priced.map((r) => r.category || "Other"))].sort(), [priced]);
@@ -267,6 +290,19 @@ function MenuOptions({ d, set, menu }: { d: DesignData<"menu">; set: (p: Partial
 
   return (
     <>
+      <label className="block text-sm">
+        <span className="mb-1 block font-medium text-stone-700">{t("Show")}</span>
+        <select className={inputClass} value={d.source || "all"} onChange={(e) => set({ source: e.target.value, categories: [], hidden: [] })}>
+          <option value="all">{t("Every recipe with a price")}</option>
+          <option value="live">{t("Menus that are on now")}</option>
+          {boardMenus.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+        <span className="mt-1 block text-xs text-stone-500">{t("With a menu, the board uses its board names, hides sold-out items and stars featured ones.")}</span>
+      </label>
       <Segmented label={t("Screen")} value={d.orientation} options={[{ value: "landscape", label: "Landscape TV" }, { value: "portrait", label: "Portrait" }]} onChange={(orientation) => set({ orientation })} />
       <Segmented label={t("Look")} value={d.theme} options={[{ value: "dark", label: "Chalkboard" }, { value: "light", label: "Light" }, { value: "brand", label: "Brand colour" }]} onChange={(theme) => set({ theme })} />
       <TextInput label={t("Title")} value={d.title} max={60} onChange={(title) => set({ title })} />

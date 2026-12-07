@@ -550,6 +550,8 @@ export const users = sqliteTable("users", {
   lastSignInAt: integer("last_sign_in_at", { mode: "timestamp_ms" }),
   /** Language this person reads the app in, e.g. "zh-CN". Null = the device's. */
   locale: text("locale"),
+  /** Colour theme and text size this person picked. */
+  appearance: text("appearance", { mode: "json" }),
   ...timestamps,
 });
 
@@ -834,5 +836,87 @@ export const brandDesigns = sqliteTable("brand_designs", {
   kind: text("kind", { enum: DESIGN_KINDS }).notNull(),
   name: text("name").notNull(),
   data: text("data", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+  ...timestamps,
+});
+
+/**
+ * One shift on the time clock. A record to corroborate payroll, not payroll
+ * itself. Edits keep who changed it and why.
+ */
+export const timeEntries = sqliteTable("time_entries", {
+  id: id(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  clockIn: integer("clock_in", { mode: "timestamp_ms" }).notNull(),
+  clockOut: integer("clock_out", { mode: "timestamp_ms" }),
+  /** Finished breaks, in minutes. */
+  breakMinutes: integer("break_minutes").notNull().default(0),
+  /** Set while on a break. */
+  breakStartedAt: integer("break_started_at", { mode: "timestamp_ms" }),
+  note: text("note").notNull().default(""),
+  /** Who last changed the times by hand, and why. Empty if never edited. */
+  editedBy: text("edited_by").notNull().default(""),
+  editNote: text("edit_note").notNull().default(""),
+  ...timestamps,
+});
+
+export const SEASONS = ["all-year", "spring", "summer", "fall", "winter", "custom"] as const;
+export type Season = (typeof SEASONS)[number];
+
+/** A customer-facing menu, e.g. "Winter 2026", live between its dates. */
+export const menus = sqliteTable("menus", {
+  id: id(),
+  name: text("name").notNull(),
+  season: text("season", { enum: SEASONS }).notNull().default("all-year"),
+  /** Shop-local "YYYY-MM-DD"; empty means no limit. */
+  startsOn: text("starts_on"),
+  endsOn: text("ends_on"),
+  /** Switched on by the owner. A menu with dates is live only between them. */
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  notes: text("notes").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  ...timestamps,
+});
+
+/** A recipe on a menu, with the name customers see (which can differ from the staff name). */
+export const menuItems = sqliteTable("menu_items", {
+  id: id(),
+  menuId: text("menu_id")
+    .notNull()
+    .references(() => menus.id, { onDelete: "cascade" }),
+  recipeId: text("recipe_id")
+    .notNull()
+    .references(() => recipes.id, { onDelete: "cascade" }),
+  /** Name on the board and menu. Empty uses the recipe's name. */
+  displayName: text("display_name").notNull().default(""),
+  description: text("description").notNull().default(""),
+  /** Heading it sits under on the board. Empty uses the recipe's category. */
+  section: text("section").notNull().default(""),
+  featured: integer("featured", { mode: "boolean" }).notNull().default(false),
+  /** Off when it's sold out or the ingredient isn't in. */
+  available: integer("available", { mode: "boolean" }).notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const AI_REPORT_KINDS = ["trends", "pulse"] as const;
+export type AiReportKind = (typeof AI_REPORT_KINDS)[number];
+
+/**
+ * Results from the optional AI helper: trend ideas and pulse checks. Kept
+ * apart from the app's own rule-based alerts, which never depend on these.
+ */
+export const aiReports = sqliteTable("ai_reports", {
+  id: id(),
+  kind: text("kind", { enum: AI_REPORT_KINDS }).notNull(),
+  data: text("data", { mode: "json" }).$type<Record<string, unknown>>().notNull(),
+  /** Web pages the research cited, for trend scans. */
+  sources: text("sources", { mode: "json" })
+    .$type<{ title: string; url: string }[]>()
+    .notNull()
+    .$defaultFn(() => []),
+  model: text("model").notNull().default(""),
+  createdBy: text("created_by").notNull().default(""),
+  dismissedAt: integer("dismissed_at", { mode: "timestamp_ms" }),
   ...timestamps,
 });

@@ -38,7 +38,7 @@ export function AppShell({
   return (
     <div className="min-h-dvh lg:pl-60">
       {/* Sidebar: tablet landscape and up */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-brand-950 px-3 py-4 lg:flex print:hidden">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-brand-950 px-3 py-4 pt-[max(1rem,env(safe-area-inset-top))] lg:flex print:hidden">
         <Link href="/" className="mb-6 flex items-center gap-2.5 px-3">
           <span className="flex size-8 items-center justify-center rounded-lg bg-brand-400 text-brand-950">
             <Coffee className="size-5" strokeWidth={2.25} />
@@ -66,7 +66,7 @@ export function AppShell({
       </aside>
 
       {/* Top bar: phones and portrait tablets */}
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-stone-200 bg-white/90 px-4 backdrop-blur lg:hidden print:hidden">
+      <header className="sticky top-0 z-20 flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center pt-[env(safe-area-inset-top)] justify-between border-b border-stone-200 bg-white/90 px-4 backdrop-blur lg:hidden print:hidden">
         <Link href="/" className="flex items-center gap-2">
           <span className="flex size-7 items-center justify-center rounded-md bg-brand-800 text-white">
             <Coffee className="size-4" strokeWidth={2.25} />

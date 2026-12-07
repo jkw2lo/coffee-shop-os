@@ -8,6 +8,8 @@ import { describeDays } from "@/lib/equipment/due";
 import { DUE_TONE } from "@/lib/equipment/labels";
 import { getUpkeepAlerts } from "@/lib/equipment/queries";
 import { shopNow } from "@/lib/playbook/time";
+import { InfoTip } from "@/components/info-tip";
+import { TodaySection } from "@/components/today/today-section";
 import { getMainLocation } from "@/lib/shop";
 
 /** Reported problems, maintenance due this week, and expiries within 30 days. */
@@ -16,10 +18,14 @@ export async function TodayUpkeep() {
   await connection();
   const loc = await getMainLocation();
   const a = await getUpkeepAlerts(loc.id, shopNow(loc.timezone).date);
-  if (!a.issues.length && !a.tasks.length && !a.expiring.length) {
-    return <Card className="p-4 text-sm text-stone-500"><Tr text={"No maintenance or renewals due this week."} /></Card>;
-  }
+  if (!a.issues.length && !a.tasks.length && !a.expiring.length) return null;
   return (
+    <TodaySection
+      id="upkeep"
+      title={<Tr text={"Maintenance & renewals"} />}
+      info={<InfoTip id="today.upkeep" />}
+      link={{ href: "/playbook/equipment", label: <Tr text={"Equipment"} /> }}
+    >
     <Card className="divide-y divide-stone-100">
       {a.issues.map((i) => (
         <Link key={i.id} href={`/playbook/equipment/${i.equipmentId}`} className="flex gap-3 px-4 py-2.5 text-sm hover:bg-stone-50">
@@ -53,5 +59,6 @@ export async function TodayUpkeep() {
         </Link>
       ))}
     </Card>
+    </TodaySection>
   );
 }

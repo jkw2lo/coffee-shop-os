@@ -56,11 +56,27 @@ export function WasteLog({
 
   const option = options.find((o) => o.value === ref);
 
+  // What this shop logs most, with its usual amount, unit and reason: one tap fills the form.
+  const favourites = useMemo(() => {
+    const byRef = new Map<string, { count: number; quantity: number; unit: string; reason: WasteReason }>();
+    for (const e of entries) {
+      const key = e.itemId ? `item:${e.itemId}` : e.recipeId ? `recipe:${e.recipeId}` : null;
+      if (!key || !options.some((o) => o.value === key)) continue;
+      const prev = byRef.get(key);
+      if (prev) prev.count++;
+      else byRef.set(key, { count: 1, quantity: e.quantity, unit: e.unit, reason: e.reason });
+    }
+    return [...byRef]
+      .sort((a, b) => b[1].count - a[1].count)
+      .slice(0, 6)
+      .map(([value, f]) => ({ value, ...f, label: options.find((o) => o.value === value)!.label }));
+  }, [entries, options]);
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const q = Number(quantity);
     if (!option || !Number.isFinite(q) || q <= 0) {
-      setMessage({ tone: "error", text: "Pick what was wasted and how much." });
+      setMessage({ tone: "error", text: t("Pick what was wasted and how much.") });
       return;
     }
     const [kind, id] = ref.split(":");
@@ -76,9 +92,10 @@ export function WasteLog({
       if (res.ok) {
         setMessage({
           tone: "ok",
-          text: `Logged ${formatNumber(q)} ${unit || option.units[0]} ${option.label}${
-            showCosts && res.data.value !== null ? ` (${formatMoney(res.data.value)})` : ""
-          }.`,
+          text:
+            showCosts && res.data.value !== null
+              ? t("Logged {amount} {unit} {name} ({value}).", { amount: formatNumber(q), unit: unit || option.units[0], name: option.label, value: formatMoney(res.data.value) })
+              : t("Logged {amount} {unit} {name}.", { amount: formatNumber(q), unit: unit || option.units[0], name: option.label }),
         });
         setQuantity("");
         setNote("");
@@ -105,6 +122,32 @@ export function WasteLog({
         <Card className="p-5">
           <h2 className="mb-4 flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Log waste"} />{" "}<InfoTip id="stock.waste" /></h2>
           <form onSubmit={submit} className="space-y-4">
+            {favourites.length > 0 && (
+              <div>
+                <p className="mb-1.5 text-sm font-medium text-stone-700">{t("Often logged")}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {favourites.map((f) => (
+                    <button
+                      key={f.value}
+                      type="button"
+                      onClick={() => {
+                        setRef(f.value);
+                        setUnit(f.unit);
+                        setQuantity(String(f.quantity));
+                        setReason(f.reason);
+                        setMessage(null);
+                      }}
+                      className={cn(
+                        "rounded-full px-3 py-1.5 text-sm ring-1 ring-inset touch:py-2",
+                        ref === f.value ? "bg-brand-800 text-white ring-brand-800" : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-50",
+                      )}
+                    >
+                      {f.label} · {formatNumber(f.quantity)} {f.unit}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <Field label={t("What")}>
               <select
                 className={inputClass}
@@ -130,12 +173,24 @@ export function WasteLog({
             </Field>
             <div className="flex flex-wrap gap-3">
               <Field label={t("How much")}>
-                <input
-                  className={cn(inputClass, "w-28! text-right")}
-                  inputMode="decimal"
-                  value={quantity}
-                  onChange={(e) => setQuantity(e.target.value)}
-                />
+                <div className="flex items-center gap-1.5">
+                  <input
+                    className={cn(inputClass, "w-24! text-right")}
+                    inputMode="decimal"
+                    value={quantity}
+                    onChange={(e) => setQuantity(e.target.value)}
+                  />
+                  {[1, 2, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setQuantity(String(n))}
+                      className="h-10 min-w-10 rounded-lg bg-stone-100 px-2 text-sm font-semibold text-stone-700 hover:bg-stone-200 touch:h-11 touch:min-w-11"
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
               </Field>
               <Field label={t("Unit")}>
                 <select
