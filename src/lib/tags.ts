@@ -6,3 +6,4 @@ export const UNITS_TAG = "units";
 export const LOCATIONS_TAG = "locations";
 export const PLAYBOOK_TAG = "playbook";
 export const SALES_TAG = "sales";
+export const EQUIPMENT_TAG = "equipment";

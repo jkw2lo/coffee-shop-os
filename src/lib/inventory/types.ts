@@ -62,6 +62,8 @@ export type CountDetail = {
   completedAt: number | null;
   completedBy: string;
   lines: Record<string, CountLine>;
+  /** Each item's quantity at its previous finished count, in base units. */
+  previous: Record<string, { baseQty: number; date: string }>;
   sheet: StockRow[];
   areas: StorageAreaRow[];
 };

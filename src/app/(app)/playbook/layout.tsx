@@ -12,8 +12,10 @@ export default async function PlaybookLayout({ children }: LayoutProps<"/playboo
         { href: "/playbook/checklists", label: "Checklists" },
         { href: "/playbook/procedures", label: "Procedures" },
         { href: "/playbook/logs", label: "Logs" },
+        { href: "/playbook/equipment", label: "Equipment" },
+        { href: "/playbook/compliance", label: "Compliance" },
       ]}
-      soon={["Training", "Equipment"]}
+      soon={["Training"]}
     >
       {children}
     </SectionLayout>

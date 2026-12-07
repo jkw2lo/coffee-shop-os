@@ -22,6 +22,9 @@ const RULES = {
   viewReports: ["owner", "manager", "bookkeeper"],
   importSales: ["owner", "manager", "bookkeeper"],
   mapMenu: ["owner", "manager"],
+  manageEquipment: ["owner", "manager"],
+  doMaintenance: ["owner", "manager", "lead", "staff"],
+  manageCompliance: ["owner", "manager"],
   manageTeam: ["owner"],
   manageSettings: ["owner"],
 } satisfies Record<string, Role[]>;

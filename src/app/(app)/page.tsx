@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { TodayChecklists } from "@/components/playbook/today-checklists";
 import { TodayLowStock, TodayOrders } from "@/components/today-stock";
+import { TodayUpkeep } from "@/components/equipment/today-upkeep";
 import { Badge, Card, PageHeader, Skeleton } from "@/components/ui";
 import { RECIPE_TYPE_LABELS } from "@/lib/recipes/constants";
 import { getRecipeList } from "@/lib/recipes/queries";
@@ -147,6 +148,22 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
               <TodayOrders />
             </Suspense>
           </div>
+          {user.can.viewPlaybook && (
+            <div>
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="font-semibold text-stone-900">Maintenance & renewals</h2>
+                <Link
+                  href="/playbook/equipment"
+                  className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-900"
+                >
+                  Equipment <ArrowRight className="size-4" />
+                </Link>
+              </div>
+              <Suspense fallback={<Skeleton className="h-24" />}>
+                <TodayUpkeep />
+              </Suspense>
+            </div>
+          )}
           <div>
             <h2 className="mb-3 font-semibold text-stone-900">Low stock</h2>
             <Suspense fallback={<Skeleton className="h-32" />}>

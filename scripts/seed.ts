@@ -4,6 +4,10 @@
  */
 import { db } from "@/db";
 import {
+  complianceItems,
+  equipment,
+  maintenanceLogs,
+  maintenanceTasks,
   posMappings,
   salesImports,
   salesLines,
@@ -727,8 +731,210 @@ function rng(seed: number) {
   };
 }
 
+// ── Equipment and compliance ─────────────────────────────────────────────
+// Dates are days relative to today, so the demo always has something due.
+type SeedEquipment = {
+  name: string;
+  kind: "espresso" | "grinder" | "brewer" | "refrigeration" | "ice" | "water" | "oven";
+  make: string;
+  model: string;
+  purchasedDaysAgo: number;
+  warrantyDaysLeft?: number;
+  service?: [name: string, phone: string];
+  tasks: [title: string, everyDays: number, lastDoneDaysAgo: number | null, sop?: string][];
+};
+
+const EQUIPMENT: SeedEquipment[] = [
+  {
+    name: "Espresso machine",
+    kind: "espresso",
+    make: "Example",
+    model: "2-group",
+    purchasedDaysAgo: 700,
+    warrantyDaysLeft: 30,
+    service: ["Example Espresso Service", "(555) 010-0133"],
+    tasks: [
+      ["Replace group gaskets and screens", 90, 96, "Backflushing the espresso machine"],
+      ["Descale and check boiler pressure", 180, 40],
+      ["Soak portafilters and baskets", 7, 5],
+    ],
+  },
+  {
+    name: "Grinder 1 (house)",
+    kind: "grinder",
+    make: "Example",
+    model: "Flat burr 75mm",
+    purchasedDaysAgo: 700,
+    service: ["Example Espresso Service", "(555) 010-0133"],
+    tasks: [
+      ["Brush out burrs and chute", 7, 8],
+      ["Replace burrs", 365, 300],
+    ],
+  },
+  {
+    name: "Grinder 2 (decaf)",
+    kind: "grinder",
+    make: "Example",
+    model: "Flat burr 64mm",
+    purchasedDaysAgo: 400,
+    tasks: [["Brush out burrs and chute", 7, 2]],
+  },
+  {
+    name: "Walk-in cooler",
+    kind: "refrigeration",
+    make: "Example",
+    model: "6×8 walk-in",
+    purchasedDaysAgo: 1500,
+    service: ["Example Refrigeration", "(555) 010-0177"],
+    tasks: [
+      ["Clean condenser coils", 90, 60],
+      ["Check door gasket and sweep", 30, 33],
+    ],
+  },
+  {
+    name: "Under-counter milk fridge",
+    kind: "refrigeration",
+    make: "Example",
+    model: "2-door under-counter",
+    purchasedDaysAgo: 600,
+    tasks: [["Clean condenser coils", 90, 20]],
+  },
+  {
+    name: "Ice machine",
+    kind: "ice",
+    make: "Example",
+    model: "250 lb/day",
+    purchasedDaysAgo: 900,
+    service: ["Example Refrigeration", "(555) 010-0177"],
+    tasks: [["Clean and sanitize", 180, 176]],
+  },
+  {
+    name: "Water filtration",
+    kind: "water",
+    make: "Example",
+    model: "Twin-cartridge",
+    purchasedDaysAgo: 700,
+    tasks: [["Replace filter cartridges", 180, 150]],
+  },
+  {
+    name: "Convection oven",
+    kind: "oven",
+    make: "Example",
+    model: "Half-size",
+    purchasedDaysAgo: 500,
+    tasks: [["Deep clean interior and fan", 30, 12]],
+  },
+];
+
+const COMPLIANCE: { name: string; kind: "license" | "permit" | "certificate" | "insurance" | "inspection"; holder?: string; expiresInDays: number; reference?: string; notes?: string }[] = [
+  { name: "Health permit", kind: "permit", expiresInDays: 24, reference: "HP-20417", notes: "Renew online with the county; inspection usually follows within 2 weeks." },
+  { name: "Business license", kind: "license", expiresInDays: 205, reference: "BL-88213" },
+  { name: "General liability insurance", kind: "insurance", expiresInDays: 140 },
+  { name: "Fire extinguisher inspection", kind: "inspection", expiresInDays: 48 },
+  { name: "Food handler card", kind: "certificate", holder: "Maya", expiresInDays: 410 },
+  { name: "Food handler card", kind: "certificate", holder: "Leo", expiresInDays: 12 },
+  { name: "Food handler card", kind: "certificate", holder: "Ana", expiresInDays: -5 },
+  { name: "Food protection manager certificate", kind: "certificate", holder: "Casey", expiresInDays: 760 },
+];
+
+/**
+ * Equipment, maintenance and compliance records. Also runnable on its own
+ * (`npm run db:seed -- --upkeep-only`) to add them to an existing database
+ * without touching anything else.
+ */
+async function seedUpkeep(locationId: string, today: string, sopId: Map<string, string>) {
+  await db.delete(maintenanceLogs);
+  await db.delete(maintenanceTasks);
+  await db.delete(equipment);
+  await db.delete(complianceItems);
+  for (const e of EQUIPMENT) {
+    const [row] = await db
+      .insert(equipment)
+      .values({
+        locationId,
+        name: e.name,
+        kind: e.kind,
+        make: e.make,
+        model: e.model,
+        purchaseDate: addDays(today, -e.purchasedDaysAgo),
+        warrantyUntil: e.warrantyDaysLeft === undefined ? null : addDays(today, e.warrantyDaysLeft),
+        serviceName: e.service?.[0] ?? "",
+        servicePhone: e.service?.[1] ?? "",
+      })
+      .returning({ id: equipment.id });
+    for (const [title, every, lastAgo, sop] of e.tasks) {
+      const [task] = await db
+        .insert(maintenanceTasks)
+        .values({
+          equipmentId: row.id,
+          title,
+          intervalDays: every,
+          lastDoneDate: lastAgo === null ? null : addDays(today, -lastAgo),
+          sopId: sop ? (sopId.get(sop) ?? null) : null,
+        })
+        .returning({ id: maintenanceTasks.id });
+      if (lastAgo !== null) {
+        await db.insert(maintenanceLogs).values({
+          equipmentId: row.id,
+          taskId: task.id,
+          kind: "maintenance",
+          date: addDays(today, -lastAgo),
+          description: title,
+          recordedBy: "Maya",
+        });
+      }
+    }
+    if (e.kind === "espresso") {
+      await db.insert(maintenanceLogs).values([
+        {
+          equipmentId: row.id,
+          kind: "repair",
+          date: addDays(today, -21),
+          description: "Replaced leaking steam valve on group 1",
+          cost: 185,
+          recordedBy: "Casey",
+        },
+        {
+          equipmentId: row.id,
+          kind: "issue",
+          date: addDays(today, -1),
+          description: "Group 2 drips after the shot ends and shots are running fast",
+          resolved: false,
+          recordedBy: "Leo",
+        },
+      ]);
+    }
+  }
+  await db.insert(complianceItems).values(
+    COMPLIANCE.map((c) => ({
+      locationId,
+      name: c.name,
+      kind: c.kind,
+      holder: c.holder ?? "",
+      reference: c.reference ?? "",
+      expiresDate: addDays(today, c.expiresInDays),
+      notes: c.notes ?? "",
+    })),
+  );
+
+}
+
+async function seedUpkeepOnly() {
+  const [loc] = await db.select().from(locations).limit(1);
+  if (!loc) throw new Error("No shop yet. Run the full seed or set up the shop first.");
+  const sopRows = await db.select({ id: sops.id, title: sops.title }).from(sops);
+  await seedUpkeep(loc.id, shopNow(loc.timezone).date, new Map(sopRows.map((r) => [r.title, r.id])));
+  console.log(`Seeded ${EQUIPMENT.length} pieces of equipment and ${COMPLIANCE.length} compliance records.`);
+}
+
 async function main() {
+  if (process.argv.includes("--upkeep-only")) return seedUpkeepOnly();
+
   console.log("Clearing existing data…");
+  await db.delete(maintenanceLogs);
+  await db.delete(maintenanceTasks);
+  await db.delete(equipment);
+  await db.delete(complianceItems);
   await db.delete(posMappings);
   await db.delete(salesLines);
   await db.delete(salesImports);
@@ -1302,8 +1508,10 @@ async function main() {
     }),
   );
 
+  await seedUpkeep(loc.id, today, sopId);
+
   console.log(
-    `Seeded ${sales.length} sales lines over ${saleDays.length} days, ${TEAM.length} demo accounts, inventory (${AREAS.length} areas, 2 counts, 5 orders, ${waste.length} waste entries), ${SOPS.length} procedures, ${CHECKLISTS.length} checklists with 3 days of history, ${ITEMS.length} items, ${VENDORS.length} vendors, ${PACKS.length} vendor prices and ${RECIPES.length} recipes.`,
+    `Seeded ${EQUIPMENT.length} pieces of equipment, ${COMPLIANCE.length} compliance records, ${sales.length} sales lines over ${saleDays.length} days, ${TEAM.length} demo accounts, inventory (${AREAS.length} areas, 2 counts, 5 orders, ${waste.length} waste entries), ${SOPS.length} procedures, ${CHECKLISTS.length} checklists with 3 days of history, ${ITEMS.length} items, ${VENDORS.length} vendors, ${PACKS.length} vendor prices and ${RECIPES.length} recipes.`,
   );
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, CircleCheck, Trash2 } from "lucide-react";
+import { Check, ChevronRight, CircleCheck, Minus, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
@@ -9,6 +9,7 @@ import { completeCount, discardCount, recordCount } from "@/lib/inventory/action
 import { formatCount } from "@/lib/inventory/format";
 import type { CountDetail, CountLine, StockRow } from "@/lib/inventory/types";
 import { formatShopDate } from "@/lib/playbook/time";
+import { formatNumber } from "@/lib/recipes/format";
 
 export function CountSheet({
   count,
@@ -103,6 +104,14 @@ export function CountSheet({
                   key={r.itemId}
                   row={r}
                   line={lines[r.itemId]}
+                  previous={
+                    count.previous[r.itemId]
+                      ? {
+                          quantity: count.previous[r.itemId].baseQty / r.countFactor,
+                          date: count.previous[r.itemId].date,
+                        }
+                      : null
+                  }
                   disabled={readOnly}
                   onSave={(q) => save(r.itemId, q)}
                 />
@@ -171,17 +180,26 @@ export function CountSheet({
 function CountRow({
   row,
   line,
+  previous,
   disabled,
   onSave,
 }: {
   row: StockRow;
   line: CountLine | undefined;
+  /** Quantity at the previous count, in this item's count unit. */
+  previous: { quantity: number; date: string } | null;
   disabled: boolean;
   onSave: (quantity: number | null) => void;
 }) {
   const expected = row.onHandBase;
+  // The stepper starts from what's entered, else the previous count, else zero.
+  const base = line?.quantity ?? previous?.quantity ?? 0;
+  const step = (delta: number) => onSave(Math.max(0, Math.round((base + delta) * 100) / 100));
+  const stepBtn =
+    "flex size-11 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 active:bg-stone-300 disabled:opacity-40";
+
   return (
-    <div className={cn("flex items-center gap-3 px-4 py-2.5", line && "bg-emerald-50/40")}>
+    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5", line && "bg-emerald-50/40")}>
       <span
         className={cn(
           "flex size-7 shrink-0 items-center justify-center rounded-md",
@@ -190,30 +208,70 @@ function CountRow({
       >
         <Check className="size-4" strokeWidth={3} />
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-40 flex-1">
         <p className="font-medium text-stone-900">{row.name}</p>
         <p className="text-xs text-stone-500">
-          {expected !== null && `Expected ~${formatCount(expected, row.countFactor, row.countUnit)}`}
-          {expected !== null && row.parLevel !== null && " · "}
-          {row.parLevel !== null && `Par ${row.parLevel}`}
+          {previous ? (
+            <span className="font-medium text-stone-700">
+              Last count {formatNumber(previous.quantity)} {row.countUnit}
+              <span className="font-normal text-stone-500"> ({formatShopDate(previous.date)})</span>
+            </span>
+          ) : (
+            "Not counted before"
+          )}
+          {expected !== null && ` · Expected ~${formatCount(expected, row.countFactor, row.countUnit)}`}
+          {row.parLevel !== null && ` · Par ${row.parLevel}`}
         </p>
       </div>
-      <input
-        key={`${row.itemId}-${line?.countedAt ?? 0}`}
-        aria-label={`${row.name} count`}
-        inputMode="decimal"
-        disabled={disabled}
-        defaultValue={line?.quantity ?? ""}
-        onBlur={(e) => {
-          const raw = e.currentTarget.value.trim();
-          const q = raw === "" ? null : Number(raw);
-          if (q !== null && (!Number.isFinite(q) || q < 0)) return;
-          if (q !== (line?.quantity ?? null)) onSave(q);
-        }}
-        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-        className={cn(inputClass, "h-11 w-24! text-right text-lg font-semibold tabular-nums")}
-      />
-      <span className="w-14 text-sm text-stone-500">{row.countUnit}</span>
+      <div className="ml-auto flex items-center gap-1.5">
+        {!line && previous && !disabled && (
+          <button
+            type="button"
+            onClick={() => onSave(previous.quantity)}
+            className="mr-1 h-11 rounded-lg px-2.5 text-sm font-medium text-brand-700 hover:bg-brand-50"
+          >
+            Same as last
+          </button>
+        )}
+        <button
+          type="button"
+          aria-label={`One less ${row.name}`}
+          disabled={disabled || base <= 0}
+          onClick={() => step(-1)}
+          className={stepBtn}
+        >
+          <Minus className="size-5" />
+        </button>
+        <input
+          key={`${row.itemId}-${line?.countedAt ?? 0}`}
+          aria-label={`${row.name} count`}
+          inputMode="decimal"
+          disabled={disabled}
+          defaultValue={line?.quantity ?? ""}
+          placeholder={previous ? formatNumber(previous.quantity) : "0"}
+          onBlur={(e) => {
+            const raw = e.currentTarget.value.trim();
+            const q = raw === "" ? null : Number(raw);
+            if (q !== null && (!Number.isFinite(q) || q < 0)) return;
+            if (q !== (line?.quantity ?? null)) onSave(q);
+          }}
+          onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          className={cn(
+            inputClass,
+            "h-11 w-20! text-center text-lg font-semibold tabular-nums placeholder:font-normal placeholder:text-stone-300",
+          )}
+        />
+        <button
+          type="button"
+          aria-label={`One more ${row.name}`}
+          disabled={disabled}
+          onClick={() => step(1)}
+          className={stepBtn}
+        >
+          <Plus className="size-5" />
+        </button>
+        <span className="w-14 text-sm text-stone-500">{row.countUnit}</span>
+      </div>
     </div>
   );
 }

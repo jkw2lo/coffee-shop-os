@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, isNull, lt } from "drizzle-orm";
 import { db } from "@/db";
 import { inventoryCountLines, inventoryCounts, wasteEntries } from "@/db/schema";
 import { loadStockRows, loadStorageAreas, sheetOrder } from "./data";
@@ -35,11 +35,32 @@ export async function getOpenCount(locationId: string) {
 export async function getCount(id: string): Promise<CountDetail | null> {
   const count = await db.query.inventoryCounts.findFirst({ where: eq(inventoryCounts.id, id) });
   if (!count) return null;
-  const [lines, rows, areas] = await Promise.all([
+  const [lines, rows, areas, earlier] = await Promise.all([
     db.select().from(inventoryCountLines).where(eq(inventoryCountLines.countId, id)),
     loadStockRows(count.locationId),
     loadStorageAreas(count.locationId),
+    // Lines from counts finished before this one started, newest first.
+    db
+      .select({
+        itemId: inventoryCountLines.itemId,
+        baseQty: inventoryCountLines.baseQty,
+        date: inventoryCounts.date,
+      })
+      .from(inventoryCountLines)
+      .innerJoin(inventoryCounts, eq(inventoryCounts.id, inventoryCountLines.countId))
+      .where(
+        and(
+          eq(inventoryCounts.locationId, count.locationId),
+          isNotNull(inventoryCounts.completedAt),
+          lt(inventoryCounts.completedAt, count.startedAt),
+        ),
+      )
+      .orderBy(desc(inventoryCounts.completedAt)),
   ]);
+  const previous: CountDetail["previous"] = {};
+  for (const e of earlier) {
+    if (!previous[e.itemId]) previous[e.itemId] = { baseQty: e.baseQty, date: e.date };
+  }
   const counted = new Set(lines.map((l) => l.itemId));
   return {
     id: count.id,
@@ -57,6 +78,7 @@ export async function getCount(id: string): Promise<CountDetail | null> {
         },
       ]),
     ),
+    previous,
     // Untracked items still show if someone counted them on this sheet.
     sheet: sheetOrder(
       rows.map((r) => (counted.has(r.itemId) ? { ...r, tracked: true } : r)),

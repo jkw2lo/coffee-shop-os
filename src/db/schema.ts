@@ -609,3 +609,107 @@ export const posMappings = sqliteTable("pos_mappings", {
   variantId: text("variant_id").references(() => recipeVariants.id, { onDelete: "set null" }),
   ignored: integer("ignored", { mode: "boolean" }).notNull().default(false),
 });
+
+// ── Equipment and compliance ──────────────────────────────────────────────
+
+export const EQUIPMENT_KINDS = [
+  "espresso",
+  "grinder",
+  "brewer",
+  "refrigeration",
+  "ice",
+  "water",
+  "oven",
+  "dishwasher",
+  "other",
+] as const;
+export type EquipmentKind = (typeof EQUIPMENT_KINDS)[number];
+
+export const equipment = sqliteTable("equipment", {
+  id: id(),
+  locationId: text("location_id")
+    .notNull()
+    .references(() => locations.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  kind: text("kind", { enum: EQUIPMENT_KINDS }).notNull().default("other"),
+  make: text("make").notNull().default(""),
+  model: text("model").notNull().default(""),
+  serialNumber: text("serial_number").notNull().default(""),
+  /** "YYYY-MM-DD" */
+  purchaseDate: text("purchase_date"),
+  warrantyUntil: text("warranty_until"),
+  serviceName: text("service_name").notNull().default(""),
+  servicePhone: text("service_phone").notNull().default(""),
+  serviceEmail: text("service_email").notNull().default(""),
+  manualUrl: text("manual_url").notNull().default(""),
+  notes: text("notes").notNull().default(""),
+  archived: integer("archived", { mode: "boolean" }).notNull().default(false),
+  ...timestamps,
+});
+
+/** Preventive maintenance that repeats, e.g. "Replace burrs every 365 days". */
+export const maintenanceTasks = sqliteTable("maintenance_tasks", {
+  id: id(),
+  equipmentId: text("equipment_id")
+    .notNull()
+    .references(() => equipment.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  intervalDays: integer("interval_days").notNull(),
+  /** "YYYY-MM-DD"; null means never done, so it's due now. */
+  lastDoneDate: text("last_done_date"),
+  sopId: text("sop_id").references(() => sops.id, { onDelete: "set null" }),
+  notes: text("notes").notNull().default(""),
+});
+
+export const MAINTENANCE_LOG_KINDS = ["maintenance", "repair", "issue"] as const;
+export type MaintenanceLogKind = (typeof MAINTENANCE_LOG_KINDS)[number];
+
+/** Something done to, or reported about, a piece of equipment. */
+export const maintenanceLogs = sqliteTable("maintenance_logs", {
+  id: id(),
+  equipmentId: text("equipment_id")
+    .notNull()
+    .references(() => equipment.id, { onDelete: "cascade" }),
+  taskId: text("task_id").references(() => maintenanceTasks.id, { onDelete: "set null" }),
+  kind: text("kind", { enum: MAINTENANCE_LOG_KINDS }).notNull(),
+  date: text("date").notNull(),
+  description: text("description").notNull(),
+  cost: real("cost"),
+  /** For reported issues: fixed yet? */
+  resolved: integer("resolved", { mode: "boolean" }).notNull().default(true),
+  resolvedNote: text("resolved_note").notNull().default(""),
+  recordedBy: text("recorded_by").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`(unixepoch() * 1000)`),
+});
+
+export const COMPLIANCE_KINDS = [
+  "license",
+  "permit",
+  "certificate",
+  "insurance",
+  "inspection",
+  "other",
+] as const;
+export type ComplianceKind = (typeof COMPLIANCE_KINDS)[number];
+
+/** Anything that expires and must be renewed: permits, licenses, food handler cards. */
+export const complianceItems = sqliteTable("compliance_items", {
+  id: id(),
+  locationId: text("location_id")
+    .notNull()
+    .references(() => locations.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  kind: text("kind", { enum: COMPLIANCE_KINDS }).notNull().default("other"),
+  /** Who it belongs to, e.g. a staff member for a food handler card. */
+  holder: text("holder").notNull().default(""),
+  userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+  reference: text("reference").notNull().default(""),
+  issuedDate: text("issued_date"),
+  expiresDate: text("expires_date"),
+  documentUrl: text("document_url").notNull().default(""),
+  notes: text("notes").notNull().default(""),
+  archived: integer("archived", { mode: "boolean" }).notNull().default(false),
+  ...timestamps,
+});

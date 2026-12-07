@@ -28,6 +28,11 @@ Product spec: https://claude.ai/artifact/A6j5pTLNY9Ss5jWSctWfqM
   them; sign-off locks the run, and a manager can reopen it.
 - **Procedures** — step-by-step SOPs with tips and warnings, version history, and links
   from checklist items ("How to").
+- **Equipment** — each machine with make, model, serial, warranty, manual and who
+  services it; repeating maintenance tasks with due dates ("Done" logs it), repairs with
+  cost, and "Report a problem" for anyone on shift, which managers resolve.
+- **Compliance** — permits, licenses, inspections, insurance and food handler cards with
+  expiry status; anything expiring within 30 days shows on Today.
 - **Logs** — 30 days of temperature and other readings with corrective actions, plus
   checklist history; printable for a health inspection.
 - **Stock → Inventory** — on-hand stock for every tracked item, estimated from the last
@@ -102,7 +107,8 @@ npm run dev        # http://localhost:3000
 ```
 
 Other scripts: `npm run db:push` (apply schema changes), `npm run db:seed` (reload
-starter data — wipes the database), `npm run db:studio`, `npm run typecheck`,
+starter data — wipes the database; `npm run db:seed -- --upkeep-only` replaces just the
+equipment and compliance records), `npm run db:studio`, `npm run typecheck`,
 `npm run lint`, `npm test` (unit conversion, costing, time, stock levels, orders, auth, CSV, usage).
 
 After reseeding while the dev server is running, restart it so cached reads refresh.
