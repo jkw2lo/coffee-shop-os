@@ -12,10 +12,15 @@ Product spec: https://claude.ai/artifact/A6j5pTLNY9Ss5jWSctWfqM
 1. Click the button (or **Code → Codespaces → Create codespace on main**). Works from a
    laptop or an iPad.
 2. Wait a couple of minutes the first time while it installs and loads the demo shop.
-3. The app opens in a new tab. If it doesn't, open the **Ports** tab and click the globe
-   next to port 3000.
+3. The app opens in a new tab once it's ready. If it doesn't, open the **Ports** tab and
+   click the globe next to port 3000.
 4. Sign in as **Casey**, PIN **1234** (owner). Other demo people are listed under
    [Demo accounts](#demo-accounts-seed-data-only).
+
+If the page says the codespace "is currently unable to handle this request", the app
+isn't up yet. Give it a minute (the first start installs everything), then reload. If it
+still fails, run `bash .devcontainer/start.sh --follow` in the codespace's terminal: it
+starts the app if it isn't running and shows its log.
 
 The codespace keeps its data until you delete it; run `npm run db:reset` in its terminal
 to start the demo shop over. Codespaces stop after 30 idle minutes and only use your
