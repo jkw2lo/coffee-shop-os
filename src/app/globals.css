@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  /* Roasted-coffee brand scale */
+  --color-brand-50: #faf6f2;
+  --color-brand-100: #f3e9de;
+  --color-brand-200: #e6d0b9;
+  --color-brand-300: #d4b08d;
+  --color-brand-400: #bf8c61;
+  --color-brand-500: #a96f44;
+  --color-brand-600: #8d5634;
+  --color-brand-700: #70432b;
+  --color-brand-800: #563425;
+  --color-brand-900: #3e261c;
+  --color-brand-950: #22140e;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-stone-50);
+  color: var(--color-stone-900);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Keep focus visible for keyboard users everywhere. */
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+}

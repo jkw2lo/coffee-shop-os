@@ -1,0 +1,78 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import type { RecipeType } from "@/db/schema";
+import { cn } from "@/components/ui";
+import { RECIPE_TYPE_PLURAL } from "@/lib/recipes/constants";
+import type { RecipeListEntry } from "@/lib/recipes/types";
+
+const TYPES: RecipeType[] = ["drink", "food", "batch"];
+
+export function BarIndex({ recipes }: { recipes: RecipeListEntry[] }) {
+  const available = TYPES.filter((t) => recipes.some((r) => r.type === t));
+  const [type, setType] = useState<RecipeType>(available[0] ?? "drink");
+  const shown = recipes.filter((r) => r.type === type);
+
+  const groups = new Map<string, RecipeListEntry[]>();
+  for (const r of shown) {
+    const key = r.category || "Other";
+    groups.set(key, [...(groups.get(key) ?? []), r]);
+  }
+
+  return (
+    <>
+      <div className="mb-8 flex gap-2" role="tablist">
+        {available.map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={type === t}
+            onClick={() => setType(t)}
+            className={cn(
+              "h-14 rounded-xl px-6 text-xl font-semibold",
+              type === t
+                ? "bg-brand-300 text-brand-950"
+                : "bg-white/5 text-brand-100 hover:bg-white/10",
+            )}
+          >
+            {RECIPE_TYPE_PLURAL[t]}
+          </button>
+        ))}
+      </div>
+
+      {shown.length === 0 && (
+        <p className="text-xl text-brand-200/70">No published recipes yet.</p>
+      )}
+
+      <div className="space-y-8">
+        {[...groups].map(([category, list]) => (
+          <section key={category}>
+            <h2 className="mb-3 text-sm font-semibold tracking-widest text-brand-300/70 uppercase">
+              {category}
+            </h2>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+              {list.map((r) => (
+                <Link
+                  key={r.id}
+                  href={`/bar/${r.id}`}
+                  className="flex min-h-28 flex-col justify-between rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10 hover:bg-white/10 active:bg-white/15"
+                >
+                  <span className="text-2xl leading-tight font-semibold text-white">
+                    {r.name}
+                  </span>
+                  {r.allergens.length > 0 && (
+                    <span className="mt-3 text-sm text-red-300">
+                      {r.allergens.join(" · ")}
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}
