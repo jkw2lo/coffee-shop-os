@@ -10,9 +10,15 @@ export function DemoBar() {
   const t = useT();
   const [pending, startTransition] = useTransition();
   return (
-    <div className="relative z-40 flex items-center justify-center gap-3 bg-amber-100 px-4 py-1.5 text-center text-xs text-amber-950 sm:text-sm lg:pl-64">
-      <Sparkles className="hidden size-4 shrink-0 sm:block" />
-      <span>{t("Demo with a sample coffee shop. Look around and try things; the data resets regularly.")}</span>
+    // Starts beside the sidebar on wide screens so it never covers the logo.
+    <div className="flex items-center justify-between gap-3 bg-amber-100 px-4 py-1.5 text-xs text-amber-950 sm:justify-center sm:text-sm lg:ml-60">
+      <span className="flex min-w-0 items-center gap-2">
+        <Sparkles className="size-4 shrink-0" />
+        <span className="truncate sm:hidden">{t("Demo · sample data")}</span>
+        <span className="hidden truncate sm:inline">
+          {t("Demo with a sample coffee shop. Look around and try things; the data resets regularly.")}
+        </span>
+      </span>
       <button
         type="button"
         disabled={pending}

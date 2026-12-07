@@ -2285,4 +2285,5 @@ export const zhCN: Record<string, string> = {
   "{n} checklists to go, {name}. You've got this.": "还剩 {n} 个清单，{name}。你可以的！",
   "One item is running low. I'm keeping an eye on it.": "有一个物料快用完了，我会帮你盯着。",
   "{n} items are running low. I'm keeping an eye on them.": "有 {n} 个物料快用完了，我会帮你盯着。",
+  "Demo · sample data": "演示版 · 示例数据",
 };
