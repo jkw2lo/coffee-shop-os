@@ -9,6 +9,8 @@ export type CurrentUser = {
   role: "owner" | "manager" | "lead" | "staff";
   canEditRecipes: boolean;
   canSeeCosts: boolean;
+  /** Add and edit items, vendors and prices. */
+  canManageStock: boolean;
 };
 
 export async function getCurrentUser(): Promise<CurrentUser> {
@@ -17,5 +19,6 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     role: "owner",
     canEditRecipes: true,
     canSeeCosts: true,
+    canManageStock: true,
   };
 }

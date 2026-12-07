@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { locations } from "@/db/schema";
 
-export const LOCATIONS_TAG = "locations";
+import { LOCATIONS_TAG } from "@/lib/tags";
 
 /**
  * The shop's locations. Most shops have one; the location switcher only

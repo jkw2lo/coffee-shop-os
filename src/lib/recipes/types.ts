@@ -58,7 +58,7 @@ export type RecipeDetail = {
   status: RecipeStatus;
   version: number;
   updatedAt: number;
-  variants: { id: string; name: string }[];
+  variants: { id: string; name: string; price: number | null }[];
   components: RecipeDetailComponent[];
   steps: { id: string; text: string }[];
   allergens: string[];

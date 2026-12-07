@@ -111,6 +111,7 @@ export async function writeRecipe(
         id: v.id,
         recipeId,
         name: v.name,
+        price: v.price,
         sortOrder: i,
       })),
     );

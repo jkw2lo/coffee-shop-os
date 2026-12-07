@@ -5,6 +5,7 @@
 import { db } from "@/db";
 import {
   componentAmounts,
+  customUnits,
   items,
   locations,
   recipeComponents,
@@ -12,14 +13,25 @@ import {
   recipeSteps,
   recipeVariants,
   recipeVersions,
+  vendorItemPrices,
+  vendorItems,
+  vendors,
   type ItemCategory,
+  type Weekday,
   type RecipeType,
 } from "@/db/schema";
 import { loadEdges } from "@/lib/recipes/edges";
 import { writeRecipe } from "@/lib/recipes/mutations";
 import type { RecipeInput } from "@/lib/recipes/validation";
+import { convert, customUnitMap } from "@/lib/units";
 
-type SeedItem = [name: string, category: ItemCategory, unit: string, allergens?: string[]];
+type SeedItem = [
+  name: string,
+  category: ItemCategory,
+  unit: string,
+  allergens?: string[],
+  costExempt?: boolean,
+];
 
 const ITEMS: SeedItem[] = [
   ["Espresso beans (house blend)", "ingredient", "g"],
@@ -30,8 +42,8 @@ const ITEMS: SeedItem[] = [
   ["Chai concentrate", "ingredient", "ml"],
   ["Granulated sugar", "ingredient", "g"],
   ["Pure vanilla extract", "ingredient", "ml"],
-  ["Filtered water", "ingredient", "ml"],
-  ["Ice", "ingredient", "g"],
+  ["Filtered water", "ingredient", "ml", [], true],
+  ["Ice", "ingredient", "g", [], true],
   ["Croissant dough (frozen)", "ingredient", "each", ["Wheat", "Dairy", "Egg"]],
   ["Eggs", "ingredient", "each", ["Egg"]],
   ["Sourdough bread", "ingredient", "slice", ["Wheat"]],
@@ -66,6 +78,8 @@ type SeedRecipe = {
   category: string;
   description?: string;
   sizes?: string[];
+  /** Menu price per size, in order. */
+  prices?: (number | null)[];
   yieldQty?: number;
   yieldUnit?: string;
   prepMinutes?: number;
@@ -78,6 +92,7 @@ type SeedRecipe = {
 const RECIPES: SeedRecipe[] = [
   {
     name: "Espresso (double shot)",
+    prices: [3.25],
     type: "drink",
     category: "Espresso",
     description: "The base for every espresso drink. Dial in each morning.",
@@ -139,6 +154,7 @@ const RECIPES: SeedRecipe[] = [
   },
   {
     name: "Latte",
+    prices: [4.75, 5.25, 5.5],
     type: "drink",
     category: "Espresso",
     description: "Double espresso with steamed milk and a thin layer of microfoam.",
@@ -164,6 +180,7 @@ const RECIPES: SeedRecipe[] = [
   },
   {
     name: "Vanilla latte",
+    prices: [5.25, 5.75, 6.0],
     type: "drink",
     category: "Espresso",
     description: "Our latte with house vanilla syrup.",
@@ -189,6 +206,7 @@ const RECIPES: SeedRecipe[] = [
   },
   {
     name: "Cappuccino",
+    prices: [4.25, 4.75],
     type: "drink",
     category: "Espresso",
     description: "Equal parts espresso, steamed milk and dense foam.",
@@ -208,6 +226,7 @@ const RECIPES: SeedRecipe[] = [
   },
   {
     name: "Iced cold brew",
+    prices: [4.75, 5.25],
     type: "drink",
     category: "Cold coffee",
     sizes: ["16 oz iced", "20 oz iced"],
@@ -228,6 +247,7 @@ const RECIPES: SeedRecipe[] = [
   },
   {
     name: "Chai latte",
+    prices: [4.95, 5.45, 5.75],
     type: "drink",
     category: "Tea",
     sizes: ["12 oz hot", "16 oz hot", "16 oz iced"],
@@ -248,6 +268,7 @@ const RECIPES: SeedRecipe[] = [
   },
   {
     name: "Butter croissant",
+    prices: [4.25],
     type: "food",
     category: "Pastry",
     description: "Bake-off from frozen dough. Proof overnight.",
@@ -270,6 +291,7 @@ const RECIPES: SeedRecipe[] = [
   },
   {
     name: "Avocado toast",
+    prices: [9.5],
     type: "food",
     category: "Toast",
     sizes: ["Standard"],
@@ -291,8 +313,130 @@ const RECIPES: SeedRecipe[] = [
   },
 ];
 
+// Sample suppliers and prices so costing works out of the box. All names,
+// contacts and prices are illustrative; replace them with your own.
+type SeedVendor = {
+  name: string;
+  repName: string;
+  phone: string;
+  email: string;
+  orderDays: Weekday[];
+  cutoffTime: string;
+  deliveryDays: Weekday[];
+  minimumOrder: number;
+  paymentTerms: string;
+  notes?: string;
+};
+
+const VENDORS: SeedVendor[] = [
+  {
+    name: "Example Roasting Co.",
+    repName: "Sam Rivera",
+    phone: "(555) 010-0142",
+    email: "orders@example.com",
+    orderDays: ["mon", "thu"],
+    cutoffTime: "12:00",
+    deliveryDays: ["tue", "fri"],
+    minimumOrder: 150,
+    paymentTerms: "Net 15",
+    notes: "Roasts Monday and Thursday mornings. Ask about seasonal single origins.",
+  },
+  {
+    name: "Valley Dairy Supply",
+    repName: "Priya Shah",
+    phone: "(555) 010-0178",
+    email: "dispatch@example.net",
+    orderDays: ["mon", "tue", "wed", "thu", "fri", "sat"],
+    cutoffTime: "16:00",
+    deliveryDays: ["tue", "thu", "sat"],
+    minimumOrder: 75,
+    paymentTerms: "Net 7",
+    notes: "Driver arrives 6–7am. Leave the walk-in unlocked or text ahead.",
+  },
+  {
+    name: "Metro Restaurant Supply",
+    repName: "Jordan Lee",
+    phone: "(555) 010-0115",
+    email: "accounts@example.org",
+    orderDays: ["wed"],
+    cutoffTime: "17:00",
+    deliveryDays: ["fri"],
+    minimumOrder: 250,
+    paymentTerms: "Net 30",
+  },
+  {
+    name: "Bakehouse Wholesale",
+    repName: "Alex Kim",
+    phone: "(555) 010-0163",
+    email: "wholesale@example.com",
+    orderDays: ["sun", "wed"],
+    cutoffTime: "14:00",
+    deliveryDays: ["mon", "thu"],
+    minimumOrder: 100,
+    paymentTerms: "Net 15",
+  },
+  {
+    name: "Fresh Produce Co.",
+    repName: "Morgan Diaz",
+    phone: "(555) 010-0190",
+    email: "orders@example.net",
+    orderDays: ["mon", "wed", "fri"],
+    cutoffTime: "15:00",
+    deliveryDays: ["tue", "thu", "sat"],
+    minimumOrder: 50,
+    paymentTerms: "COD",
+  },
+];
+
+type SeedPack = {
+  item: string;
+  vendor: string;
+  count: number;
+  size: number;
+  unit: string;
+  price: number;
+  sku?: string;
+  preferred?: boolean;
+  /** An earlier price, recorded 60 days ago, to show price history. */
+  previousPrice?: number;
+};
+
+const PACKS: SeedPack[] = [
+  { item: "Espresso beans (house blend)", vendor: "Example Roasting Co.", count: 1, size: 5, unit: "lb", price: 72, sku: "HB-5", previousPrice: 67.5 },
+  { item: "Cold brew coffee (coarse ground)", vendor: "Example Roasting Co.", count: 1, size: 5, unit: "lb", price: 60, sku: "CB-5" },
+  { item: "Whole milk", vendor: "Valley Dairy Supply", count: 4, size: 1, unit: "gal", price: 19.96, previousPrice: 18.76 },
+  { item: "Oat milk", vendor: "Valley Dairy Supply", count: 12, size: 32, unit: "fl oz", price: 47.88, preferred: true, previousPrice: 44.88 },
+  { item: "Oat milk", vendor: "Metro Restaurant Supply", count: 6, size: 64, unit: "fl oz", price: 46.5 },
+  { item: "Almond milk", vendor: "Valley Dairy Supply", count: 12, size: 32, unit: "fl oz", price: 42 },
+  { item: "Chai concentrate", vendor: "Metro Restaurant Supply", count: 6, size: 32, unit: "fl oz", price: 45 },
+  { item: "Granulated sugar", vendor: "Metro Restaurant Supply", count: 1, size: 25, unit: "lb", price: 22.5 },
+  { item: "Pure vanilla extract", vendor: "Metro Restaurant Supply", count: 1, size: 32, unit: "fl oz", price: 68 },
+  { item: "Croissant dough (frozen)", vendor: "Bakehouse Wholesale", count: 60, size: 1, unit: "each", price: 72 },
+  { item: "Sourdough bread", vendor: "Bakehouse Wholesale", count: 6, size: 20, unit: "slice", price: 36 },
+  { item: "Eggs", vendor: "Fresh Produce Co.", count: 1, size: 15, unit: "dozen", price: 45 },
+  { item: "Avocado", vendor: "Fresh Produce Co.", count: 48, size: 1, unit: "each", price: 62 },
+  { item: "Lemon", vendor: "Fresh Produce Co.", count: 115, size: 1, unit: "each", price: 48 },
+  { item: "Extra virgin olive oil", vendor: "Metro Restaurant Supply", count: 1, size: 3, unit: "L", price: 42 },
+  { item: "Cup, 8 oz hot", vendor: "Metro Restaurant Supply", count: 1000, size: 1, unit: "each", price: 68 },
+  { item: "Cup, 12 oz hot", vendor: "Metro Restaurant Supply", count: 1000, size: 1, unit: "each", price: 82 },
+  { item: "Cup, 16 oz hot", vendor: "Metro Restaurant Supply", count: 1000, size: 1, unit: "each", price: 95 },
+  { item: "Lid, hot (8–20 oz)", vendor: "Metro Restaurant Supply", count: 1000, size: 1, unit: "each", price: 55 },
+  { item: "Cup, 16 oz cold", vendor: "Metro Restaurant Supply", count: 1000, size: 1, unit: "each", price: 78 },
+  { item: "Cup, 20 oz cold", vendor: "Metro Restaurant Supply", count: 1000, size: 1, unit: "each", price: 92 },
+  { item: "Lid, cold sip (16–24 oz)", vendor: "Metro Restaurant Supply", count: 1000, size: 1, unit: "each", price: 48 },
+  { item: "Pastry bag", vendor: "Metro Restaurant Supply", count: 2000, size: 1, unit: "each", price: 40 },
+  // Flaky sea salt and chili flakes are left unpriced on purpose, to show
+  // how missing prices are flagged.
+];
+
+const CUSTOM_UNITS = [{ name: "pump", quantity: 7.5, unit: "ml" }];
+
 async function main() {
   console.log("Clearing existing data…");
+  await db.delete(vendorItemPrices);
+  await db.delete(vendorItems);
+  await db.delete(vendors);
+  await db.delete(customUnits);
   await db.delete(componentAmounts);
   await db.delete(recipeComponents);
   await db.delete(recipeVariants);
@@ -307,20 +451,64 @@ async function main() {
   const itemRows = await db
     .insert(items)
     .values(
-      ITEMS.map(([name, category, unit, allergens = []]) => ({
+      ITEMS.map(([name, category, unit, allergens = [], costExempt = false]) => ({
         name,
         category,
         unit,
         allergens,
+        costExempt,
       })),
     )
     .returning({ id: items.id, name: items.name });
   const itemId = new Map(itemRows.map((r) => [r.name, r.id]));
+  const itemUnit = new Map(ITEMS.map(([name, , unit]) => [name, unit]));
+
+  await db.insert(customUnits).values(CUSTOM_UNITS);
+  const units = customUnitMap(CUSTOM_UNITS);
+
+  const vendorRows = await db
+    .insert(vendors)
+    .values(VENDORS)
+    .returning({ id: vendors.id, name: vendors.name });
+  const vendorId = new Map(vendorRows.map((r) => [r.name, r.id]));
+
+  const sixtyDaysAgo = new Date(Date.now() - 60 * 86_400_000);
+  for (const p of PACKS) {
+    const iid = itemId.get(p.item);
+    const vid = vendorId.get(p.vendor);
+    if (!iid || !vid) throw new Error(`Unknown item or vendor in pack: ${p.item} / ${p.vendor}`);
+    const baseQty = convert(p.count * p.size, p.unit, itemUnit.get(p.item)!, units);
+    if (baseQty === null) throw new Error(`Can't convert ${p.unit} for ${p.item}`);
+    const [row] = await db
+      .insert(vendorItems)
+      .values({
+        itemId: iid,
+        vendorId: vid,
+        sku: p.sku ?? "",
+        packCount: p.count,
+        innerSize: p.size,
+        innerUnit: p.unit,
+        baseQty,
+        packPrice: p.price,
+        preferred: p.preferred ?? false,
+      })
+      .returning({ id: vendorItems.id });
+    if (p.previousPrice !== undefined) {
+      await db
+        .insert(vendorItemPrices)
+        .values({ vendorItemId: row.id, price: p.previousPrice, recordedAt: sixtyDaysAgo });
+    }
+    await db.insert(vendorItemPrices).values({ vendorItemId: row.id, price: p.price });
+  }
   const recipeId = new Map<string, string>();
 
   for (const r of RECIPES) {
     const sizes = r.sizes ?? ["Standard"];
-    const variants = sizes.map((name) => ({ id: crypto.randomUUID(), name }));
+    const variants = sizes.map((name, i) => ({
+      id: crypto.randomUUID(),
+      name,
+      price: r.prices?.[i] ?? null,
+    }));
 
     const input: RecipeInput = {
       name: r.name,
@@ -366,7 +554,9 @@ async function main() {
     recipeId.set(r.name, id);
   }
 
-  console.log(`Seeded ${ITEMS.length} items and ${RECIPES.length} recipes.`);
+  console.log(
+    `Seeded ${ITEMS.length} items, ${VENDORS.length} vendors, ${PACKS.length} vendor prices and ${RECIPES.length} recipes.`,
+  );
 }
 
 main().catch((err) => {

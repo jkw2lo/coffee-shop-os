@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui";
+import { getRecipeCost } from "@/lib/recipes/costs";
 import { getRecipe } from "@/lib/recipes/queries";
 import { getCurrentUser } from "@/lib/session";
 import { RecipeView } from "./recipe-view";
@@ -17,7 +18,8 @@ async function RecipeLoader({ params }: Pick<PageProps<"/recipes/[id]">, "params
   const { id } = await params;
   const [recipe, user] = await Promise.all([getRecipe(id), getCurrentUser()]);
   if (!recipe) notFound();
-  return <RecipeView recipe={recipe} canEdit={user.canEditRecipes} />;
+  const cost = user.canSeeCosts ? await getRecipeCost(id) : null;
+  return <RecipeView recipe={recipe} canEdit={user.canEditRecipes} cost={cost} />;
 }
 
 function RecipeSkeleton() {

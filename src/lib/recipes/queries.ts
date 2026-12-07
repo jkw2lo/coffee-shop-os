@@ -19,8 +19,7 @@ import type {
   RecipeOption,
 } from "./types";
 
-export const RECIPES_TAG = "recipes";
-export const ITEMS_TAG = "items";
+import { ITEMS_TAG, RECIPES_TAG } from "@/lib/tags";
 
 async function loadItemAllergens() {
   const rows = await db
@@ -171,7 +170,7 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
     status: recipe.status,
     version: recipe.version,
     updatedAt: recipe.updatedAt.getTime(),
-    variants: variants.map((v) => ({ id: v.id, name: v.name })),
+    variants: variants.map((v) => ({ id: v.id, name: v.name, price: v.price })),
     components: components.map((c) => ({
       id: c.id,
       kind: c.subRecipeId ? "recipe" : "item",

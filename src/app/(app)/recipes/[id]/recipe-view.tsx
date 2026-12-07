@@ -20,6 +20,8 @@ import { Badge, Button, Card, cn, LinkButton } from "@/components/ui";
 import { duplicateRecipe, setRecipeArchived } from "@/lib/recipes/actions";
 import { RECIPE_TYPE_LABELS } from "@/lib/recipes/constants";
 import { formatAmount, formatNumber } from "@/lib/recipes/format";
+import type { RecipeCost, VariantCost } from "@/lib/costing";
+import { formatMoney, formatPercent } from "@/lib/money";
 import type { RecipeDetail, RecipeDetailComponent } from "@/lib/recipes/types";
 
 const SCALE_PRESETS = [0.5, 1, 2, 3, 4];
@@ -27,9 +29,12 @@ const SCALE_PRESETS = [0.5, 1, 2, 3, 4];
 export function RecipeView({
   recipe,
   canEdit,
+  cost,
 }: {
   recipe: RecipeDetail;
   canEdit: boolean;
+  /** Present only for people allowed to see costs. */
+  cost: RecipeCost | null;
 }) {
   const router = useRouter();
   const [variantId, setVariantId] = useState(recipe.variants[0]?.id ?? "");
@@ -43,6 +48,11 @@ export function RecipeView({
     (recipe.variants.length === 1 && recipe.variants[0].name !== "Standard");
   const canScale = recipe.type !== "drink";
   const archived = recipe.status === "archived";
+
+  const variantCost = cost?.variants.find((v) => v.variantId === variantId) ?? null;
+  const lineCosts = new Map(
+    (variantCost?.lines ?? []).map((l) => [l.componentId, l]),
+  );
 
   const ingredients = recipe.components.filter((c) => c.category !== "packaging");
   const packaging = recipe.components.filter((c) => c.category === "packaging");
@@ -223,13 +233,14 @@ export function RecipeView({
             {recipe.components.length === 0 ? (
               <p className="px-4 py-6 text-sm text-stone-500">No ingredients added yet.</p>
             ) : showAllSizes ? (
-              <SizeGrid recipe={recipe} scale={scale} />
+              <SizeGrid recipe={recipe} scale={scale} cost={cost} />
             ) : (
               <>
                 <ComponentList
                   components={ingredients}
                   variantId={variantId}
                   scale={scale}
+                  lineCosts={cost ? lineCosts : null}
                 />
                 {packaging.some((c) => c.amounts[variantId] !== undefined) && (
                   <>
@@ -240,6 +251,7 @@ export function RecipeView({
                       components={packaging}
                       variantId={variantId}
                       scale={scale}
+                      lineCosts={cost ? lineCosts : null}
                     />
                   </>
                 )}
@@ -267,6 +279,14 @@ export function RecipeView({
         </div>
 
         <aside className="space-y-6">
+          {cost && variantCost && (
+            <CostCard
+              recipe={recipe}
+              cost={variantCost}
+              scale={scale}
+              sizeName={hasSizes ? recipe.variants.find((v) => v.id === variantId)?.name : undefined}
+            />
+          )}
           {recipe.notes && (
             <Card className="bg-amber-50/60 p-4 ring-amber-200/70">
               <h2 className="mb-1.5 text-sm font-semibold text-amber-900">
@@ -368,10 +388,12 @@ function ComponentList({
   components,
   variantId,
   scale,
+  lineCosts,
 }: {
   components: RecipeDetailComponent[];
   variantId: string;
   scale: number;
+  lineCosts: Map<string, { cost: number | null; problem?: string }> | null;
 }) {
   const rows = components.filter((c) => c.amounts[variantId] !== undefined);
   if (rows.length === 0) {
@@ -391,13 +413,34 @@ function ComponentList({
             )}
             {c.note && <span className="block text-sm text-stone-500">{c.note}</span>}
           </span>
+          {lineCosts && (
+            <span
+              className="ml-auto shrink-0 pl-2 text-sm text-stone-500 tabular-nums print:hidden"
+              title={lineCosts.get(c.id)?.problem}
+            >
+              {lineCosts.get(c.id)?.cost != null ? (
+                formatMoney(lineCosts.get(c.id)!.cost! * scale)
+              ) : (
+                <span className="text-amber-600">no cost</span>
+              )}
+            </span>
+          )}
         </li>
       ))}
     </ul>
   );
 }
 
-function SizeGrid({ recipe, scale }: { recipe: RecipeDetail; scale: number }) {
+function SizeGrid({
+  recipe,
+  scale,
+  cost,
+}: {
+  recipe: RecipeDetail;
+  scale: number;
+  cost: RecipeCost | null;
+}) {
+  const byVariant = new Map(cost?.variants.map((v) => [v.variantId, v]) ?? []);
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
@@ -432,7 +475,124 @@ function SizeGrid({ recipe, scale }: { recipe: RecipeDetail; scale: number }) {
             </tr>
           ))}
         </tbody>
+        {cost && (
+          <tfoot className="border-t-2 border-stone-200 text-stone-700">
+            <tr>
+              <th className="px-4 py-2 text-left font-medium">Cost per serving</th>
+              {recipe.variants.map((v) => {
+                const vc = byVariant.get(v.id);
+                return (
+                  <td key={v.id} className="px-3 py-2 text-right tabular-nums">
+                    {vc ? formatMoney(vc.costPerServing) : "—"}
+                    {vc && !vc.complete && <span className="text-amber-600">*</span>}
+                  </td>
+                );
+              })}
+            </tr>
+            <tr>
+              <th className="px-4 py-2 text-left font-medium">Menu price</th>
+              {recipe.variants.map((v) => (
+                <td key={v.id} className="px-3 py-2 text-right tabular-nums">
+                  {formatMoney(v.price)}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <th className="px-4 py-2 text-left font-medium">Margin</th>
+              {recipe.variants.map((v) => (
+                <td key={v.id} className="px-3 py-2 text-right font-semibold tabular-nums">
+                  {formatPercent(byVariant.get(v.id)?.margin)}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        )}
       </table>
     </div>
+  );
+}
+
+function CostCard({
+  recipe,
+  cost,
+  scale,
+  sizeName,
+}: {
+  recipe: RecipeDetail;
+  cost: VariantCost;
+  scale: number;
+  sizeName?: string;
+}) {
+  const problems = [...new Set(cost.lines.map((l) => l.problem).filter(Boolean))];
+  const isBatch = recipe.type === "batch";
+  const perServingLabel =
+    cost.servings > 1 ? `Cost per ${recipe.yieldUnit ?? "serving"}` : "Cost per serving";
+
+  return (
+    <Card className="p-4 print:hidden">
+      <h2 className="mb-2 flex items-baseline justify-between text-sm font-semibold text-stone-900">
+        Cost{sizeName && <span className="font-normal text-stone-500">{sizeName}</span>}
+      </h2>
+      <dl className="divide-y divide-stone-100 text-sm">
+        {(isBatch || cost.servings > 1 || scale !== 1) && (
+          <div className="flex justify-between py-1.5">
+            <dt className="text-stone-500">
+              Batch cost{scale !== 1 && ` (×${scale})`}
+            </dt>
+            <dd className="font-medium text-stone-900 tabular-nums">
+              {formatMoney(cost.batchCost * scale)}
+            </dd>
+          </div>
+        )}
+        {isBatch && recipe.yieldQty ? (
+          <div className="flex justify-between py-1.5">
+            <dt className="text-stone-500">Per {recipe.yieldUnit ?? "batch"}</dt>
+            <dd className="font-medium text-stone-900 tabular-nums">
+              {formatMoney(cost.batchCost / recipe.yieldQty)}
+            </dd>
+          </div>
+        ) : (
+          <div className="flex justify-between py-1.5">
+            <dt className="text-stone-500">{perServingLabel}</dt>
+            <dd className="font-semibold text-stone-900 tabular-nums">
+              {formatMoney(cost.costPerServing)}
+            </dd>
+          </div>
+        )}
+        {cost.price !== null && (
+          <>
+            <div className="flex justify-between py-1.5">
+              <dt className="text-stone-500">Menu price</dt>
+              <dd className="text-stone-900 tabular-nums">{formatMoney(cost.price)}</dd>
+            </div>
+            <div className="flex justify-between py-1.5">
+              <dt className="text-stone-500">Margin</dt>
+              <dd className="font-semibold text-stone-900 tabular-nums">
+                {formatPercent(cost.margin)}
+                <span className="ml-1.5 font-normal text-stone-500">
+                  ({formatPercent(cost.costRatio)} cost)
+                </span>
+              </dd>
+            </div>
+          </>
+        )}
+      </dl>
+      {!isBatch && cost.price === null && (
+        <p className="mt-2 text-xs text-stone-500">Add a menu price when editing to see margin.</p>
+      )}
+      {!cost.complete && (
+        <div className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <p className="font-medium">Partial cost. Missing:</p>
+          <ul className="mt-1 list-disc pl-4">
+            {problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+          <Link href="/stock/items" className="mt-1 inline-block font-medium underline">
+            Add prices in Stock
+          </Link>
+        </div>
+      )}
+    </Card>
   );
 }

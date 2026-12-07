@@ -7,7 +7,8 @@ import { items, recipes } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { RecipeSaveError, writeRecipe } from "./mutations";
 import { loadEdges } from "./edges";
-import { getRecipe, ITEMS_TAG, RECIPES_TAG } from "./queries";
+import { ITEMS_TAG, RECIPES_TAG } from "@/lib/tags";
+import { getRecipe } from "./queries";
 import type { ItemOption } from "./types";
 import {
   itemInputSchema,
@@ -104,6 +105,7 @@ export async function duplicateRecipe(
     variants: source.variants.map((v) => ({
       id: variantIds.get(v.id)!,
       name: v.name,
+      price: v.price,
     })),
     components: source.components.map((c) => ({
       id: crypto.randomUUID(),

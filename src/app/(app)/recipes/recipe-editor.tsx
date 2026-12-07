@@ -50,7 +50,8 @@ type State = {
   notes: string;
   status: "active" | "draft";
   changeNote: string;
-  variants: { id: string; name: string }[];
+  /** price is the raw text of the menu price input. */
+  variants: { id: string; name: string; price: string }[];
   rows: Row[];
   steps: { id: string; text: string }[];
 };
@@ -74,7 +75,7 @@ function initialState(recipe?: RecipeDetail): State {
       notes: "",
       status: "active",
       changeNote: "",
-      variants: [{ id: uid(), name: "Standard" }],
+      variants: [{ id: uid(), name: "Standard", price: "" }],
       rows: [emptyRow()],
       steps: [{ id: uid(), text: "" }],
     };
@@ -90,7 +91,11 @@ function initialState(recipe?: RecipeDetail): State {
     notes: recipe.notes,
     status: recipe.status === "draft" ? "draft" : "active",
     changeNote: "",
-    variants: recipe.variants,
+    variants: recipe.variants.map((v) => ({
+      id: v.id,
+      name: v.name,
+      price: v.price === null ? "" : v.price.toFixed(2),
+    })),
     rows: recipe.components.map((c) => ({
       id: c.id,
       ref: `${c.kind}:${c.refId}`,
@@ -116,6 +121,15 @@ function toInput(s: State, id?: string): RecipeInput | string {
   const prep = parseNum(s.prepMinutes);
   if (Number.isNaN(yieldQty)) return "Yield must be a number.";
   if (Number.isNaN(prep)) return "Prep time must be a number of minutes.";
+
+  const variants: RecipeInput["variants"] = [];
+  for (const v of s.variants) {
+    const price = parseNum(v.price.replace(/^\$/, ""));
+    if (Number.isNaN(price) || (price !== null && price < 0)) {
+      return `The price for ${v.name || "a size"} must be a dollar amount.`;
+    }
+    variants.push({ id: v.id, name: v.name, price });
+  }
 
   const rows = s.rows.filter((r) => r.ref || r.note || Object.values(r.amounts).some(Boolean));
   const components: RecipeInput["components"] = [];
@@ -151,7 +165,7 @@ function toInput(s: State, id?: string): RecipeInput | string {
     notes: s.notes,
     status: s.status,
     changeNote: s.changeNote,
-    variants: s.variants,
+    variants,
     components,
     steps: s.steps.filter((st) => st.text.trim()),
   };
@@ -237,7 +251,7 @@ export function RecipeEditor({
         return { variants: [{ ...s.variants[0], name: trimmed }] };
       }
       if (s.variants.some((v) => v.name.toLowerCase() === trimmed.toLowerCase())) return {};
-      return { variants: [...s.variants, { id: uid(), name: trimmed }] };
+      return { variants: [...s.variants, { id: uid(), name: trimmed, price: "" }] };
     });
     setNewSize("");
   }
@@ -402,10 +416,10 @@ export function RecipeEditor({
 
       {/* Sizes */}
       <Card className="p-5">
-        <h2 className="font-semibold text-stone-900">Sizes</h2>
+        <h2 className="font-semibold text-stone-900">Sizes & menu prices</h2>
         <p className="mb-4 text-sm text-stone-500">
           Each size gets its own amounts below. Leave as one size if it&apos;s always made
-          the same way.
+          the same way. Menu prices are optional and used to show margins.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {state.variants.map((v, i) => (
@@ -424,6 +438,21 @@ export function RecipeEditor({
                   }))
                 }
                 className="w-28 bg-transparent px-2.5 py-1.5 text-sm font-medium text-stone-800 focus:outline-none"
+              />
+              <span className="text-sm text-stone-400">$</span>
+              <input
+                aria-label={`${v.name || `Size ${i + 1}`} menu price`}
+                value={v.price}
+                inputMode="decimal"
+                placeholder="price"
+                onChange={(e) =>
+                  update((s) => ({
+                    variants: s.variants.map((x) =>
+                      x.id === v.id ? { ...x, price: e.target.value } : x,
+                    ),
+                  }))
+                }
+                className="w-16 bg-transparent py-1.5 pr-2 pl-0.5 text-sm text-stone-800 tabular-nums placeholder:text-stone-400 focus:outline-none"
               />
               {state.variants.length > 1 && (
                 <button

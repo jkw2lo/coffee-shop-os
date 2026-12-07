@@ -52,6 +52,8 @@ export const items = sqliteTable("items", {
     .notNull()
     .default(sql`'[]'`),
   notes: text("notes"),
+  /** Counted as free in recipe costs, e.g. tap water or house ice. */
+  costExempt: integer("cost_exempt", { mode: "boolean" }).notNull().default(false),
   archived: integer("archived", { mode: "boolean" }).notNull().default(false),
   ...timestamps,
 });
@@ -87,6 +89,8 @@ export const recipeVariants = sqliteTable("recipe_variants", {
     .notNull()
     .references(() => recipes.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
+  /** Menu price for one serving of this size, in dollars. */
+  price: real("price"),
   sortOrder: integer("sort_order").notNull().default(0),
 });
 
@@ -141,4 +145,85 @@ export const recipeVersions = sqliteTable("recipe_versions", {
   changedBy: text("changed_by").notNull().default(""),
   snapshot: text("snapshot", { mode: "json" }).notNull(),
   createdAt: timestamps.createdAt,
+});
+
+export const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
+
+/** A supplier the shop orders from. */
+export const vendors = sqliteTable("vendors", {
+  id: id(),
+  name: text("name").notNull().unique(),
+  repName: text("rep_name").notNull().default(""),
+  phone: text("phone").notNull().default(""),
+  email: text("email").notNull().default(""),
+  accountNumber: text("account_number").notNull().default(""),
+  /** Ordering portal or website. */
+  website: text("website").notNull().default(""),
+  /** Days the shop places orders with this vendor. */
+  orderDays: text("order_days", { mode: "json" })
+    .$type<Weekday[]>()
+    .notNull()
+    .default(sql`'[]'`),
+  /** Latest time an order is accepted on an order day, "HH:MM" 24-hour. */
+  cutoffTime: text("cutoff_time"),
+  deliveryDays: text("delivery_days", { mode: "json" })
+    .$type<Weekday[]>()
+    .notNull()
+    .default(sql`'[]'`),
+  /** Minimum order value in dollars. */
+  minimumOrder: real("minimum_order"),
+  paymentTerms: text("payment_terms").notNull().default(""),
+  notes: text("notes").notNull().default(""),
+  archived: integer("archived", { mode: "boolean" }).notNull().default(false),
+  ...timestamps,
+});
+
+/**
+ * An item as a vendor sells it: the pack ("case of 12 × 32 fl oz") and its
+ * price. One item can have several vendors; the preferred one sets its cost.
+ */
+export const vendorItems = sqliteTable("vendor_items", {
+  id: id(),
+  vendorId: text("vendor_id")
+    .notNull()
+    .references(() => vendors.id, { onDelete: "cascade" }),
+  itemId: text("item_id")
+    .notNull()
+    .references(() => items.id, { onDelete: "cascade" }),
+  sku: text("sku").notNull().default(""),
+  /** Inner units per pack, e.g. 12 bottles. */
+  packCount: real("pack_count").notNull().default(1),
+  /** Size of each inner unit, e.g. 32 … */
+  innerSize: real("inner_size").notNull(),
+  /** … in this unit, e.g. fl oz. */
+  innerUnit: text("inner_unit").notNull(),
+  /** The whole pack in the item's base unit, e.g. 11,356 ml. */
+  baseQty: real("base_qty").notNull(),
+  packPrice: real("pack_price").notNull(),
+  preferred: integer("preferred", { mode: "boolean" }).notNull().default(false),
+  ...timestamps,
+});
+
+/** Every price a vendor item has had, newest last. */
+export const vendorItemPrices = sqliteTable("vendor_item_prices", {
+  id: id(),
+  vendorItemId: text("vendor_item_id")
+    .notNull()
+    .references(() => vendorItems.id, { onDelete: "cascade" }),
+  price: real("price").notNull(),
+  recordedAt: integer("recorded_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`(unixepoch() * 1000)`),
+});
+
+/**
+ * Shop-defined units recipes can use, e.g. 1 pump = 7.5 ml, 1 scoop = 30 g.
+ * Lets costing convert "2 pumps of vanilla syrup" into millilitres.
+ */
+export const customUnits = sqliteTable("custom_units", {
+  id: id(),
+  name: text("name").notNull().unique(),
+  quantity: real("quantity").notNull(),
+  unit: text("unit").notNull(),
 });

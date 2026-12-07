@@ -27,7 +27,13 @@ export const recipeInputSchema = z
     status: z.enum(["active", "draft"]),
     changeNote: trimmed(300),
     variants: z
-      .array(z.object({ id: z.uuid(), name: trimmed(60).min(1, "Name each size") }))
+      .array(
+        z.object({
+          id: z.uuid(),
+          name: trimmed(60).min(1, "Name each size"),
+          price: z.number().nonnegative("Price can't be negative").finite().nullable(),
+        }),
+      )
       .min(1, "Add at least one size")
       .max(12),
     components: z
