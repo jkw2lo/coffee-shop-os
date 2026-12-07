@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { SopEditor } from "@/components/playbook/sop-editor";
 import { Skeleton } from "@/components/ui";
 import { getSopCategories } from "@/lib/playbook/queries";
+import { requireCapability } from "@/lib/session";
 
 export const metadata: Metadata = { title: "New procedure" };
 
@@ -19,5 +20,6 @@ export default function NewSopPage() {
 }
 
 async function Editor() {
+  await requireCapability("editPlaybook");
   return <SopEditor categories={await getSopCategories()} />;
 }

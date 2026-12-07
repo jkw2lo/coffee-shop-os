@@ -50,7 +50,7 @@ async function Loader({ params }: Pick<PageProps<"/playbook/checklists/[id]">, "
         </div>
         <div className="flex flex-wrap gap-2">
           {!c.archived && <StartRunButton checklistId={c.id}>Open today&apos;s</StartRunButton>}
-          {user.canEditRecipes && (
+          {user.can.editPlaybook && (
             <>
               <LinkButton href={`/playbook/checklists/${c.id}/edit`}>
                 <Pencil className="size-4" /> Edit

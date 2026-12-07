@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ChecklistEditor } from "@/components/playbook/checklist-editor";
 import { Skeleton } from "@/components/ui";
 import { getChecklist, getSopOptions } from "@/lib/playbook/queries";
+import { requireCapability } from "@/lib/session";
 
 export default function EditChecklistPage({ params }: PageProps<"/playbook/checklists/[id]/edit">) {
   return (
@@ -13,6 +14,7 @@ export default function EditChecklistPage({ params }: PageProps<"/playbook/check
 }
 
 async function Loader({ params }: Pick<PageProps<"/playbook/checklists/[id]/edit">, "params">) {
+  await requireCapability("editPlaybook");
   const { id } = await params;
   const [checklist, sops] = await Promise.all([getChecklist(id), getSopOptions()]);
   if (!checklist) notFound();

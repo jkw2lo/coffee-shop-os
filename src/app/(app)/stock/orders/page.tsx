@@ -42,7 +42,7 @@ async function Orders() {
         {schedule.length === 0 ? (
           <EmptyState title="No vendors yet" description="Add vendors with their order days." />
         ) : (
-          <OrderSchedule rows={schedule} />
+          <OrderSchedule rows={schedule} canDraft={user.can.draftOrders} />
         )}
       </section>
 

@@ -22,7 +22,7 @@ export default async function ProceduresPage() {
         <p className="text-sm text-stone-600">
           Step-by-step instructions for how things are done here.
         </p>
-        {user.canEditRecipes && (
+        {user.can.editPlaybook && (
           <LinkButton href="/playbook/procedures/new" variant="primary" className="shrink-0">
             <Plus className="size-4" /> New procedure
           </LinkButton>

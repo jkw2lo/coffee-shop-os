@@ -4,6 +4,11 @@
  */
 import { db } from "@/db";
 import {
+  posMappings,
+  salesImports,
+  salesLines,
+  sessions,
+  users,
   inventoryCountLines,
   inventoryCounts,
   itemStock,
@@ -43,6 +48,11 @@ import { addDays, isOutOfRange, shopNow } from "@/lib/playbook/time";
 import { itemUnitCost } from "@/lib/costing";
 import { describePack } from "@/lib/money";
 import { computeAllRecipeCosts } from "@/lib/recipes/cost-data";
+import { hashSecret } from "@/lib/auth/secrets";
+import { loadCostContext } from "@/lib/recipes/cost-data";
+import { posKey } from "@/lib/sales/csv";
+import { addSaleUsage } from "@/lib/usage";
+import { weekdayOf } from "@/lib/playbook/time";
 
 type SeedItem = [
   name: string,
@@ -627,14 +637,14 @@ const QUART_CARTON = 946.352946;
 const LB = 453.59237;
 
 const STOCK: SeedStock[] = [
-  { item: "Whole milk", area: "Walk-in", unit: "gallon", factor: GAL, par: 12, counted: 5 },
+  { item: "Whole milk", area: "Walk-in", unit: "gallon", factor: GAL, par: 30, counted: 20 },
   { item: "Oat milk", area: "Walk-in", unit: "carton", factor: QUART_CARTON, par: 18, counted: 8 },
   { item: "Almond milk", area: "Walk-in", unit: "carton", factor: QUART_CARTON, par: 6, counted: 7 },
   { item: "Chai concentrate", area: "Walk-in", unit: "carton", factor: QUART_CARTON, par: 6, counted: 2 },
   { item: "Eggs", area: "Walk-in", par: 24, counted: 20 },
   { item: "Lemon", area: "Walk-in", par: 10, counted: 6 },
   { item: "Croissant dough (frozen)", area: "Freezer", par: 60, counted: 70 },
-  { item: "Espresso beans (house blend)", area: "Dry storage", unit: "bag", factor: 5 * LB, par: 4, counted: 2.5 },
+  { item: "Espresso beans (house blend)", area: "Dry storage", unit: "bag", factor: 5 * LB, par: 6, counted: 5 },
   { item: "Cold brew coffee (coarse ground)", area: "Dry storage", unit: "bag", factor: 5 * LB, par: 2, counted: 1.5 },
   { item: "Granulated sugar", area: "Dry storage", unit: "bag", factor: 25 * LB, par: 1, counted: 0.6 },
   { item: "Pure vanilla extract", area: "Dry storage", unit: "bottle", factor: QUART_CARTON, par: 1, counted: 0.5 },
@@ -654,8 +664,76 @@ const STOCK: SeedStock[] = [
   { item: "Demitasse (for here)", tracked: false },
 ];
 
+// Demo accounts, one per role. Sign-in details are listed in the README.
+// Replace them (Settings → Team) before anyone else uses the app.
+const DEMO_PASSWORD = "demo-password-123";
+const TEAM = [
+  { name: "Casey", role: "owner" as const, pin: "1234", email: "owner@example.com" },
+  { name: "Maya", role: "manager" as const, pin: "2222", email: "manager@example.com" },
+  { name: "Leo", role: "lead" as const, pin: "3333" },
+  { name: "Ana", role: "staff" as const, pin: "4444" },
+  { name: "Pat", role: "bookkeeper" as const, pin: "5555", email: "books@example.com" },
+];
+
+// ── Sample POS sales ─────────────────────────────────────────────────────
+// A typical day's units per POS item; the seed varies them by weekday.
+// recipe/size say what each POS button makes. Hot chocolate is left unmatched
+// and the gift card is "not a recipe", to show both states.
+type SeedPos = {
+  item: string;
+  variant: string;
+  perDay: number;
+  price: number;
+  recipe?: string;
+  size?: string;
+  ignored?: boolean;
+};
+
+const POS_MENU: SeedPos[] = [
+  { item: "Espresso", variant: "", perDay: 8, price: 3.25, recipe: "Espresso (double shot)", size: "Standard" },
+  { item: "Latte", variant: "12 oz", perDay: 20, price: 4.75, recipe: "Latte", size: "12 oz hot" },
+  { item: "Latte", variant: "16 oz", perDay: 17, price: 5.25, recipe: "Latte", size: "16 oz hot" },
+  { item: "Latte", variant: "Iced 16 oz", perDay: 15, price: 5.5, recipe: "Latte", size: "16 oz iced" },
+  { item: "Vanilla Latte", variant: "12 oz", perDay: 10, price: 5.25, recipe: "Vanilla latte", size: "12 oz hot" },
+  { item: "Vanilla Latte", variant: "16 oz", perDay: 8, price: 5.75, recipe: "Vanilla latte", size: "16 oz hot" },
+  { item: "Vanilla Latte", variant: "Iced 16 oz", perDay: 9, price: 6, recipe: "Vanilla latte", size: "16 oz iced" },
+  { item: "Cappuccino", variant: "8 oz", perDay: 6, price: 4.25, recipe: "Cappuccino", size: "8 oz hot" },
+  { item: "Cappuccino", variant: "12 oz", perDay: 9, price: 4.75, recipe: "Cappuccino", size: "12 oz hot" },
+  { item: "Cold Brew", variant: "16 oz", perDay: 12, price: 4.75, recipe: "Iced cold brew", size: "16 oz iced" },
+  { item: "Cold Brew", variant: "20 oz", perDay: 7, price: 5.25, recipe: "Iced cold brew", size: "20 oz iced" },
+  { item: "Chai Latte", variant: "12 oz", perDay: 6, price: 4.95, recipe: "Chai latte", size: "12 oz hot" },
+  { item: "Chai Latte", variant: "16 oz", perDay: 5, price: 5.45, recipe: "Chai latte", size: "16 oz hot" },
+  { item: "Chai Latte", variant: "Iced 16 oz", perDay: 4, price: 5.75, recipe: "Chai latte", size: "16 oz iced" },
+  { item: "Butter Croissant", variant: "", perDay: 14, price: 4.25, recipe: "Butter croissant", size: "Standard" },
+  { item: "Avocado Toast", variant: "", perDay: 7, price: 9.5, recipe: "Avocado toast", size: "Standard" },
+  { item: "Hot Chocolate", variant: "12 oz", perDay: 5, price: 4.5 },
+  { item: "Gift Card", variant: "", perDay: 0.3, price: 25, ignored: true },
+];
+
+/** Extra stock that "went missing" between the two seeded counts, in count units. */
+const SHRINK: Record<string, number> = {
+  "Whole milk": 3,
+  "Espresso beans (house blend)": 0.4,
+  "Croissant dough (frozen)": 4,
+  "Cup, 16 oz hot": 1,
+};
+
+/** A small deterministic random generator, so the seed is the same every run. */
+function rng(seed: number) {
+  let x = seed;
+  return () => {
+    x = (x * 1103515245 + 12345) % 2147483648;
+    return x / 2147483648;
+  };
+}
+
 async function main() {
   console.log("Clearing existing data…");
+  await db.delete(posMappings);
+  await db.delete(salesLines);
+  await db.delete(salesImports);
+  await db.delete(sessions);
+  await db.delete(users);
   await db.delete(purchaseOrderLines);
   await db.delete(purchaseOrders);
   await db.delete(wasteEntries);
@@ -684,6 +762,16 @@ async function main() {
   await db.delete(locations);
 
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
+  for (const t of TEAM) {
+    await db.insert(users).values({
+      name: t.name,
+      role: t.role,
+      email: t.email ?? null,
+      pinHash: await hashSecret(t.pin),
+      passwordHash: t.email ? await hashSecret(DEMO_PASSWORD) : null,
+    });
+  }
+
   const [loc] = await db
     .insert(locations)
     .values({ name: "Main shop", timezone })
@@ -1069,8 +1157,153 @@ async function main() {
     }),
   );
 
+  // ── Sales: two weeks of POS sales, matched to recipes ──
+  const variantRows = await db.select().from(recipeVariants);
+  const variantId = (recipe: string, size: string) =>
+    variantRows.find((v) => v.recipeId === recipeId.get(recipe) && v.name === size)?.id ?? null;
+  const rand = rng(42);
+  const saleDays = Array.from({ length: 13 }, (_, i) => addDays(today, -13 + i));
+  const sales = saleDays.flatMap((date) => {
+    const busy = ["sat", "sun"].includes(weekdayOf(date)) ? 1.25 : weekdayOf(date) === "mon" ? 0.85 : 1;
+    return POS_MENU.map((m) => {
+      const quantity = Math.max(0, Math.round(m.perDay * busy * (0.8 + rand() * 0.4)));
+      return { date, m, quantity, netSales: Math.round(quantity * m.price * 100) / 100 };
+    }).filter((x) => x.quantity > 0);
+  });
+  const [imp] = await db
+    .insert(salesImports)
+    .values({
+      locationId: loc.id,
+      filename: "item-sales-sample.csv",
+      startDate: saleDays[0],
+      endDate: saleDays.at(-1)!,
+      rowCount: sales.length,
+      netSales: sales.reduce((s, x) => s + x.netSales, 0),
+      importedBy: "Maya",
+    })
+    .returning({ id: salesImports.id });
+  await db.insert(salesLines).values(
+    sales.map((x) => ({
+      importId: imp.id,
+      locationId: loc.id,
+      date: x.date,
+      posItem: x.m.item,
+      posVariant: x.m.variant,
+      quantity: x.quantity,
+      netSales: x.netSales,
+    })),
+  );
+  await db.insert(posMappings).values(
+    POS_MENU.map((m) => ({
+      posKey: posKey(m.item, m.variant),
+      posItem: m.item,
+      posVariant: m.variant,
+      recipeId: m.recipe ? (recipeId.get(m.recipe) ?? null) : null,
+      variantId: m.recipe && m.size ? variantId(m.recipe, m.size) : null,
+      ignored: m.ignored ?? false,
+    })),
+  );
+
+  // Deliveries between the two counts.
+  const roastDate = addDays(today, -8);
+  const [roast] = await db
+    .insert(purchaseOrders)
+    .values({
+      locationId: loc.id,
+      vendorId: vendorId.get("Example Roasting Co.")!,
+      status: "received",
+      orderDate: roastDate,
+      expectedDate: addDays(today, -7),
+      sentAt: at(roastDate, "10:00"),
+      sentBy: "Maya",
+      receivedAt: at(addDays(today, -7), "09:15"),
+      receivedBy: "Leo",
+    })
+    .returning({ id: purchaseOrders.id });
+  await db.insert(purchaseOrderLines).values({ ...line("Espresso beans (house blend)", "Example Roasting Co.", 4, 4), poId: roast.id });
+  const milkDate = addDays(today, -7);
+  const [milk] = await db
+    .insert(purchaseOrders)
+    .values({
+      locationId: loc.id,
+      vendorId: vendorId.get("Valley Dairy Supply")!,
+      status: "received",
+      orderDate: milkDate,
+      expectedDate: addDays(today, -6),
+      sentAt: at(milkDate, "15:00"),
+      sentBy: "Maya",
+      receivedAt: at(addDays(today, -6), "06:30"),
+      receivedBy: "Leo",
+    })
+    .returning({ id: purchaseOrders.id });
+  await db.insert(purchaseOrderLines).values({ ...line("Whole milk", "Valley Dairy Supply", 8, 8), poId: milk.id });
+  const doughDate = addDays(today, -8);
+  const [dough] = await db
+    .insert(purchaseOrders)
+    .values({
+      locationId: loc.id,
+      vendorId: vendorId.get("Bakehouse Wholesale")!,
+      status: "received",
+      orderDate: doughDate,
+      expectedDate: addDays(today, -7),
+      sentAt: at(doughDate, "11:00"),
+      sentBy: "Maya",
+      receivedAt: at(addDays(today, -7), "07:10"),
+      receivedBy: "Ana",
+    })
+    .returning({ id: purchaseOrders.id });
+  await db.insert(purchaseOrderLines).values({ ...line("Croissant dough (frozen)", "Bakehouse Wholesale", 2, 2), poId: dough.id });
+
+  // An earlier count, worked back from the later one: what sales used and
+  // deliveries added in between, plus a little shrink on a few items.
+  const ctx = await loadCostContext();
+  const firstCountDate = addDays(today, -10);
+  const used = new Map<string, number>();
+  for (const x of sales) {
+    if (x.date <= firstCountDate || x.date > countDate || !x.m.recipe) continue;
+    addSaleUsage(recipeId.get(x.m.recipe)!, x.m.size ? variantId(x.m.recipe, x.m.size) : null, x.quantity, ctx, used);
+  }
+  const receivedBetween = new Map<string, number>([
+    [itemId.get("Espresso beans (house blend)")!, 4 * 5 * LB],
+    [itemId.get("Whole milk")!, 8 * 4 * GAL],
+    [itemId.get("Croissant dough (frozen)")!, 2 * 60],
+  ]);
+  const [firstCount] = await db
+    .insert(inventoryCounts)
+    .values({
+      locationId: loc.id,
+      date: firstCountDate,
+      startedAt: at(firstCountDate, "14:30"),
+      completedAt: at(firstCountDate, "15:05"),
+      completedBy: "Maya",
+    })
+    .returning({ id: inventoryCounts.id });
+  await db.insert(inventoryCountLines).values(
+    STOCK.filter((st) => st.counted !== undefined).map((st) => {
+      const id = itemId.get(st.item)!;
+      const factor = st.factor ?? 1;
+      const endBase = st.counted! * factor;
+      const startBase = Math.max(
+        endBase * 0.2,
+        endBase + (used.get(id) ?? 0) - (receivedBetween.get(id) ?? 0) + (SHRINK[st.item] ?? 0) * factor,
+      );
+      // Round to what someone would actually count (quarter units).
+      const quantity = Math.round((startBase / factor) * 4) / 4;
+      return {
+        countId: firstCount.id,
+        itemId: id,
+        quantity,
+        countUnit: st.unit ?? itemUnit.get(st.item)!,
+        countFactor: factor,
+        baseQty: quantity * factor,
+        countedBy: "Maya",
+        countedAt: at(firstCountDate, "14:50"),
+      };
+    }),
+  );
+
   console.log(
-    `Seeded inventory (${AREAS.length} areas, a count, 2 orders, ${waste.length} waste entries), ${SOPS.length} procedures, ${CHECKLISTS.length} checklists with 3 days of history, ${ITEMS.length} items, ${VENDORS.length} vendors, ${PACKS.length} vendor prices and ${RECIPES.length} recipes.`,
+    `Seeded ${sales.length} sales lines over ${saleDays.length} days, ${TEAM.length} demo accounts, inventory (${AREAS.length} areas, 2 counts, 5 orders, ${waste.length} waste entries), ${SOPS.length} procedures, ${CHECKLISTS.length} checklists with 3 days of history, ${ITEMS.length} items, ${VENDORS.length} vendors, ${PACKS.length} vendor prices and ${RECIPES.length} recipes.`,
   );
 }
 

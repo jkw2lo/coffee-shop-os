@@ -7,6 +7,7 @@ import {
   getRecipe,
   getRecipeOptions,
 } from "@/lib/recipes/queries";
+import { requireCapability } from "@/lib/session";
 import { RecipeEditor } from "../../recipe-editor";
 
 export default function EditRecipePage({ params }: PageProps<"/recipes/[id]/edit">) {
@@ -28,6 +29,7 @@ export default function EditRecipePage({ params }: PageProps<"/recipes/[id]/edit
 async function EditLoader({
   params,
 }: Pick<PageProps<"/recipes/[id]/edit">, "params">) {
+  await requireCapability("editRecipes");
   const { id } = await params;
   const [recipe, items, recipeOptions, categories] = await Promise.all([
     getRecipe(id),

@@ -6,6 +6,7 @@ import {
   getItemOptions,
   getRecipeOptions,
 } from "@/lib/recipes/queries";
+import { requireCapability } from "@/lib/session";
 import { RecipeEditor } from "../recipe-editor";
 
 export const metadata: Metadata = { title: "New recipe" };
@@ -34,6 +35,7 @@ export default function NewRecipePage() {
 }
 
 async function NewRecipeEditor() {
+  await requireCapability("editRecipes");
   const [items, recipeOptions, categories] = await Promise.all([
     getItemOptions(),
     getRecipeOptions(),

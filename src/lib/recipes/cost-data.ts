@@ -25,7 +25,8 @@ import { customUnitMap } from "@/lib/units";
  * prices or custom units change (see getAllRecipeCosts). Framework-free so
  * scripts can use it.
  */
-export async function computeAllRecipeCosts(): Promise<Record<string, RecipeCost>> {
+/** Loads every recipe, item price and custom unit as one costing graph. */
+export async function loadCostContext(): Promise<CostContext> {
 
   const [recipeRows, variantRows, componentRows, amountRows, itemRows, packRows, unitRows] =
     await Promise.all([
@@ -105,9 +106,14 @@ export async function computeAllRecipeCosts(): Promise<Record<string, RecipeCost
     units: customUnitMap(unitRows),
   };
 
+  return ctx;
+}
+
+export async function computeAllRecipeCosts(): Promise<Record<string, RecipeCost>> {
+  const ctx = await loadCostContext();
   const memo = new Map<string, RecipeCost | null>();
   const out: Record<string, RecipeCost> = {};
-  for (const id of recipeMap.keys()) {
+  for (const id of ctx.recipes.keys()) {
     const cost = costRecipe(id, ctx, memo);
     if (cost) out[id] = cost;
   }

@@ -73,7 +73,8 @@ async function Waste() {
       options={options}
       entries={entries}
       weekStart={weekStart}
-      canDelete={user.canManageStock}
+      canDelete={user.can.deleteWaste}
+      canLog={user.can.logWaste}
       showCosts={user.canSeeCosts}
     />
   );

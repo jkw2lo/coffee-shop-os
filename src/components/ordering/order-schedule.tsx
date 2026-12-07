@@ -7,7 +7,15 @@ import { formatTime } from "@/lib/stock/format";
 import { StartOrderButton } from "./start-order-button";
 
 /** Vendors in the order they need ordering, with today's first. */
-export function OrderSchedule({ rows, compact = false }: { rows: ScheduleRow[]; compact?: boolean }) {
+export function OrderSchedule({
+  rows,
+  compact = false,
+  canDraft,
+}: {
+  rows: ScheduleRow[];
+  compact?: boolean;
+  canDraft: boolean;
+}) {
   const shown = compact
     ? rows.filter((r) => r.isToday || r.missedToday || r.openOrder?.status === "draft")
     : rows;
@@ -64,14 +72,14 @@ export function OrderSchedule({ rows, compact = false }: { rows: ScheduleRow[]; 
                 {r.openOrder.status === "draft" ? "Continue draft" : "Receive"}
                 <ArrowRight className="size-4" />
               </LinkButton>
-            ) : (
+            ) : canDraft ? (
               <StartOrderButton
                 vendorId={r.vendorId}
                 variant={r.isToday || r.missedToday ? "primary" : "secondary"}
               >
                 Start order
               </StartOrderButton>
-            )}
+            ) : null}
           </Card>
         </li>
       ))}

@@ -1,7 +1,31 @@
-import { Coffee, MonitorPlay } from "lucide-react";
+import { Coffee } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { ActiveNavItems, StaticNavItems } from "./nav";
+import { Skeleton } from "@/components/ui";
+import { BarModeLink, RoleNav } from "./role-nav";
+import { UserMenu } from "./user-menu";
+
+function NavSkeleton({ variant }: { variant: "sidebar" | "tabs" }) {
+  return variant === "sidebar" ? (
+    <div className="space-y-2 px-3">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div key={i} className="h-8 rounded-lg bg-white/5" />
+      ))}
+    </div>
+  ) : (
+    <div className="h-14 flex-1" />
+  );
+}
+
+function PageSkeleton() {
+  return (
+    <div className="space-y-4">
+      <Skeleton className="h-9 w-48" />
+      <Skeleton className="h-5 w-80" />
+      <Skeleton className="h-64" />
+    </div>
+  );
+}
 
 export function AppShell({
   locationName,
@@ -25,24 +49,18 @@ export function AppShell({
         </Link>
 
         <nav className="flex flex-col gap-1" aria-label="Main">
-          <Suspense fallback={<StaticNavItems variant="sidebar" />}>
-            <ActiveNavItems variant="sidebar" />
+          <Suspense fallback={<NavSkeleton variant="sidebar" />}>
+            <RoleNav variant="sidebar" />
           </Suspense>
         </nav>
 
-        <div className="mt-auto">
-          <Link
-            href="/bar"
-            className="flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2.5 text-sm font-medium text-brand-100 hover:bg-white/10"
-          >
-            <MonitorPlay className="size-5" strokeWidth={1.75} />
-            <span>
-              Bar mode
-              <span className="block text-xs font-normal text-brand-200/60">
-                Big-text recipes for the bar
-              </span>
-            </span>
-          </Link>
+        <div className="mt-auto space-y-2">
+          <Suspense fallback={null}>
+            <BarModeLink variant="sidebar" />
+          </Suspense>
+          <Suspense fallback={<div className="h-12" />}>
+            <UserMenu variant="sidebar" />
+          </Suspense>
         </div>
       </aside>
 
@@ -54,17 +72,19 @@ export function AppShell({
           </span>
           <span className="text-sm font-semibold">{locationName}</span>
         </Link>
-        <Link
-          href="/bar"
-          className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-brand-800 hover:bg-brand-50"
-        >
-          <MonitorPlay className="size-4" />
-          Bar mode
-        </Link>
+        <div className="flex items-center gap-1">
+          <Suspense fallback={null}>
+            <BarModeLink variant="header" />
+          </Suspense>
+          <Suspense fallback={<div className="size-10" />}>
+            <UserMenu variant="header" />
+          </Suspense>
+        </div>
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12 print:p-0">
-        {children}
+        {/* Pages read the signed-in user, which happens at request time. */}
+        <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
       </main>
 
       {/* Bottom tabs: phones and portrait tablets */}
@@ -72,8 +92,8 @@ export function AppShell({
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 flex border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden"
       >
-        <Suspense fallback={<StaticNavItems variant="tabs" />}>
-          <ActiveNavItems variant="tabs" />
+        <Suspense fallback={<NavSkeleton variant="tabs" />}>
+          <RoleNav variant="tabs" />
         </Suspense>
       </nav>
     </div>

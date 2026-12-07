@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { VendorForm } from "@/components/stock/vendor-form";
 import { Skeleton } from "@/components/ui";
 import { getVendor } from "@/lib/stock/queries";
+import { requireCapability } from "@/lib/session";
 
 export default function EditVendorPage({ params }: PageProps<"/stock/vendors/[id]/edit">) {
   return (
@@ -13,6 +14,7 @@ export default function EditVendorPage({ params }: PageProps<"/stock/vendors/[id
 }
 
 async function Loader({ params }: Pick<PageProps<"/stock/vendors/[id]/edit">, "params">) {
+  await requireCapability("manageStock");
   const { id } = await params;
   const vendor = await getVendor(id);
   if (!vendor) notFound();

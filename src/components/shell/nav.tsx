@@ -1,51 +1,9 @@
 "use client";
 
-import {
-  BookOpen,
-  CalendarDays,
-  ClipboardCheck,
-  Package,
-  Sun,
-  type LucideIcon,
-} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/components/ui";
-
-export type NavItem = {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-  description: string;
-};
-
-export const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Today", icon: Sun, description: "What needs doing now" },
-  {
-    href: "/recipes",
-    label: "Recipes",
-    icon: BookOpen,
-    description: "Drinks, food, batch recipes and menus",
-  },
-  {
-    href: "/playbook",
-    label: "Playbook",
-    icon: ClipboardCheck,
-    description: "SOPs, checklists, training, equipment",
-  },
-  {
-    href: "/stock",
-    label: "Stock",
-    icon: Package,
-    description: "Inventory, ordering, vendors, packaging",
-  },
-  {
-    href: "/plan",
-    label: "Plan",
-    icon: CalendarDays,
-    description: "Forecast, schedule, marketing, reports",
-  },
-];
+import { NAV_ITEMS } from "./nav-config";
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -55,11 +13,13 @@ function isActive(pathname: string, href: string) {
 function Items({
   pathname,
   variant,
+  allowed,
 }: {
   pathname: string;
   variant: "sidebar" | "tabs";
+  allowed?: string[];
 }) {
-  return NAV_ITEMS.map((item) => {
+  return NAV_ITEMS.filter((item) => !allowed || allowed.includes(item.href)).map((item) => {
     const active = isActive(pathname, item.href);
     const Icon = item.icon;
     if (variant === "tabs") {
@@ -98,9 +58,15 @@ function Items({
 }
 
 /** Nav links with the current section highlighted. */
-export function ActiveNavItems({ variant }: { variant: "sidebar" | "tabs" }) {
+export function ActiveNavItems({
+  variant,
+  allowed,
+}: {
+  variant: "sidebar" | "tabs";
+  allowed?: string[];
+}) {
   const pathname = usePathname();
-  return <Items pathname={pathname} variant={variant} />;
+  return <Items pathname={pathname} variant={variant} allowed={allowed} />;
 }
 
 /** Same links with nothing highlighted, shown while the path is resolving. */

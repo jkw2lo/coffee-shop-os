@@ -24,5 +24,5 @@ async function Loader({ params }: Pick<PageProps<"/playbook/runs/[id]">, "params
   const { id } = await params;
   const [run, user] = await Promise.all([getRun(id), getCurrentUser()]);
   if (!run) notFound();
-  return <RunView run={run} canReopen={user.role === "owner" || user.role === "manager"} />;
+  return <RunView run={run} canReopen={user.can.reopenRuns} userName={user.name} />;
 }

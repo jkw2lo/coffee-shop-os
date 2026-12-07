@@ -27,11 +27,13 @@ import { convert, customUnitMap } from "@/lib/units";
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
 const NO_PERMISSION = { ok: false as const, error: "You don't have permission to change stock settings." };
+const NO_COUNT = { ok: false as const, error: "You don't have permission to count inventory." };
 
 // ── Counts ────────────────────────────────────────────────────────────────
 
 /** Continues the open count, or starts a new one dated today. */
 export async function startCount(): Promise<ActionResult<{ countId: string }>> {
+  if (!(await getCurrentUser()).can.countInventory) return NO_COUNT;
   const loc = await getMainLocation();
   const open = await db.query.inventoryCounts.findFirst({
     where: and(eq(inventoryCounts.locationId, loc.id), isNull(inventoryCounts.completedAt)),
@@ -49,14 +51,15 @@ const countLineSchema = z.object({
   countId: z.uuid(),
   itemId: z.uuid(),
   quantity: z.number().nonnegative().finite().nullable(),
-  by: z.string().trim().max(60),
 });
 
 /** Saves one item's count as it's entered; null clears it. */
 export async function recordCount(raw: unknown): Promise<ActionResult<null>> {
+  const user = await getCurrentUser();
+  if (!user.can.countInventory) return NO_COUNT;
   const parsed = countLineSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "Enter a number of zero or more." };
-  const { countId, itemId, quantity, by } = parsed.data;
+  const { countId, itemId, quantity } = parsed.data;
   const count = await db.query.inventoryCounts.findFirst({ where: eq(inventoryCounts.id, countId) });
   if (!count) return { ok: false, error: "This count no longer exists." };
   if (count.completedAt) return { ok: false, error: "This count is already finished." };
@@ -80,7 +83,7 @@ export async function recordCount(raw: unknown): Promise<ActionResult<null>> {
       countUnit,
       countFactor,
       baseQty: quantity * countFactor,
-      countedBy: by || (await getCurrentUser()).name,
+      countedBy: user.name,
       countedAt: new Date(),
     };
     await db
@@ -95,9 +98,10 @@ export async function recordCount(raw: unknown): Promise<ActionResult<null>> {
   return { ok: true, data: null };
 }
 
-export async function completeCount(countId: string, by: string): Promise<ActionResult<null>> {
-  const name = by.trim().slice(0, 60);
-  if (!name) return { ok: false, error: "Add your name to finish the count." };
+export async function completeCount(countId: string): Promise<ActionResult<null>> {
+  const user = await getCurrentUser();
+  if (!user.can.countInventory) return NO_COUNT;
+  const name = user.name;
   const line = await db.query.inventoryCountLines.findFirst({
     where: eq(inventoryCountLines.countId, countId),
   });
@@ -111,6 +115,7 @@ export async function completeCount(countId: string, by: string): Promise<Action
 }
 
 export async function discardCount(countId: string): Promise<ActionResult<null>> {
+  if (!(await getCurrentUser()).can.countInventory) return NO_COUNT;
   const count = await db.query.inventoryCounts.findFirst({ where: eq(inventoryCounts.id, countId) });
   if (!count || count.completedAt) return { ok: false, error: "Only an unfinished count can be discarded." };
   await db.delete(inventoryCounts).where(eq(inventoryCounts.id, countId));
@@ -205,18 +210,19 @@ const wasteSchema = z
     unit: z.string().trim().min(1).max(30),
     reason: z.enum(WASTE_REASONS),
     note: z.string().trim().max(500),
-    by: z.string().trim().max(60),
   })
   .refine((w) => (w.itemId === null) !== (w.recipeId === null), {
     message: "Pick an item or a recipe",
   });
 
 export async function logWaste(raw: unknown): Promise<ActionResult<{ value: number | null }>> {
+  const user = await getCurrentUser();
+  if (!user.can.logWaste) return { ok: false, error: "You don't have permission to log waste." };
   const parsed = wasteSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the entry." };
   const w = parsed.data;
   const loc = await getMainLocation();
-  const by = w.by || (await getCurrentUser()).name;
+  const by = user.name;
   const date = shopNow(loc.timezone).date;
 
   let name: string;
@@ -278,6 +284,9 @@ export async function logWaste(raw: unknown): Promise<ActionResult<{ value: numb
 }
 
 export async function deleteWaste(id: string): Promise<ActionResult<null>> {
+  if (!(await getCurrentUser()).can.deleteWaste) {
+    return { ok: false, error: "Only a manager can delete waste entries." };
+  }
   await db.delete(wasteEntries).where(eq(wasteEntries.id, id));
   refresh();
   return { ok: true, data: null };

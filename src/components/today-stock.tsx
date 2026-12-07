@@ -8,13 +8,14 @@ import { formatCount, STATUS_LABEL, STATUS_TONE } from "@/lib/inventory/format";
 import { getOrderSchedule } from "@/lib/ordering/queries";
 import { shopNow } from "@/lib/playbook/time";
 import { getMainLocation } from "@/lib/shop";
+import { getCurrentUser } from "@/lib/session";
 
 /** Vendors to order from today. */
 export async function TodayOrders() {
   await connection();
   const loc = await getMainLocation();
-  const rows = await getOrderSchedule(loc.id, shopNow(loc.timezone));
-  return <OrderSchedule rows={rows} compact />;
+  const [rows, user] = await Promise.all([getOrderSchedule(loc.id, shopNow(loc.timezone)), getCurrentUser()]);
+  return <OrderSchedule rows={rows} compact canDraft={user.can.draftOrders} />;
 }
 
 /** Items below par or out, worst first. */

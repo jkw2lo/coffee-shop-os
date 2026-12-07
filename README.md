@@ -42,6 +42,14 @@ Product spec: https://claude.ai/artifact/A6j5pTLNY9Ss5jWSctWfqM
 - **Stock → Waste** — log waste by item or recipe with a reason; priced automatically,
   with weekly and 30-day totals by reason.
 - **Today** — also shows orders due and the items most below par.
+- **Plan → Sales data** — import an item sales CSV exported from the POS (Square, Toast,
+  Clover…). Columns are detected automatically; re-importing the same dates replaces
+  them. Each POS item is matched once to a recipe and size (or marked "not a recipe").
+- **Plan → Overview** — net sales, food & packaging cost % from recipes, waste, deliveries
+  received, sales by day and top sellers for the last 7, 14 or 30 days.
+- **Plan → Variance** — between two counts: opening + received − waste − what sales
+  should have used, compared with the closing count, in units and dollars.
+- Imported sales also lower estimated on-hand stock between counts.
 - **Stock → Items** — every ingredient, packaging and retail item with its unit,
   allergens, vendors and prices; flags items used in recipes that have no price.
   Items like tap water and ice can be marked "not costed".
@@ -61,6 +69,30 @@ Drizzle ORM on SQLite (libSQL), Zod, Vitest.
 Reads are cached with `"use cache"` and tagged; server actions call `updateTag` after
 writes. Pages that read route params render inside `<Suspense>`.
 
+## Signing in
+
+Everyone signs in on the shop tablet by tapping their name and entering a PIN. Owners,
+managers and bookkeepers can also sign in with email and password from anywhere. Roles
+(owner, manager, shift lead, staff, bookkeeper) decide what each person sees and can
+change; the rules live in `src/lib/auth/permissions.ts`. The owner manages people under
+Settings → Team.
+
+A fresh database with no accounts opens a first-run setup page for the owner.
+
+### Demo accounts (seed data only)
+
+`npm run db:seed` creates one account per role. Change or deactivate them before real use.
+
+| Name  | Role       | PIN  | Email               |
+| ----- | ---------- | ---- | ------------------- |
+| Casey | Owner      | 1234 | owner@example.com   |
+| Maya  | Manager    | 2222 | manager@example.com |
+| Leo   | Shift lead | 3333 | —                   |
+| Ana   | Staff      | 4444 | —                   |
+| Pat   | Bookkeeper | 5555 | books@example.com   |
+
+The demo password for the email accounts is `demo-password-123`.
+
 ## Getting started
 
 ```bash
@@ -71,7 +103,7 @@ npm run dev        # http://localhost:3000
 
 Other scripts: `npm run db:push` (apply schema changes), `npm run db:seed` (reload
 starter data — wipes the database), `npm run db:studio`, `npm run typecheck`,
-`npm run lint`, `npm test` (unit conversion, costing, shop-local time, stock levels, order schedule).
+`npm run lint`, `npm test` (unit conversion, costing, time, stock levels, orders, auth, CSV, usage).
 
 After reseeding while the dev server is running, restart it so cached reads refresh.
 
@@ -87,17 +119,20 @@ src/lib/stock/        items, vendors, prices: queries, actions, validation
 src/lib/playbook/     procedures, checklists, runs, shop-local time helpers
 src/lib/inventory/    stock levels, counts, pars, waste
 src/lib/ordering/     order schedule, purchase orders, receiving
+src/lib/sales/        CSV parsing, sales import, POS-to-recipe matching
+src/lib/usage.ts      sales → ingredient usage, variance (tested)
+src/lib/reports/      sales report and variance report
 src/lib/units.ts      unit conversion (standard + shop-defined units)
 src/lib/costing.ts    pure recipe costing, tested in costing.test.ts
-src/lib/session.ts    placeholder current user — replace with real auth
+src/lib/auth/         sessions, PIN/password hashing, role permissions, sign-in actions
+src/lib/session.ts    getCurrentUser / requireCapability for pages and actions
+src/proxy.ts          redirects signed-out visitors to /login
 scripts/seed.ts       starter data
 ```
 
 ## Not yet
 
-- Sign-in and roles: every request acts as the owner (`src/lib/session.ts`). Checklists
-  ask for a name on each device instead.
 - Invoice capture: prices are entered by hand; receiving doesn't update prices yet.
-- POS connection: on-hand doesn't yet subtract sales between counts.
+- Live POS connection: sales come in by CSV export for now.
 - Photos and video on recipes and steps.
 - Offline support.

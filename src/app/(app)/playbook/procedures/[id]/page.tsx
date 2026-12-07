@@ -43,7 +43,7 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "
           <h2 className="text-2xl font-semibold tracking-tight text-stone-900">{sop.title}</h2>
           {sop.summary && <p className="mt-1 max-w-2xl text-stone-600">{sop.summary}</p>}
         </div>
-        {user.canEditRecipes && (
+        {user.can.editPlaybook && (
           <div className="flex gap-2 print:hidden">
             {!archived && (
               <LinkButton href={`/playbook/procedures/${sop.id}/edit`} variant="primary">

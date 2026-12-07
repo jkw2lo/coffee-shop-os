@@ -13,6 +13,8 @@ import {
   wasteEntries,
 } from "@/db/schema";
 import { describePack } from "@/lib/money";
+import { addDays } from "@/lib/playbook/time";
+import { loadSalesWindow, usageAfter } from "@/lib/sales/usage-data";
 import { costPackOf } from "@/lib/stock/queries";
 import { estimateOnHand, stockStatus, type Movement } from "./levels";
 import type { CostPack, StockRow, StorageAreaRow } from "./types";
@@ -60,6 +62,7 @@ export async function loadStockRows(locationId: string): Promise<StockRow[]> {
         itemId: inventoryCountLines.itemId,
         baseQty: inventoryCountLines.baseQty,
         completedAt: inventoryCounts.completedAt,
+        countDate: inventoryCounts.date,
       })
       .from(inventoryCountLines)
       .innerJoin(inventoryCounts, eq(inventoryCounts.id, inventoryCountLines.countId))
@@ -92,11 +95,20 @@ export async function loadStockRows(locationId: string): Promise<StockRow[]> {
   const settingsBy = new Map(settings.map((s) => [s.itemId, s]));
   const areaBy = new Map(areas.map((a) => [a.id, a]));
   const lastCount = new Map<string, Movement>();
+  const lastCountDate = new Map<string, string>();
   for (const l of countLines) {
     if (!lastCount.has(l.itemId) && l.completedAt) {
       lastCount.set(l.itemId, { baseQty: l.baseQty, at: l.completedAt.getTime() });
+      lastCountDate.set(l.itemId, l.countDate);
     }
   }
+
+  // Sales since each item's last count use it up. Counts are taken as done
+  // after that day's sales, so only later days are subtracted.
+  const earliestCount = [...lastCountDate.values()].sort()[0];
+  const sales = earliestCount
+    ? await loadSalesWindow(locationId, addDays(earliestCount, 1), "9999-12-31")
+    : null;
   const group = <T extends { itemId: string | null }>(rows: T[]) => {
     const m = new Map<string, T[]>();
     for (const r of rows) if (r.itemId) m.set(r.itemId, [...(m.get(r.itemId) ?? []), r]);
@@ -133,6 +145,11 @@ export async function loadStockRows(locationId: string): Promise<StockRow[]> {
         .filter((w) => w.baseQty)
         .map((w) => ({ baseQty: w.baseQty!, at: w.at.getTime() })),
     });
+    const usedSinceCount =
+      sales && lastCountDate.has(item.id)
+        ? usageAfter(sales.dailyUsage, item.id, lastCountDate.get(item.id)!)
+        : 0;
+    const onHandBase = onHand.baseQty === null ? null : Math.max(0, onHand.baseQty - usedSinceCount);
     const countFactor = s?.countFactor ?? 1;
     const parLevel = s?.parLevel ?? null;
     const area = s?.storageAreaId ? areaBy.get(s.storageAreaId) : undefined;
@@ -149,9 +166,10 @@ export async function loadStockRows(locationId: string): Promise<StockRow[]> {
       countUnit: s?.countUnit ?? item.unit,
       countFactor,
       parLevel,
-      onHandBase: onHand.baseQty,
+      onHandBase,
+      usedSinceCount,
       countedAt: onHand.countedAt,
-      status: stockStatus(onHand.baseQty, parLevel === null ? null : parLevel * countFactor),
+      status: stockStatus(onHandBase, parLevel === null ? null : parLevel * countFactor),
       costPack,
       packs: itemPacks,
     };

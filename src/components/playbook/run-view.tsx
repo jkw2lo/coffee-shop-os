@@ -7,14 +7,12 @@ import {
   CircleCheck,
   ExternalLink,
   LockOpen,
-  UserRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { Badge, Button, Card, cn, inputClass } from "@/components/ui";
 import { completeRun, recordResult, reopenRun } from "@/lib/playbook/actions";
 import { formatReading } from "@/lib/playbook/format";
-import { useStaffName } from "@/lib/playbook/staff-name";
 import { formatShopDate, isOutOfRange } from "@/lib/playbook/time";
 import type { ChecklistItemDef, ResultRow, RunDetail } from "@/lib/playbook/types";
 
@@ -33,9 +31,15 @@ function rangeText(i: Pick<ChecklistItemDef, "min" | "max" | "unit">) {
   return "";
 }
 
-export function RunView({ run, canReopen }: { run: RunDetail; canReopen: boolean }) {
-  const [name, setName] = useStaffName();
-  const [editingName, setEditingName] = useState(false);
+export function RunView({
+  run,
+  canReopen,
+  userName,
+}: {
+  run: RunDetail;
+  canReopen: boolean;
+  userName: string;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [results, applyOptimistic] = useOptimistic(
@@ -64,7 +68,7 @@ export function RunView({ run, canReopen }: { run: RunDetail; canReopen: boolean
           text,
           note: u.patch.note ?? prev?.note ?? "",
           outOfRange: isOutOfRange(value, u.item.min, u.item.max),
-          recordedBy: name,
+          recordedBy: userName,
           recordedAt: Date.now(),
         },
       };
@@ -76,18 +80,11 @@ export function RunView({ run, canReopen }: { run: RunDetail; canReopen: boolean
   const doneCount = items.filter((i) => results[i.id]?.done).length;
   const missingRequired = items.filter((i) => i.required && !results[i.id]?.done);
   const unexplained = items.filter((i) => results[i.id]?.outOfRange && !results[i.id]?.note.trim());
-  const needsName = !name.trim();
-
   function save(item: ChecklistItemDef, patch: Patch) {
-    if (needsName) {
-      setEditingName(true);
-      setError("Add your name first so entries show who did them.");
-      return;
-    }
     setError(null);
     startTransition(async () => {
       applyOptimistic({ item, patch });
-      const res = await recordResult({ runId: run.id, itemId: item.id, by: name, ...patch });
+      const res = await recordResult({ runId: run.id, itemId: item.id, ...patch });
       if (!res.ok) setError(res.error);
     });
   }
@@ -95,7 +92,7 @@ export function RunView({ run, canReopen }: { run: RunDetail; canReopen: boolean
   function signOff() {
     setError(null);
     startTransition(async () => {
-      const res = await completeRun(run.id, name);
+      const res = await completeRun(run.id);
       if (!res.ok) setError(res.error);
     });
   }
@@ -128,52 +125,6 @@ export function RunView({ run, canReopen }: { run: RunDetail; canReopen: boolean
           </span>
         )}
       </header>
-
-      {!signedOff && (
-        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white px-4 py-3 ring-1 ring-stone-200">
-          <UserRound className="size-4 text-stone-400" />
-          {needsName || editingName ? (
-            <form
-              className="flex flex-1 flex-wrap items-center gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const v = new FormData(e.currentTarget).get("name")?.toString().trim() ?? "";
-                if (v) {
-                  setName(v);
-                  setEditingName(false);
-                  setError(null);
-                }
-              }}
-            >
-              <label htmlFor="staff-name" className="text-sm text-stone-600">
-                Who&apos;s filling this in?
-              </label>
-              <input
-                id="staff-name"
-                name="name"
-                defaultValue={name}
-                autoFocus
-                placeholder="Your name"
-                className={cn(inputClass, "w-48!")}
-              />
-              <Button type="submit" size="sm" variant="primary">
-                Save
-              </Button>
-            </form>
-          ) : (
-            <span className="text-sm text-stone-600">
-              Recording as <strong className="text-stone-900">{name}</strong>{" "}
-              <button
-                type="button"
-                onClick={() => setEditingName(true)}
-                className="ml-1 text-brand-700 hover:underline"
-              >
-                Not you?
-              </button>
-            </span>
-          )}
-        </div>
-      )}
 
       {error && (
         <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -227,7 +178,7 @@ export function RunView({ run, canReopen }: { run: RunDetail; canReopen: boolean
               variant="primary"
               size="lg"
               onClick={signOff}
-              disabled={pending || needsName || missingRequired.length > 0 || unexplained.length > 0}
+              disabled={pending || missingRequired.length > 0 || unexplained.length > 0}
             >
               <Check className="size-5" /> Sign off
             </Button>

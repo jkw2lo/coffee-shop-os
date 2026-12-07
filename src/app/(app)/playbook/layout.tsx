@@ -1,6 +1,8 @@
 import { SectionLayout } from "@/components/section-layout";
+import { requireCapability } from "@/lib/session";
 
-export default function PlaybookLayout({ children }: LayoutProps<"/playbook">) {
+export default async function PlaybookLayout({ children }: LayoutProps<"/playbook">) {
+  await requireCapability("viewPlaybook");
   return (
     <SectionLayout
       title="Playbook"

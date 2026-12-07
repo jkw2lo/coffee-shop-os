@@ -126,8 +126,8 @@ export function StockTable({ rows, areas }: { rows: StockRow[]; areas: StorageAr
         </div>
       )}
       <p className="mt-2 text-xs text-stone-500">
-        On hand is estimated from the last count, plus deliveries received and minus waste
-        logged since.
+        On hand is estimated from the last count, plus deliveries received, minus waste
+        logged and what imported sales used since.
       </p>
     </div>
   );

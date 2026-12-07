@@ -29,6 +29,8 @@ export type StockRow = {
   parLevel: number | null;
   /** Estimated on-hand in base units, null if never counted. */
   onHandBase: number | null;
+  /** Used by sales since the last count (base units), from imported sales. */
+  usedSinceCount: number;
   countedAt: number | null;
   status: StockStatus;
   costPack: CostPack | null;

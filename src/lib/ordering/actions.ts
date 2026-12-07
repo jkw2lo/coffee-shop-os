@@ -15,10 +15,10 @@ import { nextDeliveryDay } from "./schedule";
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
-const NO_PERMISSION = { ok: false as const, error: "You don't have permission to place orders." };
+const NO_PERMISSION = { ok: false as const, error: "You don't have permission to change orders." };
 
-async function canOrder() {
-  return (await getCurrentUser()).canManageStock;
+async function canDraft() {
+  return (await getCurrentUser()).can.draftOrders;
 }
 
 type Po = typeof purchaseOrders.$inferSelect;
@@ -37,7 +37,7 @@ async function editableOrder(
  * this vendor that's below par (rounded up to whole packs).
  */
 export async function startOrder(vendorId: string): Promise<ActionResult<{ poId: string }>> {
-  if (!(await canOrder())) return NO_PERMISSION;
+  if (!(await canDraft())) return NO_PERMISSION;
   const loc = await getMainLocation();
   const draft = await db.query.purchaseOrders.findFirst({
     where: and(
@@ -99,7 +99,7 @@ export async function startOrder(vendorId: string): Promise<ActionResult<{ poId:
 }
 
 export async function setLinePacks(lineId: string, packs: number): Promise<ActionResult<null>> {
-  if (!(await canOrder())) return NO_PERMISSION;
+  if (!(await canDraft())) return NO_PERMISSION;
   if (!Number.isFinite(packs) || packs < 0 || packs > 10_000) {
     return { ok: false, error: "Enter a number of packs." };
   }
@@ -113,7 +113,7 @@ export async function setLinePacks(lineId: string, packs: number): Promise<Actio
 }
 
 export async function addLine(poId: string, vendorItemId: string): Promise<ActionResult<null>> {
-  if (!(await canOrder())) return NO_PERMISSION;
+  if (!(await canDraft())) return NO_PERMISSION;
   const check = await editableOrder(poId);
   if (!check.ok) return check;
   const pack = await db
@@ -154,7 +154,7 @@ export async function addLine(poId: string, vendorItemId: string): Promise<Actio
 }
 
 export async function removeLine(lineId: string): Promise<ActionResult<null>> {
-  if (!(await canOrder())) return NO_PERMISSION;
+  if (!(await canDraft())) return NO_PERMISSION;
   const line = await db.query.purchaseOrderLines.findFirst({ where: eq(purchaseOrderLines.id, lineId) });
   if (!line) return { ok: true, data: null };
   const check = await editableOrder(line.poId);
@@ -168,7 +168,7 @@ export async function updateOrderDetails(
   poId: string,
   details: { note: string; expectedDate: string | null },
 ): Promise<ActionResult<null>> {
-  if (!(await canOrder())) return NO_PERMISSION;
+  if (!(await canDraft())) return NO_PERMISSION;
   const parsed = z
     .object({
       note: z.string().trim().max(1000),
@@ -185,8 +185,9 @@ export async function updateOrderDetails(
 }
 
 /** Marks a draft as sent (after emailing or calling it in). Empty lines are dropped. */
-export async function markOrderSent(poId: string, by: string): Promise<ActionResult<null>> {
-  if (!(await canOrder())) return NO_PERMISSION;
+export async function markOrderSent(poId: string): Promise<ActionResult<null>> {
+  const user = await getCurrentUser();
+  if (!user.can.sendOrders) return { ok: false, error: "Only a manager can send orders." };
   const check = await editableOrder(poId);
   if (!check.ok) return check;
   const lines = await db.select().from(purchaseOrderLines).where(eq(purchaseOrderLines.poId, poId));
@@ -199,7 +200,7 @@ export async function markOrderSent(poId: string, by: string): Promise<ActionRes
       .set({
         status: "sent",
         sentAt: new Date(),
-        sentBy: by.trim().slice(0, 60) || (await getCurrentUser()).name,
+        sentBy: user.name,
         updatedAt: new Date(),
       })
       .where(eq(purchaseOrders.id, poId));
@@ -209,9 +210,10 @@ export async function markOrderSent(poId: string, by: string): Promise<ActionRes
 }
 
 export async function cancelOrder(poId: string): Promise<ActionResult<null>> {
-  if (!(await canOrder())) return NO_PERMISSION;
+  const user = await getCurrentUser();
   const po = await db.query.purchaseOrders.findFirst({ where: eq(purchaseOrders.id, poId) });
   if (!po) return { ok: false, error: "This order no longer exists." };
+  if (po.status === "draft" ? !user.can.draftOrders : !user.can.sendOrders) return NO_PERMISSION;
   if (po.status === "received") return { ok: false, error: "A received order can't be cancelled." };
   if (po.status === "draft") await db.delete(purchaseOrders).where(eq(purchaseOrders.id, poId));
   else {
@@ -226,7 +228,6 @@ export async function cancelOrder(poId: string): Promise<ActionResult<null>> {
 
 const receiveSchema = z.object({
   poId: z.uuid(),
-  by: z.string().trim().min(1, "Add your name to receive the delivery").max(60),
   lines: z.array(
     z.object({
       lineId: z.uuid(),
@@ -238,9 +239,12 @@ const receiveSchema = z.object({
 
 /** Records what actually arrived; received packs are added to on-hand stock. */
 export async function receiveOrder(raw: unknown): Promise<ActionResult<null>> {
+  const user = await getCurrentUser();
+  if (!user.can.receiveOrders) return { ok: false, error: "You don't have permission to receive deliveries." };
   const parsed = receiveSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the quantities." };
-  const { poId, by, lines } = parsed.data;
+  const { poId, lines } = parsed.data;
+  const by = user.name;
   const po = await db.query.purchaseOrders.findFirst({ where: eq(purchaseOrders.id, poId) });
   if (!po) return { ok: false, error: "This order no longer exists." };
   if (po.status !== "sent") return { ok: false, error: "Only a sent order can be received." };

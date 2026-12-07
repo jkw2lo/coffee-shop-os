@@ -19,5 +19,11 @@ async function Loader({ params }: Pick<PageProps<"/stock/orders/[id]">, "params"
   const loc = await getMainLocation();
   const [order, user] = await Promise.all([getOrder(id, loc.name), getCurrentUser()]);
   if (!order) notFound();
-  return <OrderView order={order} showCosts={user.canSeeCosts} />;
+  return (
+    <OrderView
+      order={order}
+      showCosts={user.canSeeCosts}
+      can={{ draft: user.can.draftOrders, send: user.can.sendOrders, receive: user.can.receiveOrders }}
+    />
+  );
 }

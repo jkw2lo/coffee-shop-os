@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { ItemForm } from "@/components/stock/item-form";
 import { Card } from "@/components/ui";
+import { requireCapability } from "@/lib/session";
 
 export const metadata: Metadata = { title: "New item" };
 
-export default function NewItemPage() {
+export default async function NewItemPage() {
+  await requireCapability("manageStock");
   return (
     <div className="max-w-2xl">
       <h2 className="mb-4 text-lg font-semibold text-stone-900">New item</h2>

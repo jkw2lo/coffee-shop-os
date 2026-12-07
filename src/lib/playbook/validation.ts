@@ -62,6 +62,5 @@ export const resultInputSchema = z.object({
   value: z.number().finite().nullable().optional(),
   text: trimmed(1000).optional(),
   note: trimmed(1000).optional(),
-  by: trimmed(60),
 });
 export type ResultInput = z.infer<typeof resultInputSchema>;

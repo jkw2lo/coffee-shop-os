@@ -7,6 +7,7 @@ import { StockSetup } from "@/components/inventory/stock-setup";
 import { Skeleton } from "@/components/ui";
 import { loadStockRows, loadStorageAreas } from "@/lib/inventory/data";
 import { getMainLocation } from "@/lib/shop";
+import { requireCapability } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Pars & storage areas" };
 
@@ -29,6 +30,7 @@ export default function StockSetupPage() {
 
 async function Setup() {
   await connection();
+  await requireCapability("manageStock");
   const loc = await getMainLocation();
   const [rows, areas] = await Promise.all([loadStockRows(loc.id), loadStorageAreas(loc.id)]);
   return <StockSetup rows={rows} areas={areas} />;

@@ -47,7 +47,7 @@ async function Inventory() {
               <Settings2 className="size-4" /> Pars & areas
             </LinkButton>
           )}
-          <StartCountButton resume={!!open} />
+          {user.can.countInventory && <StartCountButton resume={!!open} />}
         </div>
       </div>
 

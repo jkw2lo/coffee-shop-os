@@ -6,21 +6,30 @@ import { TodayLowStock, TodayOrders } from "@/components/today-stock";
 import { Badge, Card, PageHeader, Skeleton } from "@/components/ui";
 import { RECIPE_TYPE_LABELS } from "@/lib/recipes/constants";
 import { getRecipeList } from "@/lib/recipes/queries";
+import { getCurrentUser } from "@/lib/session";
 
 function shortDate(ms: number) {
   return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-export default async function TodayPage() {
-  const recipes = await getRecipeList();
+export default async function TodayPage({ searchParams }: PageProps<"/">) {
+  const [user, { denied }] = await Promise.all([getCurrentUser(), searchParams]);
+  const recipes = user.can.viewRecipes ? await getRecipeList() : [];
   const active = recipes.filter((r) => r.status !== "archived");
   const recent = [...active].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 5);
   const drafts = active.filter((r) => r.status === "draft").length;
 
   return (
     <>
-      <PageHeader title="Today" description="What needs doing now." />
+      <PageHeader title="Today" description={`Hi ${user.name.split(" ")[0]}. Here's what needs doing now.`} />
 
+      {denied && (
+        <p className="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
+          Your role can&apos;t open that page. Ask the owner if you need access.
+        </p>
+      )}
+
+      {user.can.viewPlaybook && (
       <section className="mb-8">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold text-stone-900">Checklists</h2>
@@ -42,16 +51,20 @@ export default async function TodayPage() {
           <TodayChecklists />
         </Suspense>
       </section>
+      )}
 
+      {user.can.viewRecipes && (
       <div className="grid gap-4 sm:grid-cols-3">
         <Link
-          href="/recipes/new"
+          href={user.canEditRecipes ? "/recipes/new" : "/recipes"}
           className="flex items-center gap-3 rounded-xl bg-brand-800 p-4 text-white shadow-sm hover:bg-brand-900"
         >
           <Plus className="size-6 shrink-0" />
           <span>
-            <span className="block font-semibold">New recipe</span>
-            <span className="block text-sm text-brand-100/80">Drink, food or batch</span>
+            <span className="block font-semibold">{user.canEditRecipes ? "New recipe" : "Recipes"}</span>
+            <span className="block text-sm text-brand-100/80">
+              {user.canEditRecipes ? "Drink, food or batch" : "Look up any drink or batch"}
+            </span>
           </span>
         </Link>
         <Link
@@ -78,7 +91,10 @@ export default async function TodayPage() {
         </Link>
       </div>
 
+      )}
+
       <div className="mt-8 grid gap-6 lg:grid-cols-5">
+        {user.can.viewRecipes && (
         <section className="lg:col-span-3">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold text-stone-900">Recently updated recipes</h2>
@@ -114,6 +130,7 @@ export default async function TodayPage() {
             )}
           </Card>
         </section>
+        )}
 
         <section className="space-y-6 lg:col-span-2">
           <div>

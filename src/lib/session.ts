@@ -1,24 +1,41 @@
-/**
- * Placeholder for authentication. Every request is treated as the shop owner
- * until sign-in and roles (owner, manager, shift lead, staff) are built.
- * Server actions already call this, so adding real auth means changing only
- * this function.
- */
+import { redirect } from "next/navigation";
+import type { Role } from "@/db/schema";
+import { capabilitiesFor, type Capabilities, type Capability } from "@/lib/auth/permissions";
+import { getSessionUser } from "@/lib/auth/session";
+
+/** The signed-in person and what their role lets them do. */
 export type CurrentUser = {
+  id: string;
   name: string;
-  role: "owner" | "manager" | "lead" | "staff";
+  role: Role;
+  email: string | null;
+  can: Capabilities;
+  // Shorthands used widely in pages and actions.
   canEditRecipes: boolean;
   canSeeCosts: boolean;
-  /** Add and edit items, vendors and prices. */
   canManageStock: boolean;
 };
 
+/**
+ * The current user, or a redirect to sign-in. Reads the session cookie, so
+ * call it inside a Suspense boundary (the app layout provides one).
+ */
 export async function getCurrentUser(): Promise<CurrentUser> {
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+  const can = capabilitiesFor(user.role);
   return {
-    name: "Owner",
-    role: "owner",
-    canEditRecipes: true,
-    canSeeCosts: true,
-    canManageStock: true,
+    ...user,
+    can,
+    canEditRecipes: can.editRecipes,
+    canSeeCosts: can.seeCosts,
+    canManageStock: can.manageStock,
   };
+}
+
+/** For pages: the current user, sent home if their role can't open the page. */
+export async function requireCapability(capability: Capability): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user.can[capability]) redirect("/?denied=1");
+  return user;
 }

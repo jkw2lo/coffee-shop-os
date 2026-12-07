@@ -41,7 +41,7 @@ const NO_EDIT = { ok: false as const, error: "You don't have permission to edit 
 
 export async function saveSop(raw: unknown): Promise<ActionResult<{ id: string }>> {
   const user = await getCurrentUser();
-  if (!user.canEditRecipes) return NO_EDIT;
+  if (!user.can.editPlaybook) return NO_EDIT;
   const parsed = sopInputSchema.safeParse(raw);
   if (!parsed.success) {
     return {
@@ -93,7 +93,7 @@ export async function saveSop(raw: unknown): Promise<ActionResult<{ id: string }
 
 export async function setSopArchived(id: string, archived: boolean): Promise<ActionResult<null>> {
   const user = await getCurrentUser();
-  if (!user.canEditRecipes) return NO_EDIT;
+  if (!user.can.editPlaybook) return NO_EDIT;
   await db
     .update(sops)
     .set({ status: archived ? "archived" : "active", updatedAt: new Date() })
@@ -106,7 +106,7 @@ export async function setSopArchived(id: string, archived: boolean): Promise<Act
 
 export async function saveChecklist(raw: unknown): Promise<ActionResult<{ id: string }>> {
   const user = await getCurrentUser();
-  if (!user.canEditRecipes) return NO_EDIT;
+  if (!user.can.editPlaybook) return NO_EDIT;
   const parsed = checklistInputSchema.safeParse(raw);
   if (!parsed.success) {
     return {
@@ -160,7 +160,7 @@ export async function setChecklistArchived(
   archived: boolean,
 ): Promise<ActionResult<null>> {
   const user = await getCurrentUser();
-  if (!user.canEditRecipes) return NO_EDIT;
+  if (!user.can.editPlaybook) return NO_EDIT;
   await db.update(checklists).set({ archived, updatedAt: new Date() }).where(eq(checklists.id, id));
   updateTag(PLAYBOOK_TAG);
   return { ok: true, data: null };
@@ -170,6 +170,8 @@ export async function setChecklistArchived(
 
 /** Finds or creates today's run of a checklist, in the shop's timezone. */
 export async function startRun(checklistId: string): Promise<ActionResult<{ runId: string }>> {
+  const user = await getCurrentUser();
+  if (!user.can.runChecklists) return { ok: false, error: "You don't have permission to run checklists." };
   const checklist = await db.query.checklists.findFirst({
     where: eq(checklists.id, checklistId),
   });
@@ -187,6 +189,8 @@ export async function startRun(checklistId: string): Promise<ActionResult<{ runI
 
 /** Saves one item's result as soon as it's entered, so progress is shared. */
 export async function recordResult(raw: unknown): Promise<ActionResult<{ outOfRange: boolean }>> {
+  const user = await getCurrentUser();
+  if (!user.can.runChecklists) return { ok: false, error: "You don't have permission to run checklists." };
   const parsed = resultInputSchema.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Couldn't save that." };
@@ -219,7 +223,7 @@ export async function recordResult(raw: unknown): Promise<ActionResult<{ outOfRa
     item.kind === "temperature" || item.kind === "number"
       ? isOutOfRange(value, item.min, item.max)
       : false;
-  const by = input.by || (await getCurrentUser()).name;
+  const by = user.name;
 
   const row = {
     runId: run.id,
@@ -249,9 +253,10 @@ export async function recordResult(raw: unknown): Promise<ActionResult<{ outOfRa
 }
 
 /** Signs off a run once every required item is done and flags are explained. */
-export async function completeRun(runId: string, by: string): Promise<ActionResult<null>> {
-  const name = by.trim().slice(0, 60);
-  if (!name) return { ok: false, error: "Add your name to sign off." };
+export async function completeRun(runId: string): Promise<ActionResult<null>> {
+  const user = await getCurrentUser();
+  if (!user.can.runChecklists) return { ok: false, error: "You don't have permission to sign off checklists." };
+  const name = user.name;
   const run = await db.query.checklistRuns.findFirst({ where: eq(checklistRuns.id, runId) });
   if (!run) return { ok: false, error: "This checklist run no longer exists." };
   if (run.completedAt) return { ok: true, data: null };
@@ -287,7 +292,7 @@ export async function completeRun(runId: string, by: string): Promise<ActionResu
 /** Reopens a signed-off run so a mistake can be corrected. */
 export async function reopenRun(runId: string): Promise<ActionResult<null>> {
   const user = await getCurrentUser();
-  if (user.role !== "owner" && user.role !== "manager") {
+  if (!user.can.reopenRuns) {
     return { ok: false, error: "Only a manager can reopen a signed-off checklist." };
   }
   await db

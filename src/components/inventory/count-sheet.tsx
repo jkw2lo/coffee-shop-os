@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, CircleCheck, Trash2, UserRound } from "lucide-react";
+import { Check, ChevronRight, CircleCheck, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
@@ -8,13 +8,18 @@ import { Badge, Button, Card, cn, inputClass } from "@/components/ui";
 import { completeCount, discardCount, recordCount } from "@/lib/inventory/actions";
 import { formatCount } from "@/lib/inventory/format";
 import type { CountDetail, CountLine, StockRow } from "@/lib/inventory/types";
-import { useStaffName } from "@/lib/playbook/staff-name";
 import { formatShopDate } from "@/lib/playbook/time";
 
-export function CountSheet({ count }: { count: CountDetail }) {
+export function CountSheet({
+  count,
+  userName,
+  canCount,
+}: {
+  count: CountDetail;
+  userName: string;
+  canCount: boolean;
+}) {
   const router = useRouter();
-  const [name, setName] = useStaffName();
-  const [editingName, setEditingName] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [lines, applyOptimistic] = useOptimistic(
@@ -22,14 +27,14 @@ export function CountSheet({ count }: { count: CountDetail }) {
     (state: Record<string, CountLine>, u: { itemId: string; quantity: number | null }) => {
       const next = { ...state };
       if (u.quantity === null) delete next[u.itemId];
-      else next[u.itemId] = { itemId: u.itemId, quantity: u.quantity, countedBy: name, countedAt: Date.now() };
+      else next[u.itemId] = { itemId: u.itemId, quantity: u.quantity, countedBy: userName, countedAt: Date.now() };
       return next;
     },
   );
 
   const finished = count.completedAt !== null;
+  const readOnly = finished || !canCount;
   const countedN = count.sheet.filter((r) => lines[r.itemId]).length;
-  const needsName = !name.trim();
 
   const groups: { name: string; rows: StockRow[] }[] = [];
   for (const r of count.sheet) {
@@ -40,15 +45,10 @@ export function CountSheet({ count }: { count: CountDetail }) {
   }
 
   function save(itemId: string, quantity: number | null) {
-    if (needsName) {
-      setEditingName(true);
-      setError("Add your name first so the count shows who did it.");
-      return;
-    }
     setError(null);
     startTransition(async () => {
       applyOptimistic({ itemId, quantity });
-      const res = await recordCount({ countId: count.id, itemId, quantity, by: name });
+      const res = await recordCount({ countId: count.id, itemId, quantity });
       if (!res.ok) setError(res.error);
     });
   }
@@ -79,52 +79,10 @@ export function CountSheet({ count }: { count: CountDetail }) {
       </header>
 
       {!finished && (
-        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white px-4 py-3 ring-1 ring-stone-200">
-          <UserRound className="size-4 text-stone-400" />
-          {needsName || editingName ? (
-            <form
-              className="flex flex-1 flex-wrap items-center gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const v = new FormData(e.currentTarget).get("name")?.toString().trim() ?? "";
-                if (v) {
-                  setName(v);
-                  setEditingName(false);
-                  setError(null);
-                }
-              }}
-            >
-              <label htmlFor="counter-name" className="text-sm text-stone-600">
-                Who&apos;s counting?
-              </label>
-              <input
-                id="counter-name"
-                name="name"
-                defaultValue={name}
-                autoFocus
-                placeholder="Your name"
-                className={cn(inputClass, "w-48!")}
-              />
-              <Button type="submit" size="sm" variant="primary">
-                Save
-              </Button>
-            </form>
-          ) : (
-            <span className="text-sm text-stone-600">
-              Counting as <strong className="text-stone-900">{name}</strong>{" "}
-              <button
-                type="button"
-                onClick={() => setEditingName(true)}
-                className="ml-1 text-brand-700 hover:underline"
-              >
-                Not you?
-              </button>
-            </span>
-          )}
-          <span className="ml-auto text-xs text-stone-500">
-            Count what&apos;s on the shelf. Skip anything you can&apos;t get to.
-          </span>
-        </div>
+        <p className="mb-4 text-sm text-stone-500">
+          Count what&apos;s on the shelf and skip anything you can&apos;t get to. Each number
+          saves as you enter it.
+        </p>
       )}
 
       {error && (
@@ -145,7 +103,7 @@ export function CountSheet({ count }: { count: CountDetail }) {
                   key={r.itemId}
                   row={r}
                   line={lines[r.itemId]}
-                  disabled={finished}
+                  disabled={readOnly}
                   onSave={(q) => save(r.itemId, q)}
                 />
               ))}
@@ -164,6 +122,8 @@ export function CountSheet({ count }: { count: CountDetail }) {
               Go to orders
             </Link>
           </>
+        ) : !canCount ? (
+          <p className="text-sm text-stone-600">Count in progress. Your role can view it but not edit it.</p>
         ) : (
           <>
             <Button
@@ -190,10 +150,10 @@ export function CountSheet({ count }: { count: CountDetail }) {
               <Button
                 variant="primary"
                 size="lg"
-                disabled={pending || countedN === 0 || needsName}
+                disabled={pending || countedN === 0}
                 onClick={() =>
                   startTransition(async () => {
-                    const res = await completeCount(count.id, name);
+                    const res = await completeCount(count.id);
                     if (!res.ok) setError(res.error);
                   })
                 }

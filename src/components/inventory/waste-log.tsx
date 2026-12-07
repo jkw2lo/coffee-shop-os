@@ -7,7 +7,6 @@ import { Button, Card, cn, EmptyState, Field, inputClass } from "@/components/ui
 import { deleteWaste, logWaste } from "@/lib/inventory/actions";
 import type { WasteRow } from "@/lib/inventory/types";
 import { formatMoney } from "@/lib/money";
-import { useStaffName } from "@/lib/playbook/staff-name";
 import { formatShopDate } from "@/lib/playbook/time";
 import { formatNumber } from "@/lib/recipes/format";
 
@@ -33,15 +32,16 @@ export function WasteLog({
   entries,
   weekStart,
   canDelete,
+  canLog,
   showCosts,
 }: {
   options: WasteOption[];
   entries: WasteRow[];
   weekStart: string;
   canDelete: boolean;
+  canLog: boolean;
   showCosts: boolean;
 }) {
-  const [name] = useStaffName();
   const [ref, setRef] = useState("");
   const [quantity, setQuantity] = useState("");
   const [unit, setUnit] = useState("");
@@ -68,7 +68,6 @@ export function WasteLog({
         unit: unit || option.units[0],
         reason,
         note,
-        by: name,
       });
       if (res.ok) {
         setMessage({
@@ -98,6 +97,7 @@ export function WasteLog({
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-6">
+        {canLog && (
         <Card className="p-5">
           <h2 className="mb-4 font-semibold text-stone-900">Log waste</h2>
           <form onSubmit={submit} className="space-y-4">
@@ -190,6 +190,7 @@ export function WasteLog({
             </Button>
           </form>
         </Card>
+        )}
 
         <section>
           <h2 className="mb-3 font-semibold text-stone-900">Last 30 days</h2>

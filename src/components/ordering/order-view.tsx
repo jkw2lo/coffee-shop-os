@@ -31,13 +31,19 @@ import {
 } from "@/lib/ordering/actions";
 import { buildOrderText } from "@/lib/ordering/format";
 import type { OrderDetail, OrderLineRow } from "@/lib/ordering/types";
-import { useStaffName } from "@/lib/playbook/staff-name";
 import { formatShopDate } from "@/lib/playbook/time";
 import { formatNumber } from "@/lib/recipes/format";
 
-export function OrderView({ order, showCosts }: { order: OrderDetail; showCosts: boolean }) {
+export function OrderView({
+  order,
+  showCosts,
+  can,
+}: {
+  order: OrderDetail;
+  showCosts: boolean;
+  can: { draft: boolean; send: boolean; receive: boolean };
+}) {
   const router = useRouter();
-  const [name] = useStaffName();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [sending, setSending] = useState(false);
@@ -45,6 +51,7 @@ export function OrderView({ order, showCosts }: { order: OrderDetail; showCosts:
   const total = order.lines.reduce((s, l) => s + l.packsOrdered * l.packPrice, 0);
   const belowMinimum = order.vendor.minimumOrder !== null && total < order.vendor.minimumOrder;
   const draft = order.status === "draft";
+  const editable = draft && can.draft;
 
   function run(fn: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) {
     setError(null);
@@ -110,7 +117,7 @@ export function OrderView({ order, showCosts }: { order: OrderDetail; showCosts:
               <Phone className="size-4" /> Call
             </a>
           )}
-          {(draft || order.status === "sent") && (
+          {((draft && can.draft) || (order.status === "sent" && can.send)) && (
             <Button
               variant="ghost"
               disabled={pending}
@@ -132,7 +139,11 @@ export function OrderView({ order, showCosts }: { order: OrderDetail; showCosts:
       )}
 
       {order.status === "sent" ? (
-        <ReceiveForm order={order} name={name} pending={pending} run={run} />
+        can.receive ? (
+          <ReceiveForm order={order} pending={pending} run={run} />
+        ) : (
+          <Card className="p-4 text-sm text-stone-600">Waiting for delivery. A shift lead or manager receives it.</Card>
+        )
       ) : (
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
@@ -145,12 +156,12 @@ export function OrderView({ order, showCosts }: { order: OrderDetail; showCosts:
                     {order.status === "received" ? "Ordered → received" : "Packs"}
                   </th>
                   {showCosts && <th className="px-4 py-2 text-right font-medium">Total</th>}
-                  {draft && <th className="w-10" />}
+                  {editable && <th className="w-10" />}
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
                 {order.lines.map((l) => (
-                  <LineRow key={l.id} line={l} editable={draft} showCosts={showCosts} run={run} pending={pending} />
+                  <LineRow key={l.id} line={l} editable={editable} showCosts={showCosts} run={run} pending={pending} />
                 ))}
                 {order.lines.length === 0 && (
                   <tr>
@@ -163,7 +174,7 @@ export function OrderView({ order, showCosts }: { order: OrderDetail; showCosts:
               </tbody>
             </table>
           </div>
-          {draft && order.addable.length > 0 && (
+          {editable && order.addable.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 border-t border-stone-100 px-4 py-3">
               <label htmlFor="add-item" className="text-sm text-stone-600">
                 Add an item
@@ -200,21 +211,25 @@ export function OrderView({ order, showCosts }: { order: OrderDetail; showCosts:
         </Card>
       )}
 
-      {draft && (
+      {editable && (
         <>
           <DetailsForm order={order} run={run} pending={pending} />
           <div className="sticky bottom-16 mt-4 flex flex-wrap items-center justify-end gap-3 rounded-xl bg-white/95 p-4 ring-1 ring-stone-200 backdrop-blur lg:bottom-4">
             <span className="mr-auto text-sm text-stone-600">
               Saved as a draft. Send it when it&apos;s ready.
             </span>
-            <Button
-              variant="primary"
-              size="lg"
-              disabled={pending || !order.lines.some((l) => l.packsOrdered > 0)}
-              onClick={() => setSending(true)}
-            >
-              <Send className="size-4" /> Send order
-            </Button>
+            {can.send ? (
+              <Button
+                variant="primary"
+                size="lg"
+                disabled={pending || !order.lines.some((l) => l.packsOrdered > 0)}
+                onClick={() => setSending(true)}
+              >
+                <Send className="size-4" /> Send order
+              </Button>
+            ) : (
+              <span className="text-sm text-stone-500">A manager sends the order.</span>
+            )}
           </div>
         </>
       )}
@@ -224,7 +239,7 @@ export function OrderView({ order, showCosts }: { order: OrderDetail; showCosts:
           text={text}
           order={order}
           onMarkSent={
-            draft ? () => run(() => markOrderSent(order.id, name), () => setSending(false)) : undefined
+            draft && can.send ? () => run(() => markOrderSent(order.id), () => setSending(false)) : undefined
           }
           onClose={draft ? () => setSending(false) : undefined}
           pending={pending}
@@ -453,12 +468,10 @@ function SendPanel({
 
 function ReceiveForm({
   order,
-  name,
   pending,
   run,
 }: {
   order: OrderDetail;
-  name: string;
   pending: boolean;
   run: (fn: () => Promise<{ ok: boolean; error?: string }>) => void;
 }) {
@@ -466,8 +479,6 @@ function ReceiveForm({
     Object.fromEntries(order.lines.map((l) => [l.id, String(l.packsOrdered)])),
   );
   const [notes, setNotes] = useState<Record<string, string>>({});
-  // null until edited, so the remembered name fills in once it loads.
-  const [by, setBy] = useState<string | null>(null);
 
   return (
     <Card className="overflow-hidden">
@@ -512,9 +523,6 @@ function ReceiveForm({
         })}
       </ul>
       <div className="flex flex-wrap items-end justify-end gap-3 border-t border-stone-100 bg-stone-50/60 px-4 py-3">
-        <Field label="Received by">
-          <input className={cn(inputClass, "w-44!")} value={by ?? name} onChange={(e) => setBy(e.target.value)} placeholder="Your name" />
-        </Field>
         <Button
           variant="primary"
           size="lg"
@@ -523,7 +531,6 @@ function ReceiveForm({
             run(() =>
               receiveOrder({
                 poId: order.id,
-                by: by ?? name,
                 lines: order.lines.map((l) => ({
                   lineId: l.id,
                   packsReceived: Number(received[l.id]) || 0,

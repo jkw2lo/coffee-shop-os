@@ -18,7 +18,7 @@ export default async function ChecklistsPage() {
         <p className="text-sm text-stone-600">
           The checklists your team runs, and when each is due.
         </p>
-        {user.canEditRecipes && (
+        {user.can.editPlaybook && (
           <LinkButton href="/playbook/checklists/new" variant="primary" className="shrink-0">
             <Plus className="size-4" /> New checklist
           </LinkButton>

@@ -518,3 +518,94 @@ export const purchaseOrderLines = sqliteTable("purchase_order_lines", {
   receivedNote: text("received_note").notNull().default(""),
   sortOrder: integer("sort_order").notNull().default(0),
 });
+
+// ── People and sign-in ────────────────────────────────────────────────────
+
+export const ROLES = ["owner", "manager", "lead", "staff", "bookkeeper"] as const;
+export type Role = (typeof ROLES)[number];
+
+/**
+ * Someone who uses the app. Everyone can have a PIN for quick sign-in on a
+ * shared tablet; owners, managers and bookkeepers can also have an email and
+ * password for signing in from anywhere.
+ */
+export const users = sqliteTable("users", {
+  id: id(),
+  name: text("name").notNull(),
+  role: text("role", { enum: ROLES }).notNull().default("staff"),
+  email: text("email").unique(),
+  passwordHash: text("password_hash"),
+  pinHash: text("pin_hash"),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  /** Wrong PIN or password attempts in a row; locks briefly after too many. */
+  failedAttempts: integer("failed_attempts").notNull().default(0),
+  lockedUntil: integer("locked_until", { mode: "timestamp_ms" }),
+  lastSignInAt: integer("last_sign_in_at", { mode: "timestamp_ms" }),
+  ...timestamps,
+});
+
+/** A signed-in browser. Only a hash of the cookie token is stored. */
+export const sessions = sqliteTable("sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  /** "pin" sessions last a shift; "password" sessions last a month. */
+  method: text("method", { enum: ["pin", "password"] }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`(unixepoch() * 1000)`),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+// ── Sales (imported from the POS) ─────────────────────────────────────────
+
+/** One uploaded sales export. */
+export const salesImports = sqliteTable("sales_imports", {
+  id: id(),
+  locationId: text("location_id")
+    .notNull()
+    .references(() => locations.id, { onDelete: "cascade" }),
+  filename: text("filename").notNull(),
+  /** First and last sales date in the file, "YYYY-MM-DD". */
+  startDate: text("start_date").notNull(),
+  endDate: text("end_date").notNull(),
+  rowCount: integer("row_count").notNull(),
+  netSales: real("net_sales").notNull(),
+  importedBy: text("imported_by").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`(unixepoch() * 1000)`),
+});
+
+/** Units of one POS item (and size) sold on one day. */
+export const salesLines = sqliteTable("sales_lines", {
+  id: id(),
+  importId: text("import_id")
+    .notNull()
+    .references(() => salesImports.id, { onDelete: "cascade" }),
+  locationId: text("location_id")
+    .notNull()
+    .references(() => locations.id, { onDelete: "cascade" }),
+  date: text("date").notNull(),
+  posItem: text("pos_item").notNull(),
+  /** The POS's size or variation name, "" if none. */
+  posVariant: text("pos_variant").notNull().default(""),
+  quantity: real("quantity").notNull(),
+  netSales: real("net_sales").notNull(),
+});
+
+/**
+ * Which recipe and size a POS item means, so sales turn into ingredient
+ * usage. Ignored items (gift cards, merch without a recipe) are skipped.
+ */
+export const posMappings = sqliteTable("pos_mappings", {
+  id: id(),
+  /** Normalized "item | variant", the match key. */
+  posKey: text("pos_key").notNull().unique(),
+  posItem: text("pos_item").notNull(),
+  posVariant: text("pos_variant").notNull().default(""),
+  recipeId: text("recipe_id").references(() => recipes.id, { onDelete: "set null" }),
+  variantId: text("variant_id").references(() => recipeVariants.id, { onDelete: "set null" }),
+  ignored: integer("ignored", { mode: "boolean" }).notNull().default(false),
+});
