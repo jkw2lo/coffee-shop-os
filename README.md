@@ -1,19 +1,24 @@
-<div align="center">
+<h1 align="center">
+  <img src="docs/screenshots/icon.png" width="72" alt="" /><br />
+  Shop OS
+</h1>
 
-<img src="docs/screenshots/icon.png" width="84" alt="" />
+<p align="center"><b>The back-of-house app for independent coffee shops.</b></p>
 
-# Shop OS
+<p align="center">
+  Recipes, daily checklists, stock, ordering, menus and a time clock in one calm place,
+  built for the iPad on the bar and the phone in your apron. In English and Simplified Chinese.
+</p>
 
-**The back-of-house app for independent coffee shops.**
+<p align="center"><sub>Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · SQLite with Drizzle</sub></p>
 
-Recipes, daily checklists, stock, ordering, menus and a time clock in one calm place,
-built for the iPad on the bar and the phone in your apron. In English and Simplified Chinese.
+<p align="center">
+  <a href="https://codespaces.new/jkw2lo/coffee-shop-os?quickstart=1"><img src="https://github.com/codespaces/badge.svg" alt="Open in GitHub Codespaces" /></a>
+</p>
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/jkw2lo/coffee-shop-os?quickstart=1)
-
-<img src="docs/screenshots/today.webp" alt="The Today screen: a greeting from the shop mascot, the time clock, and a list of everything that needs attention" width="100%" />
-
-</div>
+<p align="center">
+  <img src="docs/screenshots/today.webp" alt="The Today screen: a greeting from the shop mascot, the time clock, and a list of everything that needs attention" width="100%" />
+</p>
 
 ## Try it in two minutes
 
