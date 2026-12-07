@@ -5,6 +5,29 @@ recipes, procedures, inventory, ordering, vendors and planning.
 
 Product spec: https://claude.ai/artifact/A6j5pTLNY9Ss5jWSctWfqM
 
+## Public demo
+
+A portfolio version runs with a sample coffee shop and `DEMO_MODE=1`:
+
+- Visitors tap any person to sign in, with no PIN, and a strip at the top says it's a demo.
+- Uploads, team and PIN changes, shop settings and the AI key are turned off. The AI
+  helper offers its copyable prompts instead of calling Claude.
+- The sample shop is created during the build. Render restores the deployed files
+  whenever the service restarts (after about 15 idle minutes on the free plan), so
+  visitors' changes don't last. The first visit after a quiet spell takes 30–60
+  seconds while it wakes.
+
+To host it on [Render](https://render.com):
+
+1. Sign in to Render with GitHub, then **New → Blueprint** and pick this repository. It
+   reads `render.yaml` and creates the `shop-os-demo` web service on the free plan.
+2. When the first deploy finishes, the demo is at `https://shop-os-demo.onrender.com`
+   (or the address Render shows).
+3. Optional, to keep the sample dates recent: in the service's **Settings**, copy the
+   **Deploy Hook** URL and add it to this repository as the Actions secret
+   `RENDER_DEPLOY_HOOK`. `.github/workflows/refresh-demo.yml` then rebuilds the demo
+   every Monday.
+
 ## Run it in your browser
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/jkw2lo/coffee-shop-os?quickstart=1)

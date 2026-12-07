@@ -6,7 +6,7 @@ import { ArrowLeft, Delete } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import type { Role } from "@/db/schema";
 import { Button, cn, Field, inputClass } from "@/components/ui";
-import { signInWithPassword, signInWithPin } from "@/lib/auth/actions";
+import { signInAsDemoPerson, signInWithPassword, signInWithPin } from "@/lib/auth/actions";
 import { ROLE_LABELS } from "@/lib/auth/permissions";
 
 type Person = { id: string; name: string; role: Role };
@@ -20,7 +20,7 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-export function LoginScreen({ people, next }: { people: Person[]; next?: string }) {
+export function LoginScreen({ people, next, demo = false }: { people: Person[]; next?: string; demo?: boolean }) {
   const t = useT();
   const [mode, setMode] = useState<"people" | "password">(people.length ? "people" : "password");
   const [person, setPerson] = useState<Person | null>(null);
@@ -110,13 +110,30 @@ export function LoginScreen({ people, next }: { people: Person[]; next?: string 
   if (!person) {
     return (
       <div>
-        <p className="mb-3 text-sm text-stone-600"><Tr text={"Tap your name."} /></p>
+        {demo ? (
+          <div className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-950 ring-1 ring-amber-200">
+            <p className="font-semibold"><Tr text={"Welcome to the Shop OS demo"} /></p>
+            <p><Tr text={"Pick anyone to look around a sample coffee shop. No PIN needed. Casey, the owner, sees everything; the others show what each role sees."} /></p>
+          </div>
+        ) : (
+          <p className="mb-3 text-sm text-stone-600"><Tr text={"Tap your name."} /></p>
+        )}
+        {demo && error && <p className="mb-3 text-sm text-red-700">{error}</p>}
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {people.map((p) => (
             <li key={p.id}>
               <button
                 type="button"
+                disabled={demo && pending}
                 onClick={() => {
+                  if (demo) {
+                    setError(null);
+                    startTransition(async () => {
+                      const res = await signInAsDemoPerson(p.id, next);
+                      if (res && !res.ok) setError(t(res.error));
+                    });
+                    return;
+                  }
                   setPerson(p);
                   setPin("");
                   setError(null);

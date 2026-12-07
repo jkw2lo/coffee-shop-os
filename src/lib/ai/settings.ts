@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { appSettings } from "@/db/schema";
+import { DEMO } from "@/lib/demo";
 
 export const AI_KEY = "ai";
 
@@ -40,6 +41,8 @@ export function maskKey(key: string) {
 export async function getAiSettings(): Promise<AiSettings & { keySource: "shop" | "server" | null }> {
   const row = await db.query.appSettings.findFirst({ where: eq(appSettings.key, AI_KEY) });
   const s = readAiSettings(row?.value);
+  // The public demo never calls Claude; visitors get the copyable prompts instead.
+  if (DEMO) return { ...s, apiKey: "", keySource: null };
   if (s.apiKey) return { ...s, keySource: "shop" };
   const env = process.env.ANTHROPIC_API_KEY?.trim();
   return env ? { ...s, apiKey: env, keySource: "server" } : { ...s, keySource: null };

@@ -1,5 +1,6 @@
 "use server";
 
+import { DEMO, DEMO_OFF } from "@/lib/demo";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { setSetting } from "@/lib/setup/progress";
 import { refresh, updateTag } from "next/cache";
@@ -22,6 +23,7 @@ const shopSchema = z.object({
 });
 
 export async function saveShopSettings(raw: unknown): Promise<ActionResult> {
+  if (DEMO) return { ok: false, error: DEMO_OFF };
   const user = await getCurrentUser();
   if (!user.can.manageSettings) return { ok: false, error: "Only the owner can change shop settings." };
   const parsed = shopSchema.safeParse(raw);
@@ -61,6 +63,7 @@ async function activeOwnerCount(excludingId?: string) {
 }
 
 export async function saveTeamMember(raw: unknown): Promise<ActionResult<{ id: string }>> {
+  if (DEMO) return { ok: false, error: DEMO_OFF };
   const me = await getCurrentUser();
   if (!me.can.manageTeam) return { ok: false, error: "Only the owner can manage the team." };
   const parsed = memberSchema.safeParse(raw);

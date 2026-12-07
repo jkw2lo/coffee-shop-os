@@ -11,6 +11,7 @@ import { LOCATIONS_TAG } from "@/lib/tags";
 import { PASSWORD_ROLES } from "./permissions";
 import { hashSecret, verifySecret } from "./secrets";
 import { createSession, destroySession } from "./session";
+import { DEMO } from "@/lib/demo";
 
 export type ActionResult<T = null> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -61,6 +62,16 @@ export async function signInWithPin(
     await recordFailure(user.id, user.failedAttempts);
     return { ok: false, error: "Wrong PIN." };
   }
+  await recordSuccess(user.id);
+  await createSession(user.id, "pin");
+  redirect(safeNext(next));
+}
+
+/** Demo only: sign in as any sample person with one tap. */
+export async function signInAsDemoPerson(userId: string, next?: string): Promise<ActionResult> {
+  if (!DEMO) return { ok: false, error: "That person can't sign in with a PIN." };
+  const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
+  if (!user || !user.active || !user.pinHash) return { ok: false, error: "That person can't sign in with a PIN." };
   await recordSuccess(user.id);
   await createSession(user.id, "pin");
   redirect(safeNext(next));

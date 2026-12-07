@@ -2269,4 +2269,10 @@ export const zhCN: Record<string, string> = {
   "{n} changes to read": "{n} 项更新待阅读",
   "{n} draft recipe to finish": "{n} 个草稿配方待完成",
   "{n} draft recipes to finish": "{n} 个草稿配方待完成",
+  "Uploads are turned off in the demo.": "演示版中已关闭上传功能。",
+  "Welcome to the Shop OS demo": "欢迎体验 Shop OS 演示版",
+  "Pick anyone to look around a sample coffee shop. No PIN needed. Casey, the owner, sees everything; the others show what each role sees.": "选任意一个人，逛逛这家示例咖啡店，无需 PIN。店主 Casey 可以看到所有内容；其他人展示了各个角色能看到的内容。",
+  "Demo with a sample coffee shop. Look around and try things; the data resets regularly.": "这是一家示例咖啡店的演示版。随意浏览和尝试；数据会定期重置。",
+  "Switch person": "切换人员",
+  "This is turned off in the demo.": "演示版中已关闭此功能。",
 };

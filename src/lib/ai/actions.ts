@@ -11,12 +11,14 @@ import { nowMs } from "@/lib/timeclock/hours";
 import { runPulseCheck, runTrendScan } from "./claude";
 import { EFFORT_LABELS, LASTS_LABELS, readTrendReport } from "./schemas";
 import { getLocale, getT } from "@/i18n/server";
+import { DEMO, DEMO_OFF } from "@/lib/demo";
 import { getAiSettings, readAiSettings, writeAiSettings } from "./settings";
 import { shopSnapshot, trendContext } from "./snapshot";
 
 type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };
 
 export async function saveAiSettings(raw: { apiKey?: string; area: string; style: string; nudges: boolean }): Promise<Result> {
+  if (DEMO) return { ok: false, error: DEMO_OFF };
   const user = await getCurrentUser();
   if (!user.can.manageSettings) return { ok: false, error: "Only the owner can change the AI helper." };
   const current = readAiSettings((await db.query.appSettings.findFirst({ where: (s, { eq }) => eq(s.key, "ai") }))?.value);
@@ -28,6 +30,7 @@ export async function saveAiSettings(raw: { apiKey?: string; area: string; style
 }
 
 export async function removeAiKey(): Promise<Result> {
+  if (DEMO) return { ok: false, error: DEMO_OFF };
   const user = await getCurrentUser();
   if (!user.can.manageSettings) return { ok: false, error: "Only the owner can change the AI helper." };
   const current = readAiSettings((await db.query.appSettings.findFirst({ where: (s, { eq }) => eq(s.key, "ai") }))?.value);

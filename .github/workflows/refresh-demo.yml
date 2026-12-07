@@ -1,0 +1,18 @@
+# Rebuilds the public demo every Monday so its sample data (sales, checklist
+# history, due dates) stays recent. Add the Render deploy hook URL as the
+# repository secret RENDER_DEPLOY_HOOK; without it this does nothing.
+name: Refresh demo
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger a fresh Render build
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "No RENDER_DEPLOY_HOOK secret set; skipping."; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Demo rebuild started."

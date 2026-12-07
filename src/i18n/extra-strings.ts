@@ -36,4 +36,6 @@ export const extraStrings: string[] = [
   "Back-ordered",
   "Damaged",
   "Credit promised",
+  // Demo mode
+  "This is turned off in the demo.",
 ];

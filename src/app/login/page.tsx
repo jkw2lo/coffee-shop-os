@@ -5,6 +5,7 @@ import { AuthFrame } from "@/components/auth/auth-frame";
 import { LoginScreen } from "@/components/auth/login-screen";
 import { getPinPeople, hasAnyUsers } from "@/lib/auth/queries";
 import { getSessionUser } from "@/lib/auth/session";
+import { DEMO } from "@/lib/demo";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -23,5 +24,5 @@ async function Login({ searchParams }: Pick<PageProps<"/login">, "searchParams">
   if (await getSessionUser()) redirect("/");
   const { next } = await searchParams;
   const people = await getPinPeople();
-  return <LoginScreen people={people} next={typeof next === "string" ? next : undefined} />;
+  return <LoginScreen people={people} next={typeof next === "string" ? next : undefined} demo={DEMO} />;
 }

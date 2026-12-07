@@ -1,9 +1,11 @@
 import { capabilitiesFor } from "@/lib/auth/permissions";
 import { getSessionUser } from "@/lib/auth/session";
 import { ALLOWED_TYPES, MAX_BYTES, saveUpload } from "@/lib/uploads/store";
+import { DEMO } from "@/lib/demo";
 
 /** Accepts one step photo from someone who can edit recipes or procedures. */
 export async function POST(request: Request) {
+  if (DEMO) return Response.json({ error: "Uploads are turned off in the demo." }, { status: 403 });
   const user = await getSessionUser();
   if (!user) return Response.json({ error: "Sign in first." }, { status: 401 });
   const can = capabilitiesFor(user.role);
