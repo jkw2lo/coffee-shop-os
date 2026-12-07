@@ -29,6 +29,7 @@ import {
 } from "@/lib/recipes/constants";
 import type { ItemOption, RecipeDetail, RecipeOption } from "@/lib/recipes/types";
 import type { RecipeInput } from "@/lib/recipes/validation";
+import { PhotoField } from "@/components/photo-field";
 
 type Row = {
   id: string;
@@ -50,10 +51,11 @@ type State = {
   notes: string;
   status: "active" | "draft";
   changeNote: string;
+  notify: boolean;
   /** price is the raw text of the menu price input. */
   variants: { id: string; name: string; price: string }[];
   rows: Row[];
-  steps: { id: string; text: string }[];
+  steps: { id: string; text: string; photo: string | null }[];
 };
 
 const uid = () => crypto.randomUUID();
@@ -75,9 +77,10 @@ function initialState(recipe?: RecipeDetail): State {
       notes: "",
       status: "active",
       changeNote: "",
+      notify: false,
       variants: [{ id: uid(), name: "Standard", price: "" }],
       rows: [emptyRow()],
-      steps: [{ id: uid(), text: "" }],
+      steps: [{ id: uid(), text: "", photo: null }],
     };
   }
   return {
@@ -91,6 +94,7 @@ function initialState(recipe?: RecipeDetail): State {
     notes: recipe.notes,
     status: recipe.status === "draft" ? "draft" : "active",
     changeNote: "",
+    notify: true,
     variants: recipe.variants.map((v) => ({
       id: v.id,
       name: v.name,
@@ -105,7 +109,7 @@ function initialState(recipe?: RecipeDetail): State {
         Object.entries(c.amounts).map(([k, v]) => [k, String(v)]),
       ),
     })),
-    steps: recipe.steps.length ? recipe.steps : [{ id: uid(), text: "" }],
+    steps: recipe.steps.length ? recipe.steps : [{ id: uid(), text: "", photo: null }],
   };
 }
 
@@ -165,6 +169,7 @@ function toInput(s: State, id?: string): RecipeInput | string {
     notes: s.notes,
     status: s.status,
     changeNote: s.changeNote,
+    notify: s.notify,
     variants,
     components,
     steps: s.steps.filter((st) => st.text.trim()),
@@ -646,20 +651,31 @@ export function RecipeEditor({
               <span className="mt-2 flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800">
                 {i + 1}
               </span>
-              <textarea
-                aria-label={`Step ${i + 1}`}
-                className={cn(inputClass, "min-h-11")}
-                rows={1}
-                value={step.text}
-                onChange={(e) =>
-                  update((s) => ({
-                    steps: s.steps.map((x) =>
-                      x.id === step.id ? { ...x, text: e.target.value } : x,
-                    ),
-                  }))
-                }
-                placeholder={i === 0 ? "e.g. Pull a double shot into the cup" : ""}
-              />
+              <div className="flex-1 space-y-2">
+                <textarea
+                  aria-label={`Step ${i + 1}`}
+                  className={cn(inputClass, "min-h-11")}
+                  rows={1}
+                  value={step.text}
+                  onChange={(e) =>
+                    update((s) => ({
+                      steps: s.steps.map((x) =>
+                        x.id === step.id ? { ...x, text: e.target.value } : x,
+                      ),
+                    }))
+                  }
+                  placeholder={i === 0 ? "e.g. Pull a double shot into the cup" : ""}
+                />
+                <PhotoField
+                  label={`Step ${i + 1} photo`}
+                  value={step.photo}
+                  onChange={(photo) =>
+                    update((s) => ({
+                      steps: s.steps.map((x) => (x.id === step.id ? { ...x, photo } : x)),
+                    }))
+                  }
+                />
+              </div>
               <RowActions
                 label={`step ${i + 1}`}
                 onUp={i > 0 ? () => update((s) => ({ steps: move(s.steps, i, -1) })) : undefined}
@@ -673,7 +689,7 @@ export function RecipeEditor({
                     steps:
                       s.steps.length > 1
                         ? s.steps.filter((x) => x.id !== step.id)
-                        : [{ id: uid(), text: "" }],
+                        : [{ id: uid(), text: "", photo: null }],
                   }))
                 }
               />
@@ -684,7 +700,7 @@ export function RecipeEditor({
           variant="ghost"
           size="sm"
           className="mt-3"
-          onClick={() => update((s) => ({ steps: [...s.steps, { id: uid(), text: "" }] }))}
+          onClick={() => update((s) => ({ steps: [...s.steps, { id: uid(), text: "", photo: null }] }))}
         >
           <Plus className="size-4" /> Add step
         </Button>
@@ -718,6 +734,17 @@ export function RecipeEditor({
               placeholder="What changed? e.g. Cut vanilla to 2 pumps in 12 oz"
               maxLength={300}
             />
+          )}
+          {recipe && (
+            <label className="flex shrink-0 items-center gap-2 text-sm text-stone-700">
+              <input
+                type="checkbox"
+                checked={state.notify}
+                onChange={(e) => update({ notify: e.target.checked })}
+                className="size-4 accent-brand-700"
+              />
+              Ask the team to read this change
+            </label>
           )}
           <div className="flex gap-2 sm:ml-auto">
             <Link

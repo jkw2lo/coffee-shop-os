@@ -53,8 +53,10 @@ export const recipeInputSchema = z
       )
       .max(60),
     steps: z
-      .array(z.object({ id: z.uuid(), text: trimmed(1000).min(1) }))
+      .array(z.object({ id: z.uuid(), text: trimmed(1000).min(1), photo: z.string().regex(/^[0-9a-f-]{36}\.(jpg|png|webp)$/, "Bad photo").nullable().optional() }))
       .max(60),
+    /** Ask staff to read and confirm this change. */
+    notify: z.boolean().optional(),
   })
   .superRefine((r, ctx) => {
     const variantIds = new Set(r.variants.map((v) => v.id));

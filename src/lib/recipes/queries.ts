@@ -96,7 +96,7 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
         .where(eq(recipeComponents.recipeId, id))
         .orderBy(asc(recipeComponents.sortOrder)),
       db
-        .select({ id: recipeSteps.id, text: recipeSteps.text })
+        .select({ id: recipeSteps.id, text: recipeSteps.text, photo: recipeSteps.photo })
         .from(recipeSteps)
         .where(eq(recipeSteps.recipeId, id))
         .orderBy(asc(recipeSteps.sortOrder)),

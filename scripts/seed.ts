@@ -2,8 +2,14 @@
  * Seeds a fresh database with one location, common items and starter
  * recipes a new shop can edit. Run with `npm run db:seed` (wipes existing data).
  */
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import {
+  readReceipts,
+  trainingAssignments,
+  trainingPaths,
+  trainingProgress,
+  trainingSteps,
   complianceItems,
   equipment,
   maintenanceLogs,
@@ -843,6 +849,11 @@ const COMPLIANCE: { name: string; kind: "license" | "permit" | "certificate" | "
  * without touching anything else.
  */
 async function seedUpkeep(locationId: string, today: string, sopId: Map<string, string>) {
+  await db.delete(readReceipts);
+  await db.delete(trainingProgress);
+  await db.delete(trainingAssignments);
+  await db.delete(trainingSteps);
+  await db.delete(trainingPaths);
   await db.delete(maintenanceLogs);
   await db.delete(maintenanceTasks);
   await db.delete(equipment);
@@ -919,6 +930,118 @@ async function seedUpkeep(locationId: string, today: string, sopId: Map<string, 
 
 }
 
+// ── Training ─────────────────────────────────────────────────────────────
+
+type SeedStep = { sop?: string; recipe?: string; task?: string; signoff?: boolean };
+
+const TRAINING: { name: string; description: string; steps: SeedStep[] }[] = [
+  {
+    name: "New barista",
+    description: "First two weeks on bar: opening, espresso and the core drinks.",
+    steps: [
+      { sop: "Opening the shop" },
+      { sop: "Making a sanitizer bucket" },
+      { sop: "Dialing in espresso", signoff: true },
+      { recipe: "Espresso (double shot)", signoff: true },
+      { recipe: "Latte", signoff: true },
+      { recipe: "Cappuccino" },
+      { recipe: "Iced cold brew" },
+      { task: "Pull 10 shots in range while a lead watches", signoff: true },
+      { sop: "Steam wand deep clean" },
+    ],
+  },
+  {
+    name: "Shift lead",
+    description: "Running a shift: checklists, deliveries and the till.",
+    steps: [
+      { task: "Run the opening checklist start to finish", signoff: true },
+      { sop: "Receiving a delivery", signoff: true },
+      { sop: "Backflushing the espresso machine" },
+      { task: "Count the till and prepare the deposit", signoff: true },
+      { task: "Handle a customer complaint with a manager watching", signoff: true },
+    ],
+  },
+];
+
+/** Assignments: how many steps each person has done (signed off where needed). */
+const ASSIGN: { person: string; path: string; done: number; awaiting?: number }[] = [
+  { person: "Ana", path: "New barista", done: 4, awaiting: 1 },
+  { person: "Leo", path: "New barista", done: 9 },
+  { person: "Leo", path: "Shift lead", done: 2 },
+  { person: "Maya", path: "Shift lead", done: 5 },
+];
+
+/**
+ * Training paths and progress. Also runnable on its own
+ * (`npm run db:seed -- --training-only`) without touching anything else.
+ */
+async function seedTraining() {
+  await db.delete(trainingProgress);
+  await db.delete(trainingAssignments);
+  await db.delete(trainingSteps);
+  await db.delete(trainingPaths);
+  const [sopRows, recipeRows, userRows] = await Promise.all([
+    db.select({ id: sops.id, title: sops.title }).from(sops),
+    db.select({ id: recipes.id, name: recipes.name }).from(recipes),
+    db.select({ id: users.id, name: users.name }).from(users),
+  ]);
+  const sopBy = new Map(sopRows.map((r) => [r.title, r.id]));
+  const recipeBy = new Map(recipeRows.map((r) => [r.name, r.id]));
+  const userBy = new Map(userRows.map((r) => [r.name, r.id]));
+  const pathSteps = new Map<string, { id: string; signoff: boolean }[]>();
+  const pathIds = new Map<string, string>();
+
+  for (const p of TRAINING) {
+    const [row] = await db
+      .insert(trainingPaths)
+      .values({ name: p.name, description: p.description })
+      .returning({ id: trainingPaths.id });
+    pathIds.set(p.name, row.id);
+    const steps = p.steps
+      .map((s, i) => ({
+        id: crypto.randomUUID(),
+        pathId: row.id,
+        sortOrder: i,
+        kind: (s.sop ? "sop" : s.recipe ? "recipe" : "task") as "sop" | "recipe" | "task",
+        refId: s.sop ? (sopBy.get(s.sop) ?? null) : s.recipe ? (recipeBy.get(s.recipe) ?? null) : null,
+        title: s.task ?? "",
+        requiresSignoff: s.signoff ?? false,
+      }))
+      .filter((s) => s.kind === "task" || s.refId);
+    await db.insert(trainingSteps).values(steps);
+    pathSteps.set(p.name, steps.map((s) => ({ id: s.id, signoff: s.requiresSignoff })));
+  }
+
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
+  for (const a of ASSIGN) {
+    const userId = userBy.get(a.person);
+    const steps = pathSteps.get(a.path);
+    if (!userId || !steps) continue;
+    const complete = a.done >= steps.length;
+    const [row] = await db
+      .insert(trainingAssignments)
+      .values({
+        pathId: pathIds.get(a.path)!,
+        userId,
+        assignedBy: "Casey",
+        assignedAt: daysAgo(20),
+        completedAt: complete ? daysAgo(3) : null,
+      })
+      .returning({ id: trainingAssignments.id });
+    const progress = steps.slice(0, a.done + (a.awaiting ?? 0)).map((s, i) => {
+      const awaiting = i >= a.done;
+      return {
+        assignmentId: row.id,
+        stepId: s.id,
+        learnedAt: daysAgo(15 - i),
+        signedOffAt: s.signoff && !awaiting ? daysAgo(14 - i) : null,
+        signedOffBy: s.signoff && !awaiting ? "Maya" : "",
+      };
+    });
+    if (progress.length) await db.insert(trainingProgress).values(progress);
+  }
+}
+
 async function seedUpkeepOnly() {
   const [loc] = await db.select().from(locations).limit(1);
   if (!loc) throw new Error("No shop yet. Run the full seed or set up the shop first.");
@@ -929,6 +1052,11 @@ async function seedUpkeepOnly() {
 
 async function main() {
   if (process.argv.includes("--upkeep-only")) return seedUpkeepOnly();
+  if (process.argv.includes("--training-only")) {
+    await seedTraining();
+    console.log(`Seeded ${TRAINING.length} training paths and ${ASSIGN.length} assignments.`);
+    return;
+  }
 
   console.log("Clearing existing data…");
   await db.delete(maintenanceLogs);
@@ -1509,6 +1637,25 @@ async function main() {
   );
 
   await seedUpkeep(loc.id, today, sopId);
+  await seedTraining();
+
+  // A change staff are asked to read: Maya has read it, the others haven't yet.
+  const sanitizer = sopId.get("Making a sanitizer bucket")!;
+  await db.update(sops).set({ version: 2 }).where(eq(sops.id, sanitizer));
+  await db
+    .update(sopSteps)
+    .set({ note: "Test strips are in the drawer under the register. Below 200: add more sanitizer. Above 400: add water." })
+    .where(and(eq(sopSteps.sopId, sanitizer), eq(sopSteps.sortOrder, 2)));
+  await db.insert(sopVersions).values({
+    sopId: sanitizer,
+    version: 2,
+    changeNote: "Test strips moved to the drawer under the register",
+    changedBy: "Maya",
+    notify: true,
+    snapshot: { id: sanitizer, note: "see steps" },
+  });
+  const maya = (await db.select({ id: users.id }).from(users).where(eq(users.name, "Maya")))[0];
+  if (maya) await db.insert(readReceipts).values({ userId: maya.id, docType: "sop", docId: sanitizer, version: 2 });
 
   console.log(
     `Seeded ${EQUIPMENT.length} pieces of equipment, ${COMPLIANCE.length} compliance records, ${sales.length} sales lines over ${saleDays.length} days, ${TEAM.length} demo accounts, inventory (${AREAS.length} areas, 2 counts, 5 orders, ${waste.length} waste entries), ${SOPS.length} procedures, ${CHECKLISTS.length} checklists with 3 days of history, ${ITEMS.length} items, ${VENDORS.length} vendors, ${PACKS.length} vendor prices and ${RECIPES.length} recipes.`,

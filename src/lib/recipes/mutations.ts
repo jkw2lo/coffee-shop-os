@@ -144,6 +144,7 @@ export async function writeRecipe(
           id: s.id,
           recipeId,
           text: s.text,
+          photo: s.photo ?? null,
           sortOrder: i,
         })),
       );
@@ -155,6 +156,7 @@ export async function writeRecipe(
       changeNote:
         input.changeNote || (existing ? "Updated" : "Created"),
       changedBy: opts.changedBy,
+      notify: input.notify ?? false,
       snapshot: { ...input, id: recipeId },
     });
 

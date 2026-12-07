@@ -52,7 +52,7 @@ export async function getSop(id: string): Promise<SopDetail | null> {
   if (!sop) return null;
   const [steps, history, usedIn] = await Promise.all([
     db
-      .select({ id: sopSteps.id, text: sopSteps.text, note: sopSteps.note })
+      .select({ id: sopSteps.id, text: sopSteps.text, note: sopSteps.note, photo: sopSteps.photo })
       .from(sopSteps)
       .where(eq(sopSteps.sopId, id))
       .orderBy(asc(sopSteps.sortOrder)),

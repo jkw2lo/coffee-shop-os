@@ -135,6 +135,8 @@ export const recipeSteps = sqliteTable("recipe_steps", {
     .references(() => recipes.id, { onDelete: "cascade" }),
   sortOrder: integer("sort_order").notNull().default(0),
   text: text("text").notNull(),
+  /** Uploaded photo file name, served from /api/uploads. */
+  photo: text("photo"),
 });
 
 /** A snapshot of the recipe at each saved version, with what changed. */
@@ -146,6 +148,8 @@ export const recipeVersions = sqliteTable("recipe_versions", {
   version: integer("version").notNull(),
   changeNote: text("change_note").notNull().default(""),
   changedBy: text("changed_by").notNull().default(""),
+  /** Staff are asked to read and confirm this change. */
+  notify: integer("notify", { mode: "boolean" }).notNull().default(false),
   snapshot: text("snapshot", { mode: "json" }).notNull(),
   createdAt: timestamps.createdAt,
 });
@@ -256,6 +260,7 @@ export const sopSteps = sqliteTable("sop_steps", {
   text: text("text").notNull(),
   /** Optional tip or warning shown under the step. */
   note: text("note").notNull().default(""),
+  photo: text("photo"),
 });
 
 export const sopVersions = sqliteTable("sop_versions", {
@@ -266,6 +271,8 @@ export const sopVersions = sqliteTable("sop_versions", {
   version: integer("version").notNull(),
   changeNote: text("change_note").notNull().default(""),
   changedBy: text("changed_by").notNull().default(""),
+  /** Staff are asked to read and confirm this change. */
+  notify: integer("notify", { mode: "boolean" }).notNull().default(false),
   snapshot: text("snapshot", { mode: "json" }).notNull(),
   createdAt: timestamps.createdAt,
 });
@@ -713,3 +720,85 @@ export const complianceItems = sqliteTable("compliance_items", {
   archived: integer("archived", { mode: "boolean" }).notNull().default(false),
   ...timestamps,
 });
+
+// ── Training and read receipts ────────────────────────────────────────────
+
+/** Someone confirming they've read a version of a recipe or procedure. */
+export const readReceipts = sqliteTable(
+  "read_receipts",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    docType: text("doc_type", { enum: ["recipe", "sop"] }).notNull(),
+    docId: text("doc_id").notNull(),
+    version: integer("version").notNull(),
+    readAt: integer("read_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch() * 1000)`),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.docType, t.docId] })],
+);
+
+/** An ordered set of things to learn, e.g. "New barista". */
+export const trainingPaths = sqliteTable("training_paths", {
+  id: id(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  archived: integer("archived", { mode: "boolean" }).notNull().default(false),
+  ...timestamps,
+});
+
+export const TRAINING_STEP_KINDS = ["sop", "recipe", "task"] as const;
+export type TrainingStepKind = (typeof TRAINING_STEP_KINDS)[number];
+
+export const trainingSteps = sqliteTable("training_steps", {
+  id: id(),
+  pathId: text("path_id")
+    .notNull()
+    .references(() => trainingPaths.id, { onDelete: "cascade" }),
+  sortOrder: integer("sort_order").notNull().default(0),
+  kind: text("kind", { enum: TRAINING_STEP_KINDS }).notNull(),
+  /** The procedure or recipe to learn; null for a hands-on task. */
+  refId: text("ref_id"),
+  /** For tasks, what to do; for others, an optional override of the title. */
+  title: text("title").notNull().default(""),
+  /** A manager watches them do it before the step counts. */
+  requiresSignoff: integer("requires_signoff", { mode: "boolean" }).notNull().default(false),
+});
+
+export const trainingAssignments = sqliteTable(
+  "training_assignments",
+  {
+    id: id(),
+    pathId: text("path_id")
+      .notNull()
+      .references(() => trainingPaths.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    assignedBy: text("assigned_by").notNull().default(""),
+    assignedAt: integer("assigned_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch() * 1000)`),
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [uniqueIndex("training_assignment_unique").on(t.pathId, t.userId)],
+);
+
+/** A trainee's progress on one step. */
+export const trainingProgress = sqliteTable(
+  "training_progress",
+  {
+    assignmentId: text("assignment_id")
+      .notNull()
+      .references(() => trainingAssignments.id, { onDelete: "cascade" }),
+    stepId: text("step_id")
+      .notNull()
+      .references(() => trainingSteps.id, { onDelete: "cascade" }),
+    learnedAt: integer("learned_at", { mode: "timestamp_ms" }),
+    signedOffAt: integer("signed_off_at", { mode: "timestamp_ms" }),
+    signedOffBy: text("signed_off_by").notNull().default(""),
+  },
+  (t) => [primaryKey({ columns: [t.assignmentId, t.stepId] })],
+);

@@ -15,9 +15,12 @@ export const sopInputSchema = z.object({
   status: z.enum(["active", "draft"]),
   changeNote: trimmed(300),
   steps: z
-    .array(z.object({ id: z.uuid(), text: trimmed(1000).min(1), note: trimmed(500) }))
+    .array(
+      z.object({ id: z.uuid(), text: trimmed(1000).min(1), note: trimmed(500), photo: z.string().regex(/^[0-9a-f-]{36}\.(jpg|png|webp)$/, "Bad photo").nullable().optional() }),
+    )
     .min(1, "Add at least one step")
     .max(60),
+  notify: z.boolean().optional(),
 });
 export type SopInput = z.infer<typeof sopInputSchema>;
 

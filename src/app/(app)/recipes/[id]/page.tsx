@@ -5,6 +5,9 @@ import { getRecipeCost } from "@/lib/recipes/costs";
 import { getRecipe } from "@/lib/recipes/queries";
 import { getCurrentUser } from "@/lib/session";
 import { RecipeView } from "./recipe-view";
+import { ReadBanner } from "@/components/training/read-banner";
+import { ReadStatusCard } from "@/components/training/read-status";
+import { getPendingReads, getReadStatus } from "@/lib/training/receipts";
 
 export default function RecipePage({ params }: PageProps<"/recipes/[id]">) {
   return (
@@ -18,8 +21,19 @@ async function RecipeLoader({ params }: Pick<PageProps<"/recipes/[id]">, "params
   const { id } = await params;
   const [recipe, user] = await Promise.all([getRecipe(id), getCurrentUser()]);
   if (!recipe) notFound();
-  const cost = user.canSeeCosts ? await getRecipeCost(id) : null;
-  return <RecipeView recipe={recipe} canEdit={user.canEditRecipes} cost={cost} />;
+  const [cost, pending, status] = await Promise.all([
+    user.canSeeCosts ? getRecipeCost(id) : Promise.resolve(null),
+    getPendingReads(user),
+    user.canEditRecipes ? getReadStatus("recipe", id) : Promise.resolve(null),
+  ]);
+  const mine = pending.find((p) => p.docType === "recipe" && p.docId === id);
+  return (
+    <>
+      {mine && <ReadBanner docType="recipe" pending={mine} />}
+      <RecipeView recipe={recipe} canEdit={user.canEditRecipes} cost={cost} />
+      {status && <ReadStatusCard status={status} />}
+    </>
+  );
 }
 
 function RecipeSkeleton() {

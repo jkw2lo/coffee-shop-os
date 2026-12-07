@@ -18,7 +18,7 @@ export type SopDetail = {
   status: "active" | "draft" | "archived";
   version: number;
   updatedAt: number;
-  steps: { id: string; text: string; note: string }[];
+  steps: { id: string; text: string; note: string; photo: string | null }[];
   usedIn: { id: string; name: string }[];
   history: { id: string; version: number; changeNote: string; changedBy: string; createdAt: number }[];
 };

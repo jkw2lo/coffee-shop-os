@@ -20,6 +20,7 @@ import { Badge, Button, Card, cn, LinkButton } from "@/components/ui";
 import { duplicateRecipe, setRecipeArchived } from "@/lib/recipes/actions";
 import { RECIPE_TYPE_LABELS } from "@/lib/recipes/constants";
 import { formatAmount, formatNumber } from "@/lib/recipes/format";
+import { StepPhoto } from "@/components/step-photo";
 import type { RecipeCost, VariantCost } from "@/lib/costing";
 import { formatMoney, formatPercent } from "@/lib/money";
 import type { RecipeDetail, RecipeDetailComponent } from "@/lib/recipes/types";
@@ -270,7 +271,10 @@ export function RecipeView({
                     <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800">
                       {i + 1}
                     </span>
-                    <p className="pt-0.5 text-stone-800">{s.text}</p>
+                    <div className="pt-0.5">
+                      <p className="text-stone-800">{s.text}</p>
+                      {s.photo && <StepPhoto name={s.photo} alt={`Step ${i + 1}: ${s.text}`} />}
+                    </div>
                   </li>
                 ))}
               </ol>

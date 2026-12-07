@@ -33,6 +33,13 @@ Product spec: https://claude.ai/artifact/A6j5pTLNY9Ss5jWSctWfqM
   cost, and "Report a problem" for anyone on shift, which managers resolve.
 - **Compliance** — permits, licenses, inspections, insurance and food handler cards with
   expiry status; anything expiring within 30 days shows on Today.
+- **Training** — paths built from procedures, recipes and hands-on tasks; trainees mark
+  steps learned, managers sign off what they've watched; a skills matrix shows who's
+  trained on what.
+- **Read receipts** — saving a recipe or procedure can ask the team to read the change;
+  staff see it on Today and confirm it, managers see who hasn't.
+- **Step photos** — attach a photo to any recipe or procedure step (shrunk in the
+  browser, stored in `data/uploads`, shown only to signed-in people).
 - **Logs** — 30 days of temperature and other readings with corrective actions, plus
   checklist history; printable for a health inspection.
 - **Stock → Inventory** — on-hand stock for every tracked item, estimated from the last
@@ -107,8 +114,8 @@ npm run dev        # http://localhost:3000
 ```
 
 Other scripts: `npm run db:push` (apply schema changes), `npm run db:seed` (reload
-starter data — wipes the database; `npm run db:seed -- --upkeep-only` replaces just the
-equipment and compliance records), `npm run db:studio`, `npm run typecheck`,
+starter data — wipes the database; `npm run db:seed -- --upkeep-only` or `-- --training-only`
+replaces just the equipment and compliance, or training, records), `npm run db:studio`, `npm run typecheck`,
 `npm run lint`, `npm test` (unit conversion, costing, time, stock levels, orders, auth, CSV, usage).
 
 After reseeding while the dev server is running, restart it so cached reads refresh.

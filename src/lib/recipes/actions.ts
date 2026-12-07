@@ -9,6 +9,7 @@ import { RecipeSaveError, writeRecipe } from "./mutations";
 import { loadEdges } from "./edges";
 import { ITEMS_TAG, RECIPES_TAG } from "@/lib/tags";
 import { getRecipe } from "./queries";
+import { currentVersion, recordRead } from "@/lib/training/receipts";
 import type { ItemOption } from "./types";
 import {
   itemInputSchema,
@@ -53,6 +54,9 @@ export async function saveRecipe(
       changedBy: user.name,
       edges: await loadEdges(),
     });
+    // The person who made the change has obviously read it.
+    const version = await currentVersion("recipe", id);
+    if (version !== null) await recordRead(user.id, "recipe", id, version);
     updateTag(RECIPES_TAG);
     return { ok: true, data: { id } };
   } catch (err) {
@@ -117,7 +121,7 @@ export async function duplicateRecipe(
         Object.entries(c.amounts).map(([vid, q]) => [variantIds.get(vid)!, q]),
       ),
     })),
-    steps: source.steps.map((s) => ({ id: crypto.randomUUID(), text: s.text })),
+    steps: source.steps.map((s) => ({ id: crypto.randomUUID(), text: s.text, photo: s.photo })),
   };
   return saveRecipe(input);
 }

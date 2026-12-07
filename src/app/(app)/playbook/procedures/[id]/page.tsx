@@ -5,7 +5,11 @@ import { Suspense } from "react";
 import { SopArchiveButton } from "@/components/playbook/sop-archive-button";
 import { Badge, Card, LinkButton, Skeleton } from "@/components/ui";
 import { getSop } from "@/lib/playbook/queries";
+import { StepPhoto } from "@/components/step-photo";
 import { getCurrentUser } from "@/lib/session";
+import { ReadBanner } from "@/components/training/read-banner";
+import { ReadStatusCard } from "@/components/training/read-status";
+import { getPendingReads, getReadStatus } from "@/lib/training/receipts";
 
 export default function SopPage({ params }: PageProps<"/playbook/procedures/[id]">) {
   return (
@@ -20,9 +24,15 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "
   const [sop, user] = await Promise.all([getSop(id), getCurrentUser()]);
   if (!sop) notFound();
   const archived = sop.status === "archived";
+  const [pending, status] = await Promise.all([
+    getPendingReads(user),
+    user.can.editPlaybook ? getReadStatus("sop", id) : Promise.resolve(null),
+  ]);
+  const mine = pending.find((p) => p.docType === "sop" && p.docId === id);
 
   return (
     <article>
+      {mine && <ReadBanner docType="sop" pending={mine} />}
       <nav className="mb-3 flex items-center gap-1 text-sm text-stone-500 print:hidden">
         <Link href="/playbook/procedures" className="hover:text-stone-800">
           Procedures
@@ -65,6 +75,7 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "
                 </span>
                 <div className="pt-1">
                   <p className="text-stone-900">{s.text}</p>
+                  {s.photo && <StepPhoto name={s.photo} alt={`Step ${i + 1}: ${s.text}`} />}
                   {s.note && (
                     <p className="mt-1 rounded-md bg-amber-50 px-2.5 py-1.5 text-sm text-amber-900">
                       {s.note}
@@ -118,6 +129,7 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "
           </Card>
         </aside>
       </div>
+      {status && <ReadStatusCard status={status} />}
     </article>
   );
 }

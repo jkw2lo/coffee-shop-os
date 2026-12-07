@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/components/ui";
 import { formatAmount } from "@/lib/recipes/format";
+import { StepPhoto } from "@/components/step-photo";
 import type { RecipeDetail } from "@/lib/recipes/types";
 
 type Nav = { id: string; name: string } | null;
@@ -143,7 +144,10 @@ export function BarRecipe({
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-300 text-xl font-bold text-brand-950">
                       {i + 1}
                     </span>
-                    <p className="pt-1 text-2xl leading-snug text-brand-50">{s.text}</p>
+                    <div className="pt-1">
+                      <p className="text-2xl leading-snug text-brand-50">{s.text}</p>
+                      {s.photo && <StepPhoto name={s.photo} alt={`Step ${i + 1}`} large />}
+                    </div>
                   </li>
                 ))}
               </ol>

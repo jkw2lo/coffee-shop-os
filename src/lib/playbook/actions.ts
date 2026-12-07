@@ -15,6 +15,7 @@ import {
 import { getCurrentUser } from "@/lib/session";
 import { getShopTimezone } from "@/lib/shop";
 import { PLAYBOOK_TAG } from "@/lib/tags";
+import { recordRead } from "@/lib/training/receipts";
 import { isOutOfRange, shopNow } from "./time";
 import {
   checklistInputSchema,
@@ -74,21 +75,30 @@ export async function saveSop(raw: unknown): Promise<ActionResult<{ id: string }
       await tx.insert(sops).values({ id: sopId, ...fields });
     }
     await tx.insert(sopSteps).values(
-      input.steps.map((s, i) => ({ id: s.id, sopId, text: s.text, note: s.note, sortOrder: i })),
+      input.steps.map((s, i) => ({
+        id: s.id,
+        sopId,
+        text: s.text,
+        note: s.note,
+        photo: s.photo ?? null,
+        sortOrder: i,
+      })),
     );
     await tx.insert(sopVersions).values({
       sopId,
       version,
       changeNote: input.changeNote || (existing ? "Updated" : "Created"),
       changedBy: user.name,
+      notify: input.notify ?? false,
       snapshot: { ...input, id: sopId },
     });
-    return sopId;
+    return { sopId, version };
   });
 
   if (!result) return { ok: false, error: "This procedure no longer exists." };
+  await recordRead(user.id, "sop", result.sopId, result.version);
   updateTag(PLAYBOOK_TAG);
-  return { ok: true, data: { id: result } };
+  return { ok: true, data: { id: result.sopId } };
 }
 
 export async function setSopArchived(id: string, archived: boolean): Promise<ActionResult<null>> {

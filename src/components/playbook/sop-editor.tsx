@@ -7,8 +7,9 @@ import { useState, useTransition } from "react";
 import { Button, buttonClass, Card, cn, Field, inputClass } from "@/components/ui";
 import { saveSop } from "@/lib/playbook/actions";
 import type { SopDetail } from "@/lib/playbook/types";
+import { PhotoField } from "@/components/photo-field";
 
-type Step = { id: string; text: string; note: string; showNote: boolean };
+type Step = { id: string; text: string; note: string; showNote: boolean; photo: string | null };
 
 const uid = () => crypto.randomUUID();
 
@@ -35,10 +36,11 @@ export function SopEditor({
     sop?.status === "draft" ? "draft" : "active",
   );
   const [changeNote, setChangeNote] = useState("");
+  const [notify, setNotify] = useState(!!sop);
   const [steps, setSteps] = useState<Step[]>(() =>
     sop?.steps.length
       ? sop.steps.map((s) => ({ ...s, showNote: !!s.note }))
-      : [{ id: uid(), text: "", note: "", showNote: false }],
+      : [{ id: uid(), text: "", note: "", showNote: false, photo: null }],
   );
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -57,9 +59,10 @@ export function SopEditor({
         summary,
         status,
         changeNote,
+        notify,
         steps: steps
           .filter((s) => s.text.trim())
-          .map((s) => ({ id: s.id, text: s.text, note: s.showNote ? s.note : "" })),
+          .map((s) => ({ id: s.id, text: s.text, note: s.showNote ? s.note : "", photo: s.photo })),
       });
       if (res.ok) router.push(`/playbook/procedures/${res.data.id}`);
       else setError(res.error);
@@ -135,6 +138,11 @@ export function SopEditor({
                   value={s.text}
                   onChange={(e) => updateStep(s.id, { text: e.target.value })}
                 />
+                <PhotoField
+                  label={`Step ${i + 1} photo`}
+                  value={s.photo}
+                  onChange={(photo) => updateStep(s.id, { photo })}
+                />
                 {s.showNote ? (
                   <input
                     aria-label={`Step ${i + 1} tip or warning`}
@@ -179,7 +187,7 @@ export function SopEditor({
                     setSteps((l) =>
                       l.length > 1
                         ? l.filter((x) => x.id !== s.id)
-                        : [{ id: uid(), text: "", note: "", showNote: false }],
+                        : [{ id: uid(), text: "", note: "", showNote: false, photo: null }],
                     )
                   }
                   className="rounded-md p-1.5 text-stone-400 hover:bg-stone-100 hover:text-red-600"
@@ -195,7 +203,7 @@ export function SopEditor({
           size="sm"
           className="mt-3"
           onClick={() =>
-            setSteps((l) => [...l, { id: uid(), text: "", note: "", showNote: false }])
+            setSteps((l) => [...l, { id: uid(), text: "", note: "", showNote: false, photo: null }])
           }
         >
           <Plus className="size-4" /> Add step
@@ -212,6 +220,17 @@ export function SopEditor({
             placeholder="What changed? e.g. Added the weekly soak"
             maxLength={300}
           />
+        )}
+        {sop && (
+          <label className="flex shrink-0 items-center gap-2 text-sm text-stone-700">
+              <input
+                type="checkbox"
+                checked={notify}
+                onChange={(e) => setNotify(e.target.checked)}
+                className="size-4 accent-brand-700"
+              />
+              Ask the team to read this change
+            </label>
         )}
         <div className="flex gap-2 sm:ml-auto">
           <Link

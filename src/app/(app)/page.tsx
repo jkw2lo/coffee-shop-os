@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { TodayChecklists } from "@/components/playbook/today-checklists";
 import { TodayLowStock, TodayOrders } from "@/components/today-stock";
 import { TodayUpkeep } from "@/components/equipment/today-upkeep";
+import { TodayReads } from "@/components/training/today-reads";
 import { Badge, Card, PageHeader, Skeleton } from "@/components/ui";
 import { RECIPE_TYPE_LABELS } from "@/lib/recipes/constants";
 import { getRecipeList } from "@/lib/recipes/queries";
@@ -29,6 +30,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
           Your role can&apos;t open that page. Ask the owner if you need access.
         </p>
       )}
+
+      <Suspense fallback={null}>
+        <TodayReads />
+      </Suspense>
 
       {user.can.viewPlaybook && (
       <section className="mb-8">
