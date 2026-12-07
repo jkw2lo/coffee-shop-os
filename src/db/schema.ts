@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   integer,
   primaryKey,
+  uniqueIndex,
   real,
   sqliteTable,
   text,
@@ -28,6 +29,8 @@ const timestamps = {
 export const locations = sqliteTable("locations", {
   id: id(),
   name: text("name").notNull(),
+  /** IANA timezone, e.g. America/New_York. Decides what "today" means. */
+  timezone: text("timezone").notNull().default("America/New_York"),
   ...timestamps,
 });
 
@@ -226,4 +229,292 @@ export const customUnits = sqliteTable("custom_units", {
   name: text("name").notNull().unique(),
   quantity: real("quantity").notNull(),
   unit: text("unit").notNull(),
+});
+
+// ── Playbook: procedures and checklists ───────────────────────────────────
+
+export const SOP_STATUSES = ["active", "draft", "archived"] as const;
+
+/** A standard operating procedure: how a task is done, step by step. */
+export const sops = sqliteTable("sops", {
+  id: id(),
+  title: text("title").notNull(),
+  /** e.g. Opening, Closing, Cleaning, Equipment, Food safety, Service. */
+  category: text("category").notNull().default(""),
+  summary: text("summary").notNull().default(""),
+  status: text("status", { enum: SOP_STATUSES }).notNull().default("active"),
+  version: integer("version").notNull().default(1),
+  ...timestamps,
+});
+
+export const sopSteps = sqliteTable("sop_steps", {
+  id: id(),
+  sopId: text("sop_id")
+    .notNull()
+    .references(() => sops.id, { onDelete: "cascade" }),
+  sortOrder: integer("sort_order").notNull().default(0),
+  text: text("text").notNull(),
+  /** Optional tip or warning shown under the step. */
+  note: text("note").notNull().default(""),
+});
+
+export const sopVersions = sqliteTable("sop_versions", {
+  id: id(),
+  sopId: text("sop_id")
+    .notNull()
+    .references(() => sops.id, { onDelete: "cascade" }),
+  version: integer("version").notNull(),
+  changeNote: text("change_note").notNull().default(""),
+  changedBy: text("changed_by").notNull().default(""),
+  snapshot: text("snapshot", { mode: "json" }).notNull(),
+  createdAt: timestamps.createdAt,
+});
+
+/** A repeating checklist, e.g. Opening, due on set days within a time window. */
+export const checklists = sqliteTable("checklists", {
+  id: id(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  days: text("days", { mode: "json" })
+    .$type<Weekday[]>()
+    .notNull()
+    .default(sql`'["mon","tue","wed","thu","fri","sat","sun"]'`),
+  /** "HH:MM" local time the checklist should be started / finished by. */
+  windowStart: text("window_start"),
+  windowEnd: text("window_end"),
+  archived: integer("archived", { mode: "boolean" }).notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
+  ...timestamps,
+});
+
+export const CHECKLIST_ITEM_KINDS = ["check", "temperature", "number", "text"] as const;
+export type ChecklistItemKind = (typeof CHECKLIST_ITEM_KINDS)[number];
+
+export const checklistItems = sqliteTable("checklist_items", {
+  id: id(),
+  checklistId: text("checklist_id")
+    .notNull()
+    .references(() => checklists.id, { onDelete: "cascade" }),
+  sortOrder: integer("sort_order").notNull().default(0),
+  label: text("label").notNull(),
+  kind: text("kind", { enum: CHECKLIST_ITEM_KINDS }).notNull().default("check"),
+  /** For temperature and number items, e.g. °F, ppm, s. */
+  unit: text("unit").notNull().default(""),
+  min: real("min"),
+  max: real("max"),
+  required: integer("required", { mode: "boolean" }).notNull().default(true),
+  /** Procedure to follow for this item, shown as a link. */
+  sopId: text("sop_id").references(() => sops.id, { onDelete: "set null" }),
+});
+
+/** One day's run of a checklist. */
+export const checklistRuns = sqliteTable(
+  "checklist_runs",
+  {
+    id: id(),
+    checklistId: text("checklist_id")
+      .notNull()
+      .references(() => checklists.id, { onDelete: "cascade" }),
+    /** Shop-local date, "YYYY-MM-DD". */
+    date: text("date").notNull(),
+    startedAt: integer("started_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch() * 1000)`),
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+    completedBy: text("completed_by").notNull().default(""),
+  },
+  (t) => [uniqueIndex("checklist_runs_day").on(t.checklistId, t.date)],
+);
+
+/**
+ * What was recorded for one item on one run. Keeps a copy of the item's label
+ * and limits so logs stay accurate after the checklist is edited.
+ */
+export const checklistResults = sqliteTable(
+  "checklist_results",
+  {
+    runId: text("run_id")
+      .notNull()
+      .references(() => checklistRuns.id, { onDelete: "cascade" }),
+    itemId: text("item_id").notNull(),
+    label: text("label").notNull(),
+    kind: text("kind", { enum: CHECKLIST_ITEM_KINDS }).notNull(),
+    unit: text("unit").notNull().default(""),
+    min: real("min"),
+    max: real("max"),
+    done: integer("done", { mode: "boolean" }).notNull().default(false),
+    value: real("value"),
+    text: text("text").notNull().default(""),
+    /** Corrective action, required when a reading is out of range. */
+    note: text("note").notNull().default(""),
+    outOfRange: integer("out_of_range", { mode: "boolean" }).notNull().default(false),
+    recordedBy: text("recorded_by").notNull().default(""),
+    recordedAt: integer("recorded_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch() * 1000)`),
+  },
+  (t) => [primaryKey({ columns: [t.runId, t.itemId] })],
+);
+
+// ── Inventory ─────────────────────────────────────────────────────────────
+
+/** A place stock is kept, counted in shelf order: walk-in, dry storage, bar. */
+export const storageAreas = sqliteTable("storage_areas", {
+  id: id(),
+  locationId: text("location_id")
+    .notNull()
+    .references(() => locations.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+/**
+ * How an item is stocked at a location: whether it's counted, where it
+ * lives, its par level, and the unit staff count it in ("carton" = 946 ml).
+ */
+export const itemStock = sqliteTable(
+  "item_stock",
+  {
+    itemId: text("item_id")
+      .notNull()
+      .references(() => items.id, { onDelete: "cascade" }),
+    locationId: text("location_id")
+      .notNull()
+      .references(() => locations.id, { onDelete: "cascade" }),
+    tracked: integer("tracked", { mode: "boolean" }).notNull().default(true),
+    storageAreaId: text("storage_area_id").references(() => storageAreas.id, {
+      onDelete: "set null",
+    }),
+    /** Position within the storage area on the count sheet. */
+    shelfOrder: integer("shelf_order").notNull().default(0),
+    /** Unit staff count in, e.g. "case", "bag", "carton". */
+    countUnit: text("count_unit").notNull(),
+    /** How many of the item's base units one count unit holds. */
+    countFactor: real("count_factor").notNull().default(1),
+    /** Restock to at least this many count units. */
+    parLevel: real("par_level"),
+  },
+  (t) => [primaryKey({ columns: [t.itemId, t.locationId] })],
+);
+
+export const inventoryCounts = sqliteTable("inventory_counts", {
+  id: id(),
+  locationId: text("location_id")
+    .notNull()
+    .references(() => locations.id, { onDelete: "cascade" }),
+  /** Shop-local date, "YYYY-MM-DD". */
+  date: text("date").notNull(),
+  startedAt: integer("started_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`(unixepoch() * 1000)`),
+  completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+  completedBy: text("completed_by").notNull().default(""),
+});
+
+export const inventoryCountLines = sqliteTable(
+  "inventory_count_lines",
+  {
+    countId: text("count_id")
+      .notNull()
+      .references(() => inventoryCounts.id, { onDelete: "cascade" }),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => items.id, { onDelete: "cascade" }),
+    quantity: real("quantity").notNull(),
+    countUnit: text("count_unit").notNull(),
+    countFactor: real("count_factor").notNull(),
+    /** quantity × countFactor, in the item's base unit. */
+    baseQty: real("base_qty").notNull(),
+    countedBy: text("counted_by").notNull().default(""),
+    countedAt: integer("counted_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch() * 1000)`),
+  },
+  (t) => [primaryKey({ columns: [t.countId, t.itemId] })],
+);
+
+export const WASTE_REASONS = [
+  "expired",
+  "spoiled",
+  "dropped",
+  "remade",
+  "comp",
+  "training",
+  "other",
+] as const;
+export type WasteReason = (typeof WASTE_REASONS)[number];
+
+/** Something thrown out or given away, with its cost at the time. */
+export const wasteEntries = sqliteTable("waste_entries", {
+  id: id(),
+  locationId: text("location_id")
+    .notNull()
+    .references(() => locations.id, { onDelete: "cascade" }),
+  date: text("date").notNull(),
+  itemId: text("item_id").references(() => items.id, { onDelete: "set null" }),
+  recipeId: text("recipe_id").references(() => recipes.id, { onDelete: "set null" }),
+  /** Name at the time, so the log reads correctly if the item is renamed. */
+  name: text("name").notNull(),
+  quantity: real("quantity").notNull(),
+  unit: text("unit").notNull(),
+  /** For items: the quantity in the item's base unit; reduces on-hand stock. */
+  baseQty: real("base_qty"),
+  reason: text("reason", { enum: WASTE_REASONS }).notNull(),
+  /** Cost of what was wasted, in dollars, if it could be priced. */
+  value: real("value"),
+  note: text("note").notNull().default(""),
+  recordedBy: text("recorded_by").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`(unixepoch() * 1000)`),
+});
+
+// ── Ordering ──────────────────────────────────────────────────────────────
+
+export const PO_STATUSES = ["draft", "sent", "received", "cancelled"] as const;
+export type PoStatus = (typeof PO_STATUSES)[number];
+
+export const purchaseOrders = sqliteTable("purchase_orders", {
+  id: id(),
+  locationId: text("location_id")
+    .notNull()
+    .references(() => locations.id, { onDelete: "cascade" }),
+  vendorId: text("vendor_id")
+    .notNull()
+    .references(() => vendors.id),
+  status: text("status", { enum: PO_STATUSES }).notNull().default("draft"),
+  /** Shop-local date the order was created for. */
+  orderDate: text("order_date").notNull(),
+  expectedDate: text("expected_date"),
+  note: text("note").notNull().default(""),
+  sentAt: integer("sent_at", { mode: "timestamp_ms" }),
+  sentBy: text("sent_by").notNull().default(""),
+  receivedAt: integer("received_at", { mode: "timestamp_ms" }),
+  receivedBy: text("received_by").notNull().default(""),
+  ...timestamps,
+});
+
+/** One line of an order, with the pack and price copied at order time. */
+export const purchaseOrderLines = sqliteTable("purchase_order_lines", {
+  id: id(),
+  poId: text("po_id")
+    .notNull()
+    .references(() => purchaseOrders.id, { onDelete: "cascade" }),
+  itemId: text("item_id")
+    .notNull()
+    .references(() => items.id),
+  vendorItemId: text("vendor_item_id").references(() => vendorItems.id, {
+    onDelete: "set null",
+  }),
+  itemName: text("item_name").notNull(),
+  sku: text("sku").notNull().default(""),
+  packDescription: text("pack_description").notNull(),
+  /** One pack in the item's base unit. */
+  packBaseQty: real("pack_base_qty").notNull(),
+  packPrice: real("pack_price").notNull(),
+  packsOrdered: real("packs_ordered").notNull().default(0),
+  /** Filled in at receiving; null until then. */
+  packsReceived: real("packs_received"),
+  receivedNote: text("received_note").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
 });

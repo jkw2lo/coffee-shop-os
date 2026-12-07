@@ -1,0 +1,76 @@
+import { ChevronRight, Plus } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { EmptyState, LinkButton } from "@/components/ui";
+import { describeSchedule } from "@/lib/playbook/format";
+import { getChecklists } from "@/lib/playbook/queries";
+import { getCurrentUser } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Checklists" };
+
+export default async function ChecklistsPage() {
+  const [all, user] = await Promise.all([getChecklists(), getCurrentUser()]);
+  const live = all.filter((c) => !c.archived);
+  const archived = all.filter((c) => c.archived);
+  return (
+    <>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <p className="text-sm text-stone-600">
+          The checklists your team runs, and when each is due.
+        </p>
+        {user.canEditRecipes && (
+          <LinkButton href="/playbook/checklists/new" variant="primary" className="shrink-0">
+            <Plus className="size-4" /> New checklist
+          </LinkButton>
+        )}
+      </div>
+      {live.length === 0 ? (
+        <EmptyState title="No checklists yet" description="Start with opening and closing." />
+      ) : (
+        <ul className="divide-y divide-stone-100 overflow-hidden rounded-xl bg-white ring-1 ring-stone-200">
+          {live.map((c) => {
+            const readings = c.items.filter((i) => i.kind === "temperature" || i.kind === "number").length;
+            return (
+              <li key={c.id}>
+                <Link
+                  href={`/playbook/checklists/${c.id}`}
+                  className="flex items-center gap-4 px-4 py-3 hover:bg-stone-50"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium text-stone-900">{c.name}</span>
+                    <span className="block text-sm text-stone-500">{describeSchedule(c)}</span>
+                  </span>
+                  <span className="shrink-0 text-right text-sm text-stone-500">
+                    {c.items.length} items
+                    {readings > 0 && (
+                      <span className="block text-xs text-stone-400">
+                        {readings} reading{readings > 1 ? "s" : ""}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronRight className="size-4 shrink-0 text-stone-300" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {archived.length > 0 && (
+        <details className="mt-6">
+          <summary className="cursor-pointer text-sm font-medium text-stone-600">
+            Archived ({archived.length})
+          </summary>
+          <ul className="mt-2 space-y-1">
+            {archived.map((c) => (
+              <li key={c.id}>
+                <Link href={`/playbook/checklists/${c.id}`} className="text-sm text-stone-600 hover:underline">
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
+  );
+}

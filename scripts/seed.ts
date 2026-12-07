@@ -4,6 +4,17 @@
  */
 import { db } from "@/db";
 import {
+  inventoryCountLines,
+  inventoryCounts,
+  itemStock,
+  purchaseOrderLines,
+  purchaseOrders,
+  storageAreas,
+  wasteEntries,
+  checklistItems,
+  checklistResults,
+  checklistRuns,
+  checklists,
   componentAmounts,
   customUnits,
   items,
@@ -13,9 +24,13 @@ import {
   recipeSteps,
   recipeVariants,
   recipeVersions,
+  sops,
+  sopSteps,
+  sopVersions,
   vendorItemPrices,
   vendorItems,
   vendors,
+  type ChecklistItemKind,
   type ItemCategory,
   type Weekday,
   type RecipeType,
@@ -24,6 +39,10 @@ import { loadEdges } from "@/lib/recipes/edges";
 import { writeRecipe } from "@/lib/recipes/mutations";
 import type { RecipeInput } from "@/lib/recipes/validation";
 import { convert, customUnitMap } from "@/lib/units";
+import { addDays, isOutOfRange, shopNow } from "@/lib/playbook/time";
+import { itemUnitCost } from "@/lib/costing";
+import { describePack } from "@/lib/money";
+import { computeAllRecipeCosts } from "@/lib/recipes/cost-data";
 
 type SeedItem = [
   name: string,
@@ -431,8 +450,226 @@ const PACKS: SeedPack[] = [
 
 const CUSTOM_UNITS = [{ name: "pump", quantity: 7.5, unit: "ml" }];
 
+// ── Playbook starter content ─────────────────────────────────────────────
+
+type SeedSop = { title: string; category: string; summary: string; steps: [string, string?][] };
+
+const SOPS: SeedSop[] = [
+  {
+    title: "Dialing in espresso",
+    category: "Equipment",
+    summary: "Every morning, and whenever shots taste off. Adjust grind, not dose.",
+    steps: [
+      ["Purge the grinder with 2–3 g and discard it."],
+      ["Dose 18 g, distribute and tamp level."],
+      ["Pull a shot and weigh it: target 36 g out in 27–30 seconds."],
+      ["Too fast or sour: grind finer. Too slow or bitter: grind coarser.", "Change one notch at a time and purge between changes."],
+      ["Taste the shot that hits the target. Record the shot time on the opening checklist."],
+    ],
+  },
+  {
+    title: "Backflushing the espresso machine",
+    category: "Cleaning",
+    summary: "Nightly with detergent; removes coffee oils from the group heads.",
+    steps: [
+      ["Insert the blind basket into a portafilter."],
+      ["Add one scoop (about 3 g) of espresso machine detergent.", "Never use dish soap."],
+      ["Lock in and run the group for 10 seconds, then stop. Repeat 5 times."],
+      ["Remove, rinse the portafilter, lock in again and repeat 5 times with water only."],
+      ["Wipe the group gasket with a group brush."],
+    ],
+  },
+  {
+    title: "Steam wand deep clean",
+    category: "Cleaning",
+    summary: "At close. Prevents milk buildup and blocked tips.",
+    steps: [
+      ["Purge the wand for 2 seconds."],
+      ["Wrap a damp cloth around the tip and purge again."],
+      ["Soak the tip in a pitcher of hot water with milk-system cleaner for 10 minutes.", "Keep the knob closed while soaking so the solution doesn't get pulled into the boiler."],
+      ["Wipe down, purge, and check the holes are clear with the tip tool."],
+    ],
+  },
+  {
+    title: "Making a sanitizer bucket",
+    category: "Food safety",
+    summary: "Quaternary sanitizer for wiping surfaces. Change every 4 hours or when dirty.",
+    steps: [
+      ["Fill the red bucket with room-temperature water to the line."],
+      ["Add one sanitizer tablet and let it dissolve."],
+      ["Test with a quat strip: 200–400 ppm.", "Below 200: add more sanitizer. Above 400: add water."],
+      ["Label with the time made. Keep cloths submerged between uses."],
+    ],
+  },
+  {
+    title: "Opening the shop",
+    category: "Opening",
+    summary: "From unlocking the door to the first customer.",
+    steps: [
+      ["Disarm the alarm and turn on lights."],
+      ["Turn on the espresso machine and grinders; they need 20 minutes to heat."],
+      ["Start the opening checklist on the bar tablet."],
+      ["Stock the pastry case and set out milk."],
+      ["Count the till and flip the sign at opening time."],
+    ],
+  },
+  {
+    title: "Receiving a delivery",
+    category: "Stock",
+    summary: "Check every delivery before the driver leaves.",
+    steps: [
+      ["Count cases against the invoice or order."],
+      ["Check dairy temperatures: 41°F or below.", "Refuse anything warmer and note it on the invoice."],
+      ["Check dates; put new stock behind old (first in, first out)."],
+      ["Sign the invoice and leave it in the office tray."],
+    ],
+  },
+];
+
+type SeedChecklistItem = {
+  label: string;
+  kind?: ChecklistItemKind;
+  unit?: string;
+  min?: number;
+  max?: number;
+  required?: boolean;
+  sop?: string;
+};
+
+type SeedChecklist = {
+  name: string;
+  description: string;
+  days?: ("mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun")[];
+  windowStart?: string;
+  windowEnd?: string;
+  items: SeedChecklistItem[];
+};
+
+const FRIDGE = { kind: "temperature" as const, unit: "°F", min: 33, max: 41 };
+
+const CHECKLISTS: SeedChecklist[] = [
+  {
+    name: "Opening",
+    description: "Before the doors open.",
+    windowStart: "06:00",
+    windowEnd: "07:00",
+    items: [
+      { label: "Espresso machine and grinders on", sop: "Opening the shop" },
+      { label: "Dial in espresso: shot time", kind: "number", unit: "s", min: 27, max: 30, sop: "Dialing in espresso" },
+      { label: "Walk-in fridge temperature", ...FRIDGE },
+      { label: "Under-counter milk fridge temperature", ...FRIDGE },
+      { label: "Sanitizer bucket strength", kind: "number", unit: "ppm", min: 200, max: 400, sop: "Making a sanitizer bucket" },
+      { label: "Pastry case stocked and labeled" },
+      { label: "Till counted" },
+      { label: "Doors unlocked and sign flipped" },
+    ],
+  },
+  {
+    name: "Mid-day check",
+    description: "Restock and re-check temperatures after the morning rush.",
+    windowStart: "12:00",
+    windowEnd: "14:00",
+    items: [
+      { label: "Cups, lids and sleeves restocked" },
+      { label: "Under-counter milk fridge temperature", ...FRIDGE },
+      { label: "Fresh sanitizer bucket", kind: "number", unit: "ppm", min: 200, max: 400, sop: "Making a sanitizer bucket" },
+      { label: "Restroom checked and stocked" },
+      { label: "Anything to tell the closing shift?", kind: "text", required: false },
+    ],
+  },
+  {
+    name: "Closing",
+    description: "After the last customer.",
+    windowStart: "18:00",
+    windowEnd: "19:30",
+    items: [
+      { label: "Backflush espresso machine", sop: "Backflushing the espresso machine" },
+      { label: "Steam wands soaked and cleaned", sop: "Steam wand deep clean" },
+      { label: "Open milk labeled and dated" },
+      { label: "Walk-in fridge temperature", ...FRIDGE },
+      { label: "Floors swept and mopped" },
+      { label: "Trash and recycling out" },
+      { label: "Till counted and deposit prepared" },
+      { label: "Lights off, alarm set, door locked" },
+    ],
+  },
+  {
+    name: "Weekly deep clean",
+    description: "Monday after close.",
+    days: ["mon"],
+    items: [
+      { label: "Portafilters and baskets soaked" },
+      { label: "Grinder burrs brushed out" },
+      { label: "Fridge gaskets wiped" },
+      { label: "Ice machine bin sanitized" },
+    ],
+  },
+];
+
+// ── Inventory starter setup ──────────────────────────────────────────────
+
+const AREAS = ["Walk-in", "Freezer", "Dry storage", "Paper goods"];
+
+type SeedStock = {
+  item: string;
+  area?: string;
+  unit?: string;
+  /** Base units per count unit; omit to count in the item's own unit. */
+  factor?: number;
+  par?: number;
+  /** Quantity on the count three days ago, in count units. */
+  counted?: number;
+  tracked?: boolean;
+};
+
+const GAL = 3785.411784;
+const QUART_CARTON = 946.352946;
+const LB = 453.59237;
+
+const STOCK: SeedStock[] = [
+  { item: "Whole milk", area: "Walk-in", unit: "gallon", factor: GAL, par: 12, counted: 5 },
+  { item: "Oat milk", area: "Walk-in", unit: "carton", factor: QUART_CARTON, par: 18, counted: 8 },
+  { item: "Almond milk", area: "Walk-in", unit: "carton", factor: QUART_CARTON, par: 6, counted: 7 },
+  { item: "Chai concentrate", area: "Walk-in", unit: "carton", factor: QUART_CARTON, par: 6, counted: 2 },
+  { item: "Eggs", area: "Walk-in", par: 24, counted: 20 },
+  { item: "Lemon", area: "Walk-in", par: 10, counted: 6 },
+  { item: "Croissant dough (frozen)", area: "Freezer", par: 60, counted: 70 },
+  { item: "Espresso beans (house blend)", area: "Dry storage", unit: "bag", factor: 5 * LB, par: 4, counted: 2.5 },
+  { item: "Cold brew coffee (coarse ground)", area: "Dry storage", unit: "bag", factor: 5 * LB, par: 2, counted: 1.5 },
+  { item: "Granulated sugar", area: "Dry storage", unit: "bag", factor: 25 * LB, par: 1, counted: 0.6 },
+  { item: "Pure vanilla extract", area: "Dry storage", unit: "bottle", factor: QUART_CARTON, par: 1, counted: 0.5 },
+  { item: "Sourdough bread", area: "Dry storage", unit: "loaf", factor: 20, par: 4, counted: 3 },
+  { item: "Avocado", area: "Dry storage", par: 12, counted: 14 },
+  { item: "Extra virgin olive oil", area: "Dry storage", unit: "tin", factor: 3000, par: 1, counted: 1 },
+  { item: "Flaky sea salt", area: "Dry storage", counted: 250 },
+  { item: "Chili flakes", area: "Dry storage", counted: 120 },
+  { item: "Cup, 8 oz hot", area: "Paper goods", unit: "sleeve", factor: 50, par: 10, counted: 12 },
+  { item: "Cup, 12 oz hot", area: "Paper goods", unit: "sleeve", factor: 50, par: 20, counted: 14 },
+  { item: "Cup, 16 oz hot", area: "Paper goods", unit: "sleeve", factor: 50, par: 20, counted: 22 },
+  { item: "Lid, hot (8–20 oz)", area: "Paper goods", unit: "sleeve", factor: 100, par: 15, counted: 11 },
+  { item: "Cup, 16 oz cold", area: "Paper goods", unit: "sleeve", factor: 50, par: 20, counted: 18 },
+  { item: "Cup, 20 oz cold", area: "Paper goods", unit: "sleeve", factor: 50, par: 10, counted: 11 },
+  { item: "Lid, cold sip (16–24 oz)", area: "Paper goods", unit: "sleeve", factor: 100, par: 10, counted: 13 },
+  { item: "Pastry bag", area: "Paper goods", unit: "pack", factor: 100, par: 10, counted: 12 },
+  { item: "Demitasse (for here)", tracked: false },
+];
+
 async function main() {
   console.log("Clearing existing data…");
+  await db.delete(purchaseOrderLines);
+  await db.delete(purchaseOrders);
+  await db.delete(wasteEntries);
+  await db.delete(inventoryCountLines);
+  await db.delete(inventoryCounts);
+  await db.delete(itemStock);
+  await db.delete(storageAreas);
+  await db.delete(checklistResults);
+  await db.delete(checklistRuns);
+  await db.delete(checklistItems);
+  await db.delete(checklists);
+  await db.delete(sopVersions);
+  await db.delete(sopSteps);
+  await db.delete(sops);
   await db.delete(vendorItemPrices);
   await db.delete(vendorItems);
   await db.delete(vendors);
@@ -446,7 +683,11 @@ async function main() {
   await db.delete(items);
   await db.delete(locations);
 
-  await db.insert(locations).values({ name: "Main shop" });
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
+  const [loc] = await db
+    .insert(locations)
+    .values({ name: "Main shop", timezone })
+    .returning({ id: locations.id });
 
   const itemRows = await db
     .insert(items)
@@ -554,8 +795,282 @@ async function main() {
     recipeId.set(r.name, id);
   }
 
+  // Procedures
+  const sopId = new Map<string, string>();
+  for (const sop of SOPS) {
+    const id = crypto.randomUUID();
+    sopId.set(sop.title, id);
+    const steps = sop.steps.map(([text, note = ""], i) => ({
+      id: crypto.randomUUID(),
+      sopId: id,
+      text,
+      note,
+      sortOrder: i,
+    }));
+    await db.insert(sops).values({ id, title: sop.title, category: sop.category, summary: sop.summary });
+    await db.insert(sopSteps).values(steps);
+    await db.insert(sopVersions).values({
+      sopId: id,
+      version: 1,
+      changeNote: "Starter procedure",
+      changedBy: "Setup",
+      snapshot: { ...sop, id },
+    });
+  }
+
+  // Checklists
+  const created: { id: string; def: SeedChecklist; items: (SeedChecklistItem & { id: string })[] }[] = [];
+  for (const [order, c] of CHECKLISTS.entries()) {
+    const id = crypto.randomUUID();
+    await db.insert(checklists).values({
+      id,
+      name: c.name,
+      description: c.description,
+      days: c.days ?? ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      windowStart: c.windowStart ?? null,
+      windowEnd: c.windowEnd ?? null,
+      sortOrder: order,
+    });
+    const items = c.items.map((i) => ({ ...i, id: crypto.randomUUID() }));
+    await db.insert(checklistItems).values(
+      items.map((i, idx) => ({
+        id: i.id,
+        checklistId: id,
+        sortOrder: idx,
+        label: i.label,
+        kind: i.kind ?? "check",
+        unit: i.unit ?? "",
+        min: i.min ?? null,
+        max: i.max ?? null,
+        required: i.required ?? true,
+        sopId: i.sop ? (sopId.get(i.sop) ?? null) : null,
+      })),
+    );
+    created.push({ id, def: c, items });
+  }
+
+  // Three days of completed opening and closing runs, so logs have history.
+  const today = shopNow(timezone).date;
+  const staff = ["Maya", "Leo", "Ana"];
+  for (const daysAgo of [3, 2, 1]) {
+    const date = addDays(today, -daysAgo);
+    for (const c of created.filter((x) => x.def.name === "Opening" || x.def.name === "Closing")) {
+      const by = staff[(daysAgo + (c.def.name === "Closing" ? 1 : 0)) % staff.length];
+      const [h, m] = (c.def.windowStart ?? "08:00").split(":").map(Number);
+      const base = new Date(`${date}T00:00:00`);
+      base.setHours(h, m + 10);
+      const runId = crypto.randomUUID();
+      await db.insert(checklistRuns).values({
+        id: runId,
+        checklistId: c.id,
+        date,
+        startedAt: base,
+        completedAt: new Date(base.getTime() + 35 * 60_000),
+        completedBy: by,
+      });
+      await db.insert(checklistResults).values(
+        c.items.map((i, idx) => {
+          const kind = i.kind ?? "check";
+          let value: number | null = null;
+          let note = "";
+          if (kind === "temperature") {
+            value = 36 + ((idx + daysAgo) % 4);
+            // One warm walk-in reading two days ago, with what was done about it.
+            if (daysAgo === 2 && c.def.name === "Opening" && i.label.startsWith("Walk-in")) {
+              value = 44;
+              note = "Door left ajar after delivery. Closed it, moved milk to the reach-in, re-checked at 7:30: 39°F.";
+            }
+          } else if (kind === "number") {
+            value = i.unit === "s" ? 28 + (daysAgo % 2) : 300;
+          }
+          return {
+            runId,
+            itemId: i.id,
+            label: i.label,
+            kind,
+            unit: i.unit ?? "",
+            min: i.min ?? null,
+            max: i.max ?? null,
+            done: true,
+            value,
+            text: "",
+            note,
+            outOfRange: isOutOfRange(value, i.min ?? null, i.max ?? null),
+            recordedBy: by,
+            recordedAt: new Date(base.getTime() + idx * 3 * 60_000),
+          };
+        }),
+      );
+    }
+  }
+
+  // ── Inventory: areas, pars, a count three days ago, a delivery, waste ──
+  const areaRows = await db
+    .insert(storageAreas)
+    .values(AREAS.map((name, i) => ({ locationId: loc.id, name, sortOrder: i })))
+    .returning({ id: storageAreas.id, name: storageAreas.name });
+  const areaId = new Map(areaRows.map((a) => [a.name, a.id]));
+
+  await db.insert(itemStock).values(
+    STOCK.map((st, i) => ({
+      itemId: itemId.get(st.item)!,
+      locationId: loc.id,
+      tracked: st.tracked ?? true,
+      storageAreaId: st.area ? (areaId.get(st.area) ?? null) : null,
+      shelfOrder: i,
+      countUnit: st.unit ?? itemUnit.get(st.item)!,
+      countFactor: st.factor ?? 1,
+      parLevel: st.par ?? null,
+    })),
+  );
+
+  const at = (date: string, hhmm: string) => new Date(`${date}T${hhmm}:00`);
+  const countDate = addDays(today, -3);
+  const [count] = await db
+    .insert(inventoryCounts)
+    .values({
+      locationId: loc.id,
+      date: countDate,
+      startedAt: at(countDate, "14:30"),
+      completedAt: at(countDate, "15:10"),
+      completedBy: "Maya",
+    })
+    .returning({ id: inventoryCounts.id });
+  await db.insert(inventoryCountLines).values(
+    STOCK.filter((st) => st.counted !== undefined).map((st) => ({
+      countId: count.id,
+      itemId: itemId.get(st.item)!,
+      quantity: st.counted!,
+      countUnit: st.unit ?? itemUnit.get(st.item)!,
+      countFactor: st.factor ?? 1,
+      baseQty: st.counted! * (st.factor ?? 1),
+      countedBy: "Maya",
+      countedAt: at(countDate, "14:45"),
+    })),
+  );
+
+  // Pack details for orders, looked up from what was inserted above.
+  const packRows = await db.select().from(vendorItems);
+  const packFor = (item: string, vendor: string) => {
+    const p = packRows.find((r) => r.itemId === itemId.get(item) && r.vendorId === vendorId.get(vendor));
+    if (!p) throw new Error(`No pack for ${item} from ${vendor}`);
+    return p;
+  };
+  const line = (item: string, vendor: string, ordered: number, received: number | null, note = "") => {
+    const p = packFor(item, vendor);
+    return {
+      itemId: p.itemId,
+      vendorItemId: p.id,
+      itemName: item,
+      sku: p.sku,
+      packDescription: describePack(p),
+      packBaseQty: p.baseQty,
+      packPrice: p.packPrice,
+      packsOrdered: ordered,
+      packsReceived: received,
+      receivedNote: note,
+    };
+  };
+
+  // Dairy delivered two days ago, one line short.
+  const dairyDate = addDays(today, -3);
+  const [dairy] = await db
+    .insert(purchaseOrders)
+    .values({
+      locationId: loc.id,
+      vendorId: vendorId.get("Valley Dairy Supply")!,
+      status: "received",
+      orderDate: dairyDate,
+      expectedDate: addDays(today, -2),
+      sentAt: at(dairyDate, "15:30"),
+      sentBy: "Maya",
+      receivedAt: at(addDays(today, -2), "06:40"),
+      receivedBy: "Leo",
+    })
+    .returning({ id: purchaseOrders.id });
+  await db.insert(purchaseOrderLines).values(
+    [
+      line("Whole milk", "Valley Dairy Supply", 2, 2),
+      line("Almond milk", "Valley Dairy Supply", 1, 0, "Out of stock; driver says back Thursday"),
+    ].map((l, i) => ({ ...l, poId: dairy.id, sortOrder: i })),
+  );
+
+  // Bakery order sent yesterday, not yet delivered.
+  const bakeDate = addDays(today, -1);
+  const [bake] = await db
+    .insert(purchaseOrders)
+    .values({
+      locationId: loc.id,
+      vendorId: vendorId.get("Bakehouse Wholesale")!,
+      status: "sent",
+      orderDate: bakeDate,
+      expectedDate: today,
+      sentAt: at(bakeDate, "13:15"),
+      sentBy: "Ana",
+    })
+    .returning({ id: purchaseOrders.id });
+  await db.insert(purchaseOrderLines).values(
+    [line("Croissant dough (frozen)", "Bakehouse Wholesale", 1, null), line("Sourdough bread", "Bakehouse Wholesale", 1, null)].map(
+      (l, i) => ({ ...l, poId: bake.id, sortOrder: i }),
+    ),
+  );
+
+  // Waste over the last few days, priced like the app prices it.
+  const unitCostOf = (item: string) =>
+    itemUnitCost(packRows.filter((r) => r.itemId === itemId.get(item)));
+  const costs = await computeAllRecipeCosts();
+  const recipeServingCost = (name: string) => {
+    const c = costs[recipeId.get(name)!]?.variants[0];
+    return c && c.complete ? c.costPerServing : null;
+  };
+  const waste = [
+    { daysAgo: 1, item: "Whole milk", quantity: 1, unit: "gallon", baseQty: GAL, reason: "expired" as const, note: "Past date at open", by: "Leo" },
+    { daysAgo: 2, item: "Oat milk", quantity: 1, unit: "carton", baseQty: QUART_CARTON, reason: "spoiled" as const, note: "Opened carton left out overnight", by: "Ana" },
+    { daysAgo: 1, recipe: "Butter croissant", quantity: 3, unit: "serving", reason: "expired" as const, note: "Unsold at close", by: "Maya" },
+    { daysAgo: 0, recipe: "Latte", quantity: 2, unit: "serving", reason: "remade" as const, note: "Wrong milk", by: "Leo" },
+  ];
+  await db.insert(wasteEntries).values(
+    waste.map((w) => {
+      const date = addDays(today, -w.daysAgo);
+      if ("item" in w && w.item) {
+        const uc = unitCostOf(w.item);
+        return {
+          locationId: loc.id,
+          date,
+          itemId: itemId.get(w.item)!,
+          recipeId: null,
+          name: w.item,
+          quantity: w.quantity,
+          unit: w.unit,
+          baseQty: w.baseQty,
+          reason: w.reason,
+          value: uc === null ? null : uc * w.baseQty!,
+          note: w.note,
+          recordedBy: w.by,
+          createdAt: at(date, "08:00"),
+        };
+      }
+      const per = recipeServingCost(w.recipe!);
+      return {
+        locationId: loc.id,
+        date,
+        itemId: null,
+        recipeId: recipeId.get(w.recipe!)!,
+        name: w.recipe!,
+        quantity: w.quantity,
+        unit: w.unit,
+        baseQty: null,
+        reason: w.reason,
+        value: per === null ? null : per * w.quantity,
+        note: w.note,
+        recordedBy: w.by,
+        createdAt: at(date, w.daysAgo === 0 ? "07:30" : "19:00"),
+      };
+    }),
+  );
+
   console.log(
-    `Seeded ${ITEMS.length} items, ${VENDORS.length} vendors, ${PACKS.length} vendor prices and ${RECIPES.length} recipes.`,
+    `Seeded inventory (${AREAS.length} areas, a count, 2 orders, ${waste.length} waste entries), ${SOPS.length} procedures, ${CHECKLISTS.length} checklists with 3 days of history, ${ITEMS.length} items, ${VENDORS.length} vendors, ${PACKS.length} vendor prices and ${RECIPES.length} recipes.`,
   );
 }
 

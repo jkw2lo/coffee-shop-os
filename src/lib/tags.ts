@@ -4,3 +4,4 @@ export const ITEMS_TAG = "items";
 export const VENDORS_TAG = "vendors";
 export const UNITS_TAG = "units";
 export const LOCATIONS_TAG = "locations";
+export const PLAYBOOK_TAG = "playbook";

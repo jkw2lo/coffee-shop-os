@@ -1,0 +1,59 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { connection } from "next/server";
+import { OrderSchedule } from "@/components/ordering/order-schedule";
+import { Badge, Card } from "@/components/ui";
+import { loadStockRows } from "@/lib/inventory/data";
+import { formatCount, STATUS_LABEL, STATUS_TONE } from "@/lib/inventory/format";
+import { getOrderSchedule } from "@/lib/ordering/queries";
+import { shopNow } from "@/lib/playbook/time";
+import { getMainLocation } from "@/lib/shop";
+
+/** Vendors to order from today. */
+export async function TodayOrders() {
+  await connection();
+  const loc = await getMainLocation();
+  const rows = await getOrderSchedule(loc.id, shopNow(loc.timezone));
+  return <OrderSchedule rows={rows} compact />;
+}
+
+/** Items below par or out, worst first. */
+export async function TodayLowStock() {
+  await connection();
+  const loc = await getMainLocation();
+  const rows = (await loadStockRows(loc.id)).filter(
+    (r) => r.tracked && (r.status === "out" || r.status === "low"),
+  );
+  rows.sort(
+    (a, b) =>
+      Number(b.status === "out") - Number(a.status === "out") ||
+      (a.onHandBase ?? 0) / ((a.parLevel ?? 1) * a.countFactor) -
+        (b.onHandBase ?? 0) / ((b.parLevel ?? 1) * b.countFactor),
+  );
+  if (rows.length === 0) {
+    return <Card className="p-4 text-sm text-stone-500">Everything counted is at or above par.</Card>;
+  }
+  return (
+    <Card className="divide-y divide-stone-100">
+      {rows.slice(0, 6).map((r) => (
+        <div key={r.itemId} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+          <span className="min-w-0">
+            <span className="block truncate font-medium text-stone-900">{r.name}</span>
+            <span className="text-xs text-stone-500">
+              {formatCount(r.onHandBase, r.countFactor, r.countUnit)} of {r.parLevel} par
+              {r.costPack && ` · ${r.costPack.vendorName}`}
+            </span>
+          </span>
+          <Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
+        </div>
+      ))}
+      <Link
+        href="/stock/inventory"
+        className="flex items-center justify-between px-4 py-2.5 text-sm font-medium text-brand-700 hover:bg-stone-50"
+      >
+        {rows.length > 6 ? `${rows.length - 6} more below par` : "Inventory"}
+        <ArrowRight className="size-4" />
+      </Link>
+    </Card>
+  );
+}

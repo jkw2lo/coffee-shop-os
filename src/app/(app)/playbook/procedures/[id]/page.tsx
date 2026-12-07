@@ -1,0 +1,123 @@
+import { ChevronRight, History, Pencil } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { SopArchiveButton } from "@/components/playbook/sop-archive-button";
+import { Badge, Card, LinkButton, Skeleton } from "@/components/ui";
+import { getSop } from "@/lib/playbook/queries";
+import { getCurrentUser } from "@/lib/session";
+
+export default function SopPage({ params }: PageProps<"/playbook/procedures/[id]">) {
+  return (
+    <Suspense fallback={<Skeleton className="h-96" />}>
+      <Loader params={params} />
+    </Suspense>
+  );
+}
+
+async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "params">) {
+  const { id } = await params;
+  const [sop, user] = await Promise.all([getSop(id), getCurrentUser()]);
+  if (!sop) notFound();
+  const archived = sop.status === "archived";
+
+  return (
+    <article>
+      <nav className="mb-3 flex items-center gap-1 text-sm text-stone-500 print:hidden">
+        <Link href="/playbook/procedures" className="hover:text-stone-800">
+          Procedures
+        </Link>
+        {sop.category && (
+          <>
+            <ChevronRight className="size-4" />
+            <span>{sop.category}</span>
+          </>
+        )}
+      </nav>
+      <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <div className="mb-1.5 flex gap-1.5">
+            {sop.status === "draft" && <Badge tone="amber">Draft</Badge>}
+            {archived && <Badge>Archived</Badge>}
+          </div>
+          <h2 className="text-2xl font-semibold tracking-tight text-stone-900">{sop.title}</h2>
+          {sop.summary && <p className="mt-1 max-w-2xl text-stone-600">{sop.summary}</p>}
+        </div>
+        {user.canEditRecipes && (
+          <div className="flex gap-2 print:hidden">
+            {!archived && (
+              <LinkButton href={`/playbook/procedures/${sop.id}/edit`} variant="primary">
+                <Pencil className="size-4" /> Edit
+              </LinkButton>
+            )}
+            <SopArchiveButton id={sop.id} archived={archived} />
+          </div>
+        )}
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="p-5 lg:col-span-2">
+          <ol className="space-y-4">
+            {sop.steps.map((s, i) => (
+              <li key={s.id} className="flex gap-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-800">
+                  {i + 1}
+                </span>
+                <div className="pt-1">
+                  <p className="text-stone-900">{s.text}</p>
+                  {s.note && (
+                    <p className="mt-1 rounded-md bg-amber-50 px-2.5 py-1.5 text-sm text-amber-900">
+                      {s.note}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Card>
+        <aside className="space-y-6 print:hidden">
+          {sop.usedIn.length > 0 && (
+            <Card className="p-4">
+              <h3 className="mb-2 text-sm font-semibold text-stone-900">Linked from checklists</h3>
+              <ul className="space-y-1">
+                {sop.usedIn.map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      href={`/playbook/checklists/${c.id}`}
+                      className="text-sm text-brand-700 hover:underline"
+                    >
+                      {c.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+          <Card className="p-4">
+            <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-stone-900">
+              <History className="size-4 text-stone-400" /> Version {sop.version}
+            </h3>
+            <ol className="space-y-2.5">
+              {sop.history.map((h) => (
+                <li key={h.id} className="text-sm">
+                  <div className="flex justify-between gap-2">
+                    <span className="font-medium text-stone-800">v{h.version}</span>
+                    <span className="text-xs text-stone-500">
+                      {new Date(h.createdAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
+                    </span>
+                  </div>
+                  <p className="text-stone-600">{h.changeNote}</p>
+                  {h.changedBy && <p className="text-xs text-stone-400">by {h.changedBy}</p>}
+                </li>
+              ))}
+            </ol>
+          </Card>
+        </aside>
+      </div>
+    </article>
+  );
+}

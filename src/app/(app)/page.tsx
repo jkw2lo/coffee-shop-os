@@ -1,37 +1,11 @@
-import {
-  ArrowRight,
-  BookOpen,
-  ClipboardCheck,
-  MonitorPlay,
-  Package,
-  Plus,
-  Truck,
-} from "lucide-react";
+import { ArrowRight, BookOpen, MonitorPlay, Plus } from "lucide-react";
 import Link from "next/link";
-import { Badge, Card, PageHeader } from "@/components/ui";
+import { Suspense } from "react";
+import { TodayChecklists } from "@/components/playbook/today-checklists";
+import { TodayLowStock, TodayOrders } from "@/components/today-stock";
+import { Badge, Card, PageHeader, Skeleton } from "@/components/ui";
 import { RECIPE_TYPE_LABELS } from "@/lib/recipes/constants";
 import { getRecipeList } from "@/lib/recipes/queries";
-
-const UPCOMING = [
-  {
-    icon: ClipboardCheck,
-    title: "Checklists due",
-    body: "Opening, mid-day and closing checklists with sign-off.",
-    section: "Playbook",
-  },
-  {
-    icon: Truck,
-    title: "Orders due",
-    body: "Vendors whose cutoff is today, with a draft order ready.",
-    section: "Stock",
-  },
-  {
-    icon: Package,
-    title: "Low stock",
-    body: "Items under par, sorted by how soon they run out.",
-    section: "Stock",
-  },
-];
 
 function shortDate(ms: number) {
   return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -45,15 +19,34 @@ export default async function TodayPage() {
 
   return (
     <>
-      <PageHeader
-        title="Today"
-        description="What needs doing now. More of this screen fills in as each section is built."
-      />
+      <PageHeader title="Today" description="What needs doing now." />
+
+      <section className="mb-8">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-semibold text-stone-900">Checklists</h2>
+          <Link
+            href="/playbook"
+            className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-900"
+          >
+            Playbook <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        <Suspense
+          fallback={
+            <div className="grid gap-3 md:grid-cols-2">
+              <Skeleton className="h-28" />
+              <Skeleton className="h-28" />
+            </div>
+          }
+        >
+          <TodayChecklists />
+        </Suspense>
+      </section>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Link
           href="/recipes/new"
-          className="group flex items-center gap-3 rounded-xl bg-brand-800 p-4 text-white shadow-sm hover:bg-brand-900"
+          className="flex items-center gap-3 rounded-xl bg-brand-800 p-4 text-white shadow-sm hover:bg-brand-900"
         >
           <Plus className="size-6 shrink-0" />
           <span>
@@ -122,19 +115,26 @@ export default async function TodayPage() {
           </Card>
         </section>
 
-        <section className="lg:col-span-2">
-          <h2 className="mb-3 font-semibold text-stone-900">Coming to this screen</h2>
-          <div className="space-y-3">
-            {UPCOMING.map((u) => (
-              <Card key={u.title} className="flex gap-3 p-4">
-                <u.icon className="mt-0.5 size-5 shrink-0 text-stone-400" />
-                <div>
-                  <p className="font-medium text-stone-700">{u.title}</p>
-                  <p className="text-sm text-stone-500">{u.body}</p>
-                  <p className="mt-1 text-xs text-stone-400">Arrives with {u.section}</p>
-                </div>
-              </Card>
-            ))}
+        <section className="space-y-6 lg:col-span-2">
+          <div>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-semibold text-stone-900">Orders due</h2>
+              <Link
+                href="/stock/orders"
+                className="flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-900"
+              >
+                Orders <ArrowRight className="size-4" />
+              </Link>
+            </div>
+            <Suspense fallback={<Skeleton className="h-20" />}>
+              <TodayOrders />
+            </Suspense>
+          </div>
+          <div>
+            <h2 className="mb-3 font-semibold text-stone-900">Low stock</h2>
+            <Suspense fallback={<Skeleton className="h-32" />}>
+              <TodayLowStock />
+            </Suspense>
           </div>
         </section>
       </div>
