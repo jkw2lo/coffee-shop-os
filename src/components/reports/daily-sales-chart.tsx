@@ -5,8 +5,8 @@ import { useT, useLocale } from "@/i18n/client";
 import { Tr } from "@/components/tr";
 import { useState } from "react";
 import { cn } from "@/components/ui";
-import { formatMoney } from "@/lib/money";
-import { formatShopDate } from "@/lib/playbook/time";
+import { formatMoney } from "@/core/money";
+import { formatShopDate } from "@/core/playbook/time";
 
 type Day = { date: string; netSales: number; units: number };
 

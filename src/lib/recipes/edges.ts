@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { recipeComponents } from "@/db/schema";
-import type { RecipeEdges } from "./graph";
+import type { RecipeEdges } from "@/core/recipes/graph";
 
 /** Loads the item/sub-recipe edges for every recipe. Small for one shop. */
 export async function loadEdges(): Promise<RecipeEdges> {

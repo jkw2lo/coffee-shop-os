@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { skipSuggestion, snoozeSuggestion, unlockFeature } from "@/lib/feature-actions";
-import type { FeatureId } from "@/lib/features";
+import type { FeatureId } from "@/core/features";
 
 export function GradualButtons({ feature, ready }: { feature: FeatureId; ready: boolean }) {
   const t = useT();

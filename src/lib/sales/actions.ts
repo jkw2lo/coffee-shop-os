@@ -7,7 +7,7 @@ import { db } from "@/db";
 import { posMappings, recipes, recipeVariants, salesImports, salesLines, salesSources } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
-import { posKey } from "./csv";
+import { posKey } from "@/core/sales/csv";
 
 export type ActionResult<T = null> = { ok: true; data: T } | { ok: false; error: string };
 

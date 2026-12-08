@@ -11,9 +11,9 @@ import { useState, useTransition } from "react";
 import { WEEKDAYS, type ChecklistItemKind, type Weekday } from "@/db/schema";
 import { Button, buttonClass, Card, cn, Field, inputClass } from "@/components/ui";
 import { saveChecklist } from "@/lib/playbook/actions";
-import type { ChecklistDef, SopOption } from "@/lib/playbook/types";
-import type { ChecklistInput } from "@/lib/playbook/validation";
-import { WEEKDAY_LABELS } from "@/lib/stock/format";
+import type { ChecklistDef, SopOption } from "@/core/playbook/types";
+import type { ChecklistInput } from "@/core/playbook/validation";
+import { WEEKDAY_LABELS } from "@/core/stock/format";
 
 type Item = {
   id: string;

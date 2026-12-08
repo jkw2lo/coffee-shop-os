@@ -7,9 +7,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/components/ui";
-import { formatAmount } from "@/lib/recipes/format";
+import { formatAmount } from "@/core/recipes/format";
 import { StepPhoto } from "@/components/step-photo";
-import type { RecipeDetail } from "@/lib/recipes/types";
+import type { RecipeDetail } from "@/core/recipes/types";
 
 type Nav = { id: string; name: string } | null;
 

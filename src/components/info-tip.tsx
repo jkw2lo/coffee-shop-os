@@ -4,7 +4,7 @@ import { Info } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/components/ui";
 import { useT } from "@/i18n/client";
-import { HELP, type HelpId } from "@/lib/help";
+import { HELP, type HelpId } from "@/core/help";
 
 /**
  * A small (i) that explains a section or feature. Opens on hover or focus,

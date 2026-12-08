@@ -1,8 +1,8 @@
 import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { menuItems, menus, recipes, recipeVariants } from "@/db/schema";
-import type { MenuRecipe } from "@/lib/brand/designs";
-import { menuStatus, type MenuStatus } from "./seasons";
+import type { MenuRecipe } from "@/core/brand/designs";
+import { menuStatus, type MenuStatus } from "@/core/menus/seasons";
 
 export type MenuSummary = typeof menus.$inferSelect & { status: MenuStatus; itemCount: number };
 

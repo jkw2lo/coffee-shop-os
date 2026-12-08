@@ -6,9 +6,9 @@ import { Mascot } from "@/components/mascot/mascot";
 import { PrintToolbar } from "@/components/print/print-toolbar";
 import { getLocale, getT } from "@/i18n/server";
 import { formatDate } from "@/i18n/translate";
-import { COLOR_ROLE_LABELS, FONT_LABELS, type ColorRole } from "@/lib/brand/kit";
+import { COLOR_ROLE_LABELS, FONT_LABELS, type ColorRole } from "@/core/brand/kit";
 import { getBrandKit } from "@/lib/brand/queries";
-import { MASCOT_STYLE_LABELS } from "@/lib/mascot";
+import { MASCOT_STYLE_LABELS } from "@/core/mascot";
 import { getMascotSettings } from "@/lib/mascot-data";
 import { requireCapability } from "@/lib/session";
 

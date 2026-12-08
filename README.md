@@ -314,28 +314,30 @@ src/app/(app)/        pages inside the app shell (Today, Recipes, Playbook, Stoc
 src/app/bar/          bar mode, outside the shell
 src/components/       shell and shared UI
 src/db/               Drizzle schema and client
+src/core/             plain logic shared with the offline edition (see src/core/README.md)
+docs/shop-file.md     the shop file: backup format both editions read
 src/lib/recipes/      queries (cached), actions (server), mutations, validation, costs
 src/lib/stock/        items, vendors, prices: queries, actions, validation
 src/lib/playbook/     procedures, checklists, runs, shop-local time helpers
 src/lib/inventory/    stock levels, counts, pars, waste
 src/lib/ordering/     order schedule, purchase orders, receiving
 src/lib/sales/        CSV parsing, sales import, POS-to-recipe matching
-src/lib/usage.ts      sales → ingredient usage, variance (tested)
+src/core/usage.ts     sales → ingredient usage, variance (tested)
 src/lib/reports/      sales report and variance report
-src/lib/units.ts      unit conversion (standard + shop-defined units)
-src/lib/costing.ts    pure recipe costing, tested in costing.test.ts
+src/core/units.ts     unit conversion (standard + shop-defined units)
+src/core/costing.ts   pure recipe costing, tested in costing.test.ts
 src/i18n/             language setup, translator, Simplified Chinese dictionary (tested)
 src/lib/data/         datasets, CSV, zip backup
 src/app/print/        print pages (binders, food safety log, order sheet)
-src/lib/features.ts   feature list, modes, and which feature each path needs (tested)
+src/core/features.ts  feature list, modes, and which feature each path needs (tested)
 src/lib/setup/        setup guide progress, starter recipes and checklists, CSV recipe import
 src/lib/brand/        brand kit, design options, menu board layout, queries and actions
 src/components/brand/ logo maker, design artwork (SVG), editors, PNG/SVG export
 src/lib/menus/        menus, seasons (tested), live menu and board queries, actions
 src/lib/timeclock/    shift maths (tested), queries, clock and edit actions
 src/lib/ai/           optional AI helper: prompts (tested), shop snapshot, Claude calls, actions
-src/lib/mascot.ts     mascot options and greeting rules (tested)
-src/lib/appearance.ts colour themes and text size
+src/core/mascot.ts    mascot options and greeting rules (tested)
+src/core/appearance.ts colour themes and text size
 src/lib/auth/         sessions, PIN/password hashing, role permissions, sign-in actions
 src/lib/session.ts    getCurrentUser / requireCapability for pages and actions
 src/proxy.ts          redirects signed-out visitors to /login

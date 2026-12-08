@@ -13,13 +13,13 @@ import {
 } from "@/db/schema";
 import { ITEMS_TAG, RECIPES_TAG, UNITS_TAG, VENDORS_TAG } from "@/lib/tags";
 import { getCurrentUser } from "@/lib/session";
-import { convert, customUnitMap, dimensionOf } from "@/lib/units";
+import { convert, customUnitMap, dimensionOf } from "@/core/units";
 import {
   customUnitFormSchema,
   itemFormSchema,
   vendorFormSchema,
   vendorItemFormSchema,
-} from "./validation";
+} from "@/core/stock/validation";
 
 export type ActionResult<T> =
   | { ok: true; data: T }

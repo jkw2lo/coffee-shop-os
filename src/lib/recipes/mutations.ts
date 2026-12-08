@@ -9,8 +9,8 @@ import {
   recipeVariants,
   recipeVersions,
 } from "@/db/schema";
-import { wouldCreateCycle, type RecipeEdges } from "./graph";
-import type { RecipeInput } from "./validation";
+import { wouldCreateCycle, type RecipeEdges } from "@/core/recipes/graph";
+import type { RecipeInput } from "@/core/recipes/validation";
 
 export class RecipeSaveError extends Error {}
 

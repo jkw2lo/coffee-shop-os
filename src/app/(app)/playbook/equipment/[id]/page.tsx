@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { EquipmentDetailView } from "@/components/equipment/equipment-detail";
 import { getEquipmentDetail } from "@/lib/equipment/queries";
 import { getSopOptions } from "@/lib/playbook/queries";
-import { shopNow } from "@/lib/playbook/time";
+import { shopNow } from "@/core/playbook/time";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
 

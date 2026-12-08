@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/ui";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { getT } from "@/i18n/server";
-import { readAppearance } from "@/lib/appearance";
+import { readAppearance } from "@/core/appearance";
 import { getBrandKit } from "@/lib/brand/queries";
 import { getMascotSettings } from "@/lib/mascot-data";
 import { getCurrentUser } from "@/lib/session";

@@ -1,7 +1,7 @@
 import { Tr } from "@/components/tr";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { barOrder } from "@/lib/recipes/order";
+import { barOrder } from "@/core/recipes/order";
 import { getRecipe, getRecipeList } from "@/lib/recipes/queries";
 import { BarRecipe } from "./bar-recipe";
 

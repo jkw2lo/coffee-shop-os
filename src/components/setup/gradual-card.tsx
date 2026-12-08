@@ -2,7 +2,7 @@ import { Sprout } from "lucide-react";
 import { connection } from "next/server";
 import { getT } from "@/i18n/server";
 import { getFeatures } from "@/lib/feature-settings";
-import { FEATURES, GRADUAL_PATH, MILESTONES } from "@/lib/features";
+import { FEATURES, GRADUAL_PATH, MILESTONES } from "@/core/features";
 import { getGradualSuggestion } from "@/lib/gradual";
 import { GradualButtons } from "./gradual-buttons";
 

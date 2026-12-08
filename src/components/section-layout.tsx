@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { InfoTip } from "@/components/info-tip";
-import type { HelpId } from "@/lib/help";
+import type { HelpId } from "@/core/help";
 import {
   ActiveSectionTabs,
   StaticSectionTabs,

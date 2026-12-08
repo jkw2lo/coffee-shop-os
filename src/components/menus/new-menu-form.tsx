@@ -5,7 +5,7 @@ import { Button, Card, inputClass } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { SEASONS, type Season } from "@/db/schema";
 import { createMenu } from "@/lib/menus/actions";
-import { SEASON_LABELS, seasonDates, type Hemisphere, type WeatherSeason } from "@/lib/menus/seasons";
+import { SEASON_LABELS, seasonDates, type Hemisphere, type WeatherSeason } from "@/core/menus/seasons";
 
 export function NewMenuForm({ today, hemisphere, suggested }: { today: string; hemisphere: Hemisphere; suggested: WeatherSeason }) {
   const t = useT();

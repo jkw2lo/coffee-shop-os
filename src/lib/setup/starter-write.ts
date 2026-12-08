@@ -3,11 +3,11 @@ import { and, eq, isNull } from "drizzle-orm";
 import { checklistItems, checklists, items, recipes, sopSteps, sopVersions, sops } from "@/db/schema";
 import { loadEdges } from "@/lib/recipes/edges";
 import { writeRecipe } from "@/lib/recipes/mutations";
-import type { RecipeInput } from "@/lib/recipes/validation";
-import { parseRecipeCsv, planRecipeImport } from "./recipe-import";
-import { planStarterRecipes, TEMPLATE_ITEMS } from "./recipe-templates";
-import { STARTER_CHECKLISTS } from "./starter-checklists";
-import { STARTER_ITEM_PROCEDURE, STARTER_PROCEDURES } from "./starter-procedures";
+import type { RecipeInput } from "@/core/recipes/validation";
+import { parseRecipeCsv, planRecipeImport } from "@/core/setup/recipe-import";
+import { planStarterRecipes, TEMPLATE_ITEMS } from "@/core/setup/recipe-templates";
+import { STARTER_CHECKLISTS } from "@/core/setup/starter-checklists";
+import { STARTER_ITEM_PROCEDURE, STARTER_PROCEDURES } from "@/core/setup/starter-procedures";
 import type { T } from "@/i18n/translate";
 
 const same: T = (s) => s;

@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { formatCell, toCsv } from "./csv";
+import { formatCell, toCsv } from "@/core/data/csv";
 import { crc32, makeZip } from "./zip";
 
 const opts = { timeZone: "America/New_York", yes: "yes", no: "no" };

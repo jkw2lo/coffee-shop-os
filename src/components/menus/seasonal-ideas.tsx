@@ -1,6 +1,6 @@
 "use client";
 
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/core/money";
 import { Check, Sparkles } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Badge, Button, Card, cn, inputClass } from "@/components/ui";

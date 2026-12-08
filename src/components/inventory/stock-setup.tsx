@@ -13,8 +13,8 @@ import {
   saveStockSettings,
   saveStorageArea,
 } from "@/lib/inventory/actions";
-import type { StockRow, StorageAreaRow } from "@/lib/inventory/types";
-import { formatNumber } from "@/lib/recipes/format";
+import type { StockRow, StorageAreaRow } from "@/core/inventory/types";
+import { formatNumber } from "@/core/recipes/format";
 
 type UnitOption = { key: string; label: string; unit: string; factor: number };
 

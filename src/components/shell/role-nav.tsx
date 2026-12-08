@@ -1,7 +1,7 @@
 import { MonitorPlay } from "lucide-react";
 import Link from "next/link";
 import { getFeatures } from "@/lib/feature-settings";
-import { playbookVisible, stockVisible } from "@/lib/features";
+import { playbookVisible, stockVisible } from "@/core/features";
 import { I18nProvider } from "@/i18n/client";
 import { getLocale, getT } from "@/i18n/server";
 import { getCurrentUser } from "@/lib/session";

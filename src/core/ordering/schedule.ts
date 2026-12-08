@@ -1,5 +1,5 @@
 import type { Weekday } from "@/db/schema";
-import { addDays, toMinutes, weekdayOf, type ShopNow } from "@/lib/playbook/time";
+import { addDays, toMinutes, weekdayOf, type ShopNow } from "@/core/playbook/time";
 
 export type NextOrder = {
   /** Shop-local date of the next order day. */

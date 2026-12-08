@@ -2,7 +2,7 @@ import { and, desc, eq, gte, isNotNull, isNull, lt } from "drizzle-orm";
 import { db } from "@/db";
 import { inventoryCountLines, inventoryCounts, wasteEntries } from "@/db/schema";
 import { loadStockRows, loadStorageAreas, sheetOrder } from "./data";
-import type { CountDetail, CountSummary, WasteRow } from "./types";
+import type { CountDetail, CountSummary, WasteRow } from "@/core/inventory/types";
 
 export async function getCounts(locationId: string, limit = 12): Promise<CountSummary[]> {
   const counts = await db

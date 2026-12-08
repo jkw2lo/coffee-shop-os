@@ -2,12 +2,12 @@ import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { purchaseOrderLines, purchaseOrders, vendorItems, vendors, items } from "@/db/schema";
 import { loadStockRows } from "@/lib/inventory/data";
-import { suggestPacks } from "@/lib/inventory/levels";
-import type { StockRow } from "@/lib/inventory/types";
-import { describePack } from "@/lib/money";
-import type { ShopNow } from "@/lib/playbook/time";
-import { nextDeliveryDay, nextOrderDay } from "./schedule";
-import type { OrderDetail, OrderListRow, ScheduleRow } from "./types";
+import { suggestPacks } from "@/core/inventory/levels";
+import type { StockRow } from "@/core/inventory/types";
+import { describePack } from "@/core/money";
+import type { ShopNow } from "@/core/playbook/time";
+import { nextDeliveryDay, nextOrderDay } from "@/core/ordering/schedule";
+import type { OrderDetail, OrderListRow, ScheduleRow } from "@/core/ordering/types";
 
 function suggestionFor(row: StockRow | undefined, packBaseQty: number) {
   if (!row || !row.tracked) return 0;

@@ -6,7 +6,7 @@ import { ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState, LinkButton } from "@/components/ui";
-import { describeSchedule } from "@/lib/playbook/format";
+import { describeSchedule } from "@/core/playbook/format";
 import { getChecklists, getSopList } from "@/lib/playbook/queries";
 import { PlaybookHowItWorks } from "@/components/playbook/how-it-works";
 import { getCurrentUser } from "@/lib/session";

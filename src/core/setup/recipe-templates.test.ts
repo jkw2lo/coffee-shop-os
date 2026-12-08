@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convert } from "@/lib/units";
+import { convert } from "@/core/units";
 import { planStarterRecipes, RECIPE_TEMPLATES, TEMPLATE_GROUPS, TEMPLATE_ITEMS } from "./recipe-templates";
 
 describe("starter recipe templates", () => {

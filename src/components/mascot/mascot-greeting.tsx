@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { MascotMood, MascotSettings } from "@/lib/mascot";
+import type { MascotMood, MascotSettings } from "@/core/mascot";
 import { Mascot } from "./mascot";
 
 /** The mascot with a speech bubble. Tap it for a bit of chatter. */

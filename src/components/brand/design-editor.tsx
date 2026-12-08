@@ -1,6 +1,6 @@
 "use client";
 
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/core/money";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
 import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
@@ -9,9 +9,9 @@ import { useMemo, useRef, useState, useTransition } from "react";
 import { Button, Card, cn, inputClass } from "@/components/ui";
 import type { DesignKind } from "@/db/schema";
 import { deleteDesign, duplicateDesign, saveDesign } from "@/lib/brand/actions";
-import { DESIGN_INFO, PATTERNS, viewsFor, type AnyDesignData, type DesignData, type MenuRecipe } from "@/lib/brand/designs";
-import type { BrandKit } from "@/lib/brand/kit";
-import type { MascotSettings } from "@/lib/mascot";
+import { DESIGN_INFO, PATTERNS, viewsFor, type AnyDesignData, type DesignData, type MenuRecipe } from "@/core/brand/designs";
+import type { BrandKit } from "@/core/brand/kit";
+import type { MascotSettings } from "@/core/mascot";
 import { ColorPick, Segmented, TextInput, Toggle } from "./controls";
 import { DesignArt } from "./design-art";
 import { downloadPng, downloadSvg, printSvgs, safeFilename } from "./export";

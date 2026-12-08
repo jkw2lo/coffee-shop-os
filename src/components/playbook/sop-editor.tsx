@@ -10,9 +10,9 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, buttonClass, Card, cn, Field, inputClass } from "@/components/ui";
 import { saveSop } from "@/lib/playbook/actions";
-import type { SopDetail } from "@/lib/playbook/types";
+import type { SopDetail } from "@/core/playbook/types";
 import { PhotoField } from "@/components/photo-field";
-import { formatTimer, parseTimerInput, suggestTimer } from "@/lib/playbook/timer";
+import { formatTimer, parseTimerInput, suggestTimer } from "@/core/playbook/timer";
 
 type Step = { id: string; text: string; note: string; showNote: boolean; photo: string | null; timerSeconds: number | null };
 

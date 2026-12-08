@@ -7,8 +7,8 @@ import type { RecipeType } from "@/db/schema";
 import { Button, cn, EmptyState, inputClass } from "@/components/ui";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
-import { RECIPE_TYPE_PLURAL } from "@/lib/recipes/constants";
-import { formatNumber } from "@/lib/recipes/format";
+import { RECIPE_TYPE_PLURAL } from "@/core/recipes/constants";
+import { formatNumber } from "@/core/recipes/format";
 
 export type QuickRecipe = {
   id: string;

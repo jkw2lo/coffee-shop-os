@@ -16,9 +16,9 @@ import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { Badge, Button, Card, cn, inputClass } from "@/components/ui";
 import { completeRun, recordResult, reopenRun } from "@/lib/playbook/actions";
-import { formatReading } from "@/lib/playbook/format";
-import { isOutOfRange } from "@/lib/playbook/time";
-import type { ChecklistItemDef, ResultRow, RunDetail } from "@/lib/playbook/types";
+import { formatReading } from "@/core/playbook/format";
+import { isOutOfRange } from "@/core/playbook/time";
+import type { ChecklistItemDef, ResultRow, RunDetail } from "@/core/playbook/types";
 
 type Patch = { done?: boolean; value?: number | null; text?: string; note?: string };
 

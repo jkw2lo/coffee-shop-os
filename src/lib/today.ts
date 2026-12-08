@@ -3,7 +3,7 @@ import { getFeatures } from "@/lib/feature-settings";
 import { loadStockRows } from "@/lib/inventory/data";
 import { getOrderSchedule } from "@/lib/ordering/queries";
 import { getChecklists, getRunSummaries } from "@/lib/playbook/queries";
-import { checklistStatus, shopNow } from "@/lib/playbook/time";
+import { checklistStatus, shopNow } from "@/core/playbook/time";
 import { getRecipeList } from "@/lib/recipes/queries";
 import type { CurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";

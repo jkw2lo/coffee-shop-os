@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { locations } from "@/db/schema";
 
 import { LOCATIONS_TAG } from "@/lib/tags";
-import { setCurrency } from "@/lib/currency";
+import { setCurrency } from "@/core/currency";
 
 /**
  * The shop's locations. Most shops have one; the location switcher only

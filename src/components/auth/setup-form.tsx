@@ -8,7 +8,7 @@ import { Button, Field, inputClass } from "@/components/ui";
 import { setupOwner } from "@/lib/auth/actions";
 import { TimezoneSelect } from "@/components/timezone-select";
 import { CurrencySelect } from "@/components/currency-select";
-import { currencyForTimezone } from "@/lib/currency";
+import { currencyForTimezone } from "@/core/currency";
 
 export function SetupForm() {
   const t = useT();

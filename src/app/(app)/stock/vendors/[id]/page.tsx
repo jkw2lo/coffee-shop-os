@@ -6,9 +6,9 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { VendorArchiveButton } from "@/components/stock/vendor-archive-button";
 import { Badge, Card, LinkButton, Skeleton } from "@/components/ui";
-import { describePack, formatMoney, packUnitPrice } from "@/lib/money";
+import { describePack, formatMoney, packUnitPrice } from "@/core/money";
 import { getCurrentUser } from "@/lib/session";
-import { formatDays, formatTime } from "@/lib/stock/format";
+import { formatDays, formatTime } from "@/core/stock/format";
 import { getVendor } from "@/lib/stock/queries";
 
 export default function VendorPage({ params }: PageProps<"/stock/vendors/[id]">) {

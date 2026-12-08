@@ -16,12 +16,12 @@ import { getCurrentUser } from "@/lib/session";
 import { getShopTimezone } from "@/lib/shop";
 import { PLAYBOOK_TAG } from "@/lib/tags";
 import { recordRead } from "@/lib/training/receipts";
-import { isOutOfRange, shopNow } from "./time";
+import { isOutOfRange, shopNow } from "@/core/playbook/time";
 import {
   checklistInputSchema,
   resultInputSchema,
   sopInputSchema,
-} from "./validation";
+} from "@/core/playbook/validation";
 
 export type ActionResult<T> =
   | { ok: true; data: T }

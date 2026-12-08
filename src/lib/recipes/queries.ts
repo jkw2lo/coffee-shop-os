@@ -11,13 +11,13 @@ import {
   recipeVersions,
 } from "@/db/schema";
 import { loadEdges } from "./edges";
-import { rollUpAllergens, sortAllergens } from "./graph";
+import { rollUpAllergens, sortAllergens } from "@/core/recipes/graph";
 import type {
   ItemOption,
   RecipeDetail,
   RecipeListEntry,
   RecipeOption,
-} from "./types";
+} from "@/core/recipes/types";
 
 import { ITEMS_TAG, RECIPES_TAG } from "@/lib/tags";
 

@@ -23,12 +23,12 @@ import { useState, useTransition } from "react";
 import { Badge, Card, cn, LinkButton } from "@/components/ui";
 import { duplicateRecipe, setRecipeArchived } from "@/lib/recipes/actions";
 import { MoreMenu } from "@/components/more-menu";
-import { RECIPE_TYPE_LABELS } from "@/lib/recipes/constants";
-import { formatAmount, formatNumber } from "@/lib/recipes/format";
+import { RECIPE_TYPE_LABELS } from "@/core/recipes/constants";
+import { formatAmount, formatNumber } from "@/core/recipes/format";
 import { StepPhoto } from "@/components/step-photo";
-import type { RecipeCost, VariantCost } from "@/lib/costing";
-import { formatMoney, formatPercent } from "@/lib/money";
-import type { RecipeDetail, RecipeDetailComponent } from "@/lib/recipes/types";
+import type { RecipeCost, VariantCost } from "@/core/costing";
+import { formatMoney, formatPercent } from "@/core/money";
+import type { RecipeDetail, RecipeDetailComponent } from "@/core/recipes/types";
 
 const SCALE_PRESETS = [0.5, 1, 2, 3, 4];
 

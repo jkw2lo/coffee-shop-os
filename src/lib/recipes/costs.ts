@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import type { RecipeCost } from "@/lib/costing";
+import type { RecipeCost } from "@/core/costing";
 import { ITEMS_TAG, RECIPES_TAG, UNITS_TAG, VENDORS_TAG } from "@/lib/tags";
 import { computeAllRecipeCosts } from "./cost-data";
 

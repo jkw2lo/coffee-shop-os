@@ -6,11 +6,11 @@ import { WasteLog, type WasteOption } from "@/components/inventory/waste-log";
 import { Skeleton } from "@/components/ui";
 import { loadStockRows } from "@/lib/inventory/data";
 import { getWaste } from "@/lib/inventory/queries";
-import { addDays, shopNow, weekdayOf } from "@/lib/playbook/time";
+import { addDays, shopNow, weekdayOf } from "@/core/playbook/time";
 import { getRecipeOptions } from "@/lib/recipes/queries";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
-import { compatibleUnits } from "@/lib/units";
+import { compatibleUnits } from "@/core/units";
 
 export const metadata: Metadata = { title: "Waste" };
 

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { PrintToolbar } from "@/components/print/print-toolbar";
 import { getLocale, getT } from "@/i18n/server";
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/core/money";
 import { getOrder } from "@/lib/ordering/queries";
-import { formatShopDate } from "@/lib/playbook/time";
-import { formatNumber } from "@/lib/recipes/format";
+import { formatShopDate } from "@/core/playbook/time";
+import { formatNumber } from "@/core/recipes/format";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
 

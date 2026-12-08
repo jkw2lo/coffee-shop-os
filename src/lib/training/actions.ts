@@ -13,7 +13,7 @@ import {
   users,
 } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
-import { stepState, summarize } from "./progress";
+import { stepState, summarize } from "@/core/training/progress";
 
 export type ActionResult<T = null> = { ok: true; data: T } | { ok: false; error: string };
 

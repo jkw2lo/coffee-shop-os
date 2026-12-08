@@ -2,7 +2,7 @@
 
 import { useLocale } from "@/i18n/client";
 import { intlLocale } from "@/i18n/translate";
-import { formatShopDate } from "@/lib/playbook/time";
+import { formatShopDate } from "@/core/playbook/time";
 
 /** A date or time in the reader's language, e.g. "Dec 7" or "12月7日". */
 export function LocalDate({

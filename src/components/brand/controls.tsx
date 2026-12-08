@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { cn, inputClass } from "@/components/ui";
 import { useT } from "@/i18n/client";
-import type { BrandColors, ColorRole } from "@/lib/brand/kit";
+import type { BrandColors, ColorRole } from "@/core/brand/kit";
 
 export function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (

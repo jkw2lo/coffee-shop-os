@@ -1,12 +1,12 @@
 "use client";
 
-import { currencySymbol } from "@/lib/currency";
+import { currencySymbol } from "@/core/currency";
 import { Mascot } from "@/components/mascot/mascot";
 import { useT } from "@/i18n/client";
-import { formatPrice, fromPrice, pickRecipe, wrapText, type DesignData, type MenuRecipe } from "@/lib/brand/designs";
-import { textOn, type BrandKit } from "@/lib/brand/kit";
-import type { MascotSettings } from "@/lib/mascot";
-import { wifiQr } from "@/lib/brand/wifi-qr";
+import { formatPrice, fromPrice, pickRecipe, wrapText, type DesignData, type MenuRecipe } from "@/core/brand/designs";
+import { textOn, type BrandKit } from "@/core/brand/kit";
+import type { MascotSettings } from "@/core/mascot";
+import { wifiQr } from "@/core/brand/wifi-qr";
 import { FONT_BOLD, FONT_FAMILY } from "./fonts";
 import { fitSize, LogoAt } from "./logo";
 

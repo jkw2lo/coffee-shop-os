@@ -1,6 +1,6 @@
 import { Tr } from "@/components/tr";
 import { Badge } from "@/components/ui";
-import type { ChecklistStatus } from "@/lib/playbook/time";
+import type { ChecklistStatus } from "@/core/playbook/time";
 
 const LABEL: Record<ChecklistStatus, string> = {
   done: "Done",

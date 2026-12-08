@@ -2,7 +2,7 @@ import { capabilitiesFor } from "@/lib/auth/permissions";
 import { getSessionUser } from "@/lib/auth/session";
 import { getLocale } from "@/i18n/server";
 import { translator } from "@/i18n/translate";
-import { toCsv } from "@/lib/data/csv";
+import { toCsv } from "@/core/data/csv";
 import { getOrder } from "@/lib/ordering/queries";
 import { getMainLocation } from "@/lib/shop";
 

@@ -6,10 +6,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Badge, EmptyState, LinkButton } from "@/components/ui";
-import { describeDays } from "@/lib/equipment/due";
-import { DUE_TONE, EQUIPMENT_KIND_LABELS } from "@/lib/equipment/labels";
+import { describeDays } from "@/core/equipment/due";
+import { DUE_TONE, EQUIPMENT_KIND_LABELS } from "@/core/equipment/labels";
 import { getEquipmentList } from "@/lib/equipment/queries";
-import { shopNow } from "@/lib/playbook/time";
+import { shopNow } from "@/core/playbook/time";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
 

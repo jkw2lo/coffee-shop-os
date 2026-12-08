@@ -10,9 +10,9 @@ import { Suspense } from "react";
 import { OrderSchedule } from "@/components/ordering/order-schedule";
 import { OrderStatusBadge } from "@/components/ordering/order-status";
 import { Badge, EmptyState, Skeleton } from "@/components/ui";
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/core/money";
 import { getOrders, getOrderSchedule } from "@/lib/ordering/queries";
-import { formatShopDate, shopNow } from "@/lib/playbook/time";
+import { formatShopDate, shopNow } from "@/core/playbook/time";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
 

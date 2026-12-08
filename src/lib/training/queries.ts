@@ -12,7 +12,7 @@ import {
   type TrainingStepKind,
 } from "@/db/schema";
 import { capabilitiesFor } from "@/lib/auth/permissions";
-import { stepState, summarize, type StepState } from "./progress";
+import { stepState, summarize, type StepState } from "@/core/training/progress";
 
 export type StepRow = {
   id: string;

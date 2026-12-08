@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gte, isNull, lt } from "drizzle-orm";
 import { db } from "@/db";
 import { timeEntries, users } from "@/db/schema";
-import type { Shift } from "./hours";
+import type { Shift } from "@/core/timeclock/hours";
 
 export type ShiftRow = Shift & { userName: string; note: string; editedBy: string; editNote: string };
 

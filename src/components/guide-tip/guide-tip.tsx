@@ -1,5 +1,5 @@
 import { getT } from "@/i18n/server";
-import { GUIDE_TIPS, type GuideTipId } from "@/lib/guide-tips";
+import { GUIDE_TIPS, type GuideTipId } from "@/core/guide-tips";
 import { getMascotSettings } from "@/lib/mascot-data";
 import { GuideTipCard } from "./guide-tip-card";
 

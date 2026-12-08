@@ -19,7 +19,7 @@ import type {
   VendorDetail,
   VendorListEntry,
   VendorOption,
-} from "./types";
+} from "@/core/stock/types";
 
 
 const packColumns = {

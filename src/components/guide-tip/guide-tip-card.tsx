@@ -6,8 +6,8 @@ import { Mascot } from "@/components/mascot/mascot";
 import { Button, cn } from "@/components/ui";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
-import { TIP_SEEN_PREFIX, TIPS_OFF_KEY } from "@/lib/guide-tips";
-import type { MascotSettings } from "@/lib/mascot";
+import { TIP_SEEN_PREFIX, TIPS_OFF_KEY } from "@/core/guide-tips";
+import type { MascotSettings } from "@/core/mascot";
 
 /** Brings something on the page into view and makes it glow for a moment. */
 export function highlight(selector: string) {

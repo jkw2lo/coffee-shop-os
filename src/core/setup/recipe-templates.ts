@@ -1,5 +1,5 @@
 import type { ItemCategory, RecipeType } from "@/db/schema";
-import type { WeatherSeason } from "@/lib/menus/seasons";
+import type { WeatherSeason } from "@/core/menus/seasons";
 
 /**
  * A starter library of common café recipes with typical amounts. Shops pick

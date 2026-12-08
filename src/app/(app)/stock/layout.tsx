@@ -1,7 +1,7 @@
 import { getT } from "@/i18n/server";
 import { SectionLayout } from "@/components/section-layout";
 import { getFeatures } from "@/lib/feature-settings";
-import { pathAllowed } from "@/lib/features";
+import { pathAllowed } from "@/core/features";
 
 export default async function StockLayout({ children }: LayoutProps<"/stock">) {
   const t = await getT();

@@ -1,6 +1,6 @@
 "use client";
 
-import { currencySymbol } from "@/lib/currency";
+import { currencySymbol } from "@/core/currency";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
 import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
@@ -32,9 +32,9 @@ import {
   DRINK_SIZE_PRESETS,
   ITEM_CATEGORY_LABELS,
   RECIPE_TYPE_LABELS,
-} from "@/lib/recipes/constants";
-import type { ItemOption, RecipeDetail, RecipeOption } from "@/lib/recipes/types";
-import type { RecipeInput } from "@/lib/recipes/validation";
+} from "@/core/recipes/constants";
+import type { ItemOption, RecipeDetail, RecipeOption } from "@/core/recipes/types";
+import type { RecipeInput } from "@/core/recipes/validation";
 import { PhotoField } from "@/components/photo-field";
 import { SearchPick, type PickOption } from "@/components/search-pick";
 

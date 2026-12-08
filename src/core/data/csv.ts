@@ -1,4 +1,4 @@
-import type { Cell, Column, ColumnType } from "./datasets";
+import type { Cell, Column, ColumnType } from "./types";
 
 /** A cell as plain text for a spreadsheet. Dates use the shop's timezone. */
 export function formatCell(

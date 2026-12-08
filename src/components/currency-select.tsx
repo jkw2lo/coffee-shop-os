@@ -2,7 +2,7 @@
 
 import { inputClass } from "@/components/ui";
 import { useLocale } from "@/i18n/client";
-import { CURRENCIES, currencySymbol } from "@/lib/currency";
+import { CURRENCIES, currencySymbol } from "@/core/currency";
 
 /** "¥ · Chinese Yuan (CNY)", named in the reader's language. */
 export function CurrencySelect({ value, onChange, id }: { value: string; onChange: (c: string) => void; id?: string }) {

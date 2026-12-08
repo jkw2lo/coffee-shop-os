@@ -7,7 +7,7 @@ import { Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Button, Card, cn, inputClass } from "@/components/ui";
 import { deleteCustomUnit, saveCustomUnit } from "@/lib/stock/actions";
-import type { CustomUnitRow } from "@/lib/stock/types";
+import type { CustomUnitRow } from "@/core/stock/types";
 
 const BASE_UNITS = ["ml", "g", "each", "fl oz", "oz"];
 

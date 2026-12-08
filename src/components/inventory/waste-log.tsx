@@ -10,9 +10,9 @@ import { useMemo, useState, useTransition } from "react";
 import { WASTE_REASONS, type WasteReason } from "@/db/schema";
 import { Button, Card, cn, EmptyState, Field, inputClass } from "@/components/ui";
 import { deleteWaste, logWaste } from "@/lib/inventory/actions";
-import type { WasteRow } from "@/lib/inventory/types";
-import { formatMoney } from "@/lib/money";
-import { formatNumber } from "@/lib/recipes/format";
+import type { WasteRow } from "@/core/inventory/types";
+import { formatMoney } from "@/core/money";
+import { formatNumber } from "@/core/recipes/format";
 
 export const REASON_LABELS: Record<WasteReason, string> = {
   expired: "Expired",

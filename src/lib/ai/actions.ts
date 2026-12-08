@@ -7,7 +7,7 @@ import { aiReports } from "@/db/schema";
 import { saveRecipe } from "@/lib/recipes/actions";
 import { getMainLocation } from "@/lib/shop";
 import { getCurrentUser } from "@/lib/session";
-import { nowMs } from "@/lib/timeclock/hours";
+import { nowMs } from "@/core/timeclock/hours";
 import { runPulseCheck, runTrendScan } from "./claude";
 import { EFFORT_LABELS, LASTS_LABELS, readTrendReport } from "./schemas";
 import { getLocale, getT } from "@/i18n/server";

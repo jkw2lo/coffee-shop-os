@@ -12,12 +12,12 @@ import {
   vendors,
   wasteEntries,
 } from "@/db/schema";
-import { describePack } from "@/lib/money";
-import { addDays } from "@/lib/playbook/time";
+import { describePack } from "@/core/money";
+import { addDays } from "@/core/playbook/time";
 import { loadSalesWindow, usageAfter } from "@/lib/sales/usage-data";
 import { costPackOf } from "@/lib/stock/queries";
-import { estimateOnHand, stockStatus, type Movement } from "./levels";
-import type { CostPack, StockRow, StorageAreaRow } from "./types";
+import { estimateOnHand, stockStatus, type Movement } from "@/core/inventory/levels";
+import type { CostPack, StockRow, StorageAreaRow } from "@/core/inventory/types";
 
 /**
  * Every stockable item at a location with its settings and estimated

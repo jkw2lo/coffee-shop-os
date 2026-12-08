@@ -12,7 +12,7 @@ import {
   maintenanceLogs,
   maintenanceTasks,
 } from "@/db/schema";
-import { shopNow } from "@/lib/playbook/time";
+import { shopNow } from "@/core/playbook/time";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
 

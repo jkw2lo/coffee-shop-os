@@ -5,14 +5,14 @@ import { useT } from "@/i18n/client";
 import { AlertTriangle, Check, Download, FileSpreadsheet, Upload } from "lucide-react";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { Badge, Button, Card, LinkButton, cn } from "@/components/ui";
-import { RECIPE_TYPE_LABELS } from "@/lib/recipes/constants";
+import { RECIPE_TYPE_LABELS } from "@/core/recipes/constants";
 import {
   IMPORT_COLUMNS,
   parseRecipeCsv,
   planRecipeImport,
   TEMPLATE_CSV,
   type ImportIssue,
-} from "@/lib/setup/recipe-import";
+} from "@/core/setup/recipe-import";
 import { importRecipeSpreadsheet } from "@/lib/setup/starter-actions";
 
 function downloadTemplate() {

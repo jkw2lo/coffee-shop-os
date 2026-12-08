@@ -1,12 +1,12 @@
 "use client";
 
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/core/money";
 import { useT } from "@/i18n/client";
 import { Tr } from "@/components/tr";
 import { Check } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
 import { Badge, Button, Card, LinkButton, cn } from "@/components/ui";
-import { planStarterRecipes, RECIPE_TEMPLATES, TEMPLATE_GROUPS } from "@/lib/setup/recipe-templates";
+import { planStarterRecipes, RECIPE_TEMPLATES, TEMPLATE_GROUPS } from "@/core/setup/recipe-templates";
 import { addStarterRecipes } from "@/lib/setup/starter-actions";
 
 const byName = new Map(RECIPE_TEMPLATES.map((t) => [t.name, t]));

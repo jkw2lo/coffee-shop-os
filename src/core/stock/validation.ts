@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ITEM_CATEGORIES, WEEKDAYS } from "@/db/schema";
-import { ALLERGENS } from "@/lib/recipes/constants";
+import { ALLERGENS } from "@/core/recipes/constants";
 
 const trimmed = (max: number) => z.string().trim().max(max);
 

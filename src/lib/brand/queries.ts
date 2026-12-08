@@ -3,8 +3,8 @@ import { asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { appSettings, brandDesigns, brandFiles, recipes, recipeVariants, type DesignKind } from "@/db/schema";
 import { getMainLocation } from "@/lib/shop";
-import { defaultDesign, parseDesign, type AnyDesignData, type MenuRecipe } from "./designs";
-import { brandKitSchema, defaultKit, type BrandKit } from "./kit";
+import { defaultDesign, parseDesign, type AnyDesignData, type MenuRecipe } from "@/core/brand/designs";
+import { brandKitSchema, defaultKit, type BrandKit } from "@/core/brand/kit";
 
 export const KIT_KEY = "brand.kit";
 

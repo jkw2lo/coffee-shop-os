@@ -1,6 +1,6 @@
 "use client";
 
-import { currencySymbol } from "@/lib/currency";
+import { currencySymbol } from "@/core/currency";
 import { LocalDate } from "@/components/local-date";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
@@ -24,15 +24,15 @@ import {
   formatMoneyPrecise,
   formatPercent,
   packUnitPrice,
-} from "@/lib/money";
-import { ITEM_CATEGORY_LABELS } from "@/lib/recipes/constants";
+} from "@/core/money";
+import { ITEM_CATEGORY_LABELS } from "@/core/recipes/constants";
 import {
   deleteVendorItem,
   saveVendorItem,
   setItemArchived,
 } from "@/lib/stock/actions";
-import type { CustomUnitRow, ItemDetail, VendorOption } from "@/lib/stock/types";
-import { compatibleUnits, convert, customUnitMap } from "@/lib/units";
+import type { CustomUnitRow, ItemDetail, VendorOption } from "@/core/stock/types";
+import { compatibleUnits, convert, customUnitMap } from "@/core/units";
 
 type Pack = ItemDetail["packs"][number];
 

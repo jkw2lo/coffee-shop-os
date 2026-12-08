@@ -24,7 +24,7 @@ import { LanguagePicker } from "@/components/language-picker";
 import { Button, cn, LinkButton } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { saveFeatures, startGradual } from "@/lib/feature-actions";
-import { FEATURE_IDS, FEATURES, type FeatureId } from "@/lib/features";
+import { FEATURE_IDS, FEATURES, type FeatureId } from "@/core/features";
 
 type Slide = {
   icon: LucideIcon;

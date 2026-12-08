@@ -1,6 +1,6 @@
 "use client";
 
-import { currencySymbol } from "@/lib/currency";
+import { currencySymbol } from "@/core/currency";
 import { InfoTip } from "@/components/info-tip";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
@@ -10,8 +10,8 @@ import { useState, useTransition } from "react";
 import { WEEKDAYS, type Weekday } from "@/db/schema";
 import { Button, buttonClass, Card, cn, Field, inputClass } from "@/components/ui";
 import { saveVendor } from "@/lib/stock/actions";
-import { WEEKDAY_LABELS } from "@/lib/stock/format";
-import type { VendorFields } from "@/lib/stock/types";
+import { WEEKDAY_LABELS } from "@/core/stock/format";
+import type { VendorFields } from "@/core/stock/types";
 
 const EMPTY: VendorFields = {
   name: "",

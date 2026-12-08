@@ -1,6 +1,6 @@
 "use client";
 
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/core/money";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
 import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
@@ -9,7 +9,7 @@ import { useState, useTransition } from "react";
 import { InfoTip } from "@/components/info-tip";
 import { Button, Card, cn, inputClass } from "@/components/ui";
 import { saveBrandKit } from "@/lib/brand/actions";
-import { defaultDesign } from "@/lib/brand/designs";
+import { defaultDesign } from "@/core/brand/designs";
 import {
   COLOR_ROLE_LABELS,
   FONT_IDS,
@@ -23,7 +23,7 @@ import {
   type BrandKit,
   type ColorRole,
   type LogoMade,
-} from "@/lib/brand/kit";
+} from "@/core/brand/kit";
 import { TextInput } from "./controls";
 import { DesignArt } from "./design-art";
 import { FONT_BOLD, FONT_FAMILY } from "./fonts";

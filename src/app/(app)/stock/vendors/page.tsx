@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, EmptyState, LinkButton } from "@/components/ui";
 import { getCurrentUser } from "@/lib/session";
-import { formatDays, formatTime } from "@/lib/stock/format";
+import { formatDays, formatTime } from "@/core/stock/format";
 import { getVendorList } from "@/lib/stock/queries";
 
 export const metadata: Metadata = { title: "Vendors" };

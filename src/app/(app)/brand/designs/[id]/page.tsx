@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui";
 import { getBrandKit, getDesign, getMenuSource } from "@/lib/brand/queries";
 import { getBoardSources } from "@/lib/menus/queries";
 import { getMainLocation } from "@/lib/shop";
-import { nowMs, shopDate } from "@/lib/timeclock/hours";
+import { nowMs, shopDate } from "@/core/timeclock/hours";
 import { connection } from "next/server";
 import { requireCapability } from "@/lib/session";
 

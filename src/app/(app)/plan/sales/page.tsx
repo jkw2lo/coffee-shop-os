@@ -6,7 +6,7 @@ import { DeleteImportButton } from "@/components/sales/delete-import-button";
 import { MappingTable } from "@/components/sales/mapping-table";
 import { SalesImporter } from "@/components/sales/sales-importer";
 import { Badge, Card } from "@/components/ui";
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/core/money";
 import { getImports, getMappings, getRecipeChoices, getSalesSources } from "@/lib/sales/queries";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";

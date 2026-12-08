@@ -7,10 +7,10 @@ import { latestReports } from "@/lib/ai/queries";
 import { readTrendReport } from "@/lib/ai/schemas";
 import { getAiSettings } from "@/lib/ai/settings";
 import { getMascotSettings } from "@/lib/mascot-data";
-import { hemisphereFor, SEASON_LABELS, seasonDates, seasonOf } from "@/lib/menus/seasons";
+import { hemisphereFor, SEASON_LABELS, seasonDates, seasonOf } from "@/core/menus/seasons";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
-import { nowMs, shopDate } from "@/lib/timeclock/hours";
+import { nowMs, shopDate } from "@/core/timeclock/hours";
 import { NudgeDismiss } from "./nudge-dismiss";
 
 const DAY = 86_400_000;

@@ -8,10 +8,10 @@ import {
   wasteEntries,
 } from "@/db/schema";
 import { loadStockRows } from "@/lib/inventory/data";
-import { addDays, shopNow } from "@/lib/playbook/time";
+import { addDays, shopNow } from "@/core/playbook/time";
 import { getAllRecipeCosts } from "@/lib/recipes/costs";
 import { loadSalesWindow } from "@/lib/sales/usage-data";
-import { computeVariance } from "@/lib/usage";
+import { computeVariance } from "@/core/usage";
 
 export type SalesReport = {
   from: string;

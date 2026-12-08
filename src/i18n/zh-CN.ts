@@ -28,7 +28,6 @@ export const zhCN: Record<string, string> = {
   "View": "查看",
   "Backup": "备份",
   "Download everything": "下载全部数据",
-  "A zip with a spreadsheet for every table above, plus all your data as JSON. Passwords, PINs and photos aren't included.": "一个压缩包，包含上面每个表格的电子表格，以及 JSON 格式的全部数据。不含密码、PIN 码和照片。",
   "Download backup": "下载备份",
   "Not found": "未找到",
   "This page or recipe doesn't exist, or it was archived.": "此页面或配方不存在，或已被归档。",
@@ -2602,4 +2601,8 @@ export const zhCN: Record<string, string> = {
   "DoorDash": "DoorDash",
   "Uber Eats": "Uber Eats",
   "Grubhub": "Grubhub",
+  "A zip with a spreadsheet for every table above, your photos, and a shop file that can move the whole shop to another device or to the offline edition. Passwords and PINs aren't included.": "一个压缩包，包含上面每个表格的电子表格、你的照片，以及一个店铺文件，可以把整家店搬到另一台设备或离线版。不包含密码和 PIN 码。",
+  "That isn't a Shop OS shop file.": "这不是 Shop OS 的店铺文件。",
+  "That shop file was made by a newer version of the app. Update the app, then try again.": "这个店铺文件是由更新版本的应用生成的。请先更新应用，再试一次。",
+  "That shop file is damaged or incomplete.": "这个店铺文件已损坏或不完整。",
 };

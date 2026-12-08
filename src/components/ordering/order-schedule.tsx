@@ -3,9 +3,9 @@ import { Tr } from "@/components/tr";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Badge, Card, cn, LinkButton } from "@/components/ui";
-import { formatShopDate } from "@/lib/playbook/time";
-import type { ScheduleRow } from "@/lib/ordering/types";
-import { formatTime } from "@/lib/stock/format";
+import { formatShopDate } from "@/core/playbook/time";
+import type { ScheduleRow } from "@/core/ordering/types";
+import { formatTime } from "@/core/stock/format";
 import { StartOrderButton } from "./start-order-button";
 
 /** Vendors in the order they need ordering, with today's first. */

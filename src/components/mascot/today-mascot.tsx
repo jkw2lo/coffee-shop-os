@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { getT } from "@/i18n/server";
-import { MASCOT_CHATTER, mascotLine } from "@/lib/mascot";
+import { MASCOT_CHATTER, mascotLine } from "@/core/mascot";
 import { getMascotSettings, getShopPulse } from "@/lib/mascot-data";
 import { getCurrentUser } from "@/lib/session";
 import { MascotGreeting } from "./mascot-greeting";

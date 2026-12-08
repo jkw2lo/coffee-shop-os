@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { Badge, Button, cn } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { saveFeatures, startGradual } from "@/lib/feature-actions";
-import { FEATURE_IDS, FEATURES, GRADUAL_PATH, MODE_IDS, MODES, modeOf, type FeatureId } from "@/lib/features";
+import { FEATURE_IDS, FEATURES, GRADUAL_PATH, MODE_IDS, MODES, modeOf, type FeatureId } from "@/core/features";
 
 function Tick({ on }: { on: boolean }) {
   return (

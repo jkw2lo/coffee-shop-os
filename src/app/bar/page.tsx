@@ -1,12 +1,12 @@
 import { Tr } from "@/components/tr";
 import { X } from "lucide-react";
 import Link from "next/link";
-import { barOrder } from "@/lib/recipes/order";
+import { barOrder } from "@/core/recipes/order";
 import { getRecipeList } from "@/lib/recipes/queries";
 import { connection } from "next/server";
 import { getLiveMenuRecipes } from "@/lib/menus/queries";
 import { getMainLocation } from "@/lib/shop";
-import { nowMs, shopDate } from "@/lib/timeclock/hours";
+import { nowMs, shopDate } from "@/core/timeclock/hours";
 import { BarIndex } from "./bar-index";
 
 export default async function BarPage() {

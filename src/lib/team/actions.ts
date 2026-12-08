@@ -1,6 +1,6 @@
 "use server";
 
-import { CURRENCIES, setCurrency } from "@/lib/currency";
+import { CURRENCIES, setCurrency } from "@/core/currency";
 import { DEMO, DEMO_OFF } from "@/lib/demo";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { setSetting } from "@/lib/setup/progress";

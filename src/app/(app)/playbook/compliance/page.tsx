@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { ComplianceManager } from "@/components/equipment/compliance-manager";
 import { getComplianceList } from "@/lib/equipment/queries";
-import { shopNow } from "@/lib/playbook/time";
+import { shopNow } from "@/core/playbook/time";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
 

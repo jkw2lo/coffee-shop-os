@@ -6,7 +6,7 @@ import { getT } from "@/i18n/server";
 import { getCurrentUser } from "@/lib/session";
 import { ITEMS_TAG, PLAYBOOK_TAG, RECIPES_TAG } from "@/lib/tags";
 import { RecipeSaveError } from "@/lib/recipes/mutations";
-import type { ImportIssue } from "./recipe-import";
+import type { ImportIssue } from "@/core/setup/recipe-import";
 import { createStarterChecklists,
   createStarterProcedures, createStarterRecipes, importRecipesFromCsv } from "./starter-write";
 

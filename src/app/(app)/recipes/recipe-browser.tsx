@@ -7,8 +7,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { RecipeType } from "@/db/schema";
 import { Badge, cn, EmptyState, inputClass, LinkButton } from "@/components/ui";
-import { RECIPE_TYPE_PLURAL } from "@/lib/recipes/constants";
-import type { RecipeListEntry } from "@/lib/recipes/types";
+import { RECIPE_TYPE_PLURAL } from "@/core/recipes/constants";
+import type { RecipeListEntry } from "@/core/recipes/types";
 
 type Filter = "all" | RecipeType;
 const FILTERS: Filter[] = ["all", "drink", "food", "batch"];

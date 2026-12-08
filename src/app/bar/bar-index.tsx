@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import type { RecipeType } from "@/db/schema";
 import { cn } from "@/components/ui";
-import { RECIPE_TYPE_PLURAL } from "@/lib/recipes/constants";
-import type { RecipeListEntry } from "@/lib/recipes/types";
+import { RECIPE_TYPE_PLURAL } from "@/core/recipes/constants";
+import type { RecipeListEntry } from "@/core/recipes/types";
 
 const TYPES: RecipeType[] = ["drink", "food", "batch"];
 

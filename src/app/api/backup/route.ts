@@ -4,18 +4,18 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { capabilitiesFor } from "@/lib/auth/permissions";
 import { getSessionUser } from "@/lib/auth/session";
-import { toCsv } from "@/lib/data/csv";
+import { toCsv } from "@/core/data/csv";
 import { DATASETS } from "@/lib/data/datasets";
 import { makeZip } from "@/lib/data/zip";
 import { getMainLocation } from "@/lib/shop";
-
-/** Never leaves the server: sign-in secrets and live sessions. */
-const SKIP_TABLES = new Set(["sessions"]);
-const SECRET_COLUMNS = new Set(["passwordHash", "pinHash", "pinLength", "failedAttempts", "lockedUntil"]);
+import { listUploads, readUpload } from "@/lib/uploads/store";
+import { makeShopFile, SHOP_FILE_EXCLUDED, SHOP_FILE_NAME, SHOP_FILE_PHOTOS, SHOP_FILE_VERSION } from "@/core/shop-file";
+import pkg from "../../../../package.json";
 
 /**
- * Everything the shop has entered, as one zip: a spreadsheet per dataset plus
- * every table as JSON. Owner only. Photos and uploaded files aren't included.
+ * Everything the shop has entered, as one zip: a spreadsheet per dataset, the
+ * shop file (every table, readable by the offline edition too) and photos.
+ * Owner only. Passwords, PINs and sign-in sessions never leave the server.
  */
 export async function GET() {
   const user = await getSessionUser();
@@ -34,18 +34,31 @@ export async function GET() {
     files.push({ name: `spreadsheets/${d.id}.csv`, data: enc.encode(csv) });
   }
 
-  const tables: Record<string, unknown[]> = {};
+  const tables: Record<string, Record<string, unknown>[]> = {};
+  const skipTables: readonly string[] = SHOP_FILE_EXCLUDED.tables;
   for (const value of Object.values(schema)) {
     if (!is(value, SQLiteTable)) continue;
     const name = getTableName(value);
-    if (SKIP_TABLES.has(name)) continue;
-    const rows = (await db.select().from(value)) as Record<string, unknown>[];
-    tables[name] = rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !SECRET_COLUMNS.has(k))));
+    if (skipTables.includes(name)) continue;
+    tables[name] = (await db.select().from(value)) as Record<string, unknown>[];
   }
-  files.push({
-    name: "data.json",
-    data: enc.encode(JSON.stringify({ exportedAt: new Date().toISOString(), shop: shop.name, tables }, null, 2)),
+
+  const photos: string[] = [];
+  for (const name of await listUploads()) {
+    const photo = await readUpload(name);
+    if (!photo) continue;
+    photos.push(name);
+    files.push({ name: SHOP_FILE_PHOTOS + name, data: new Uint8Array(photo.bytes) });
+  }
+
+  const shopFile = makeShopFile({
+    exportedAt: new Date().toISOString(),
+    exportedBy: { edition: "full", appVersion: pkg.version },
+    shop: { name: shop.name, timezone: shop.timezone, currency: shop.currency },
+    tables,
+    photos,
   });
+  files.push({ name: SHOP_FILE_NAME, data: enc.encode(JSON.stringify(shopFile, null, 2)) });
   files.push({
     name: "README.txt",
     data: enc.encode(
@@ -53,10 +66,11 @@ export async function GET() {
         `Shop OS backup for ${shop.name}`,
         "",
         "spreadsheets/  one CSV per dataset, opens in Excel, Numbers or Google Sheets",
-        "data.json      every table as it is stored, for moving to another system",
+        `shop.json      the shop file (format version ${SHOP_FILE_VERSION}): every table, for moving`,
+        "               the shop to another device or to the offline edition",
+        "photos/        recipe, procedure and brand photos",
         "",
         "Passwords, PINs and sign-in sessions are not included.",
-        "Photos and uploaded files are not included.",
       ].join("\n"),
     ),
   });

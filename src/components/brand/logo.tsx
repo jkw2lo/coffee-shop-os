@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import type { BrandKit, LogoIcon } from "@/lib/brand/kit";
+import type { BrandKit, LogoIcon } from "@/core/brand/kit";
 import { FONT_BOLD, FONT_FAMILY } from "./fonts";
 
 /** Simple line icons drawn in a 100×100 box. */

@@ -11,7 +11,7 @@ import { getLocale, getT } from "@/i18n/server";
 import { formatDate } from "@/i18n/translate";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
-import { addDays, formatDuration, LONG_SHIFT_HOURS, nowMs, shopDate, shopTimeToMs, weekGrid, weekStart, workedMinutes } from "@/lib/timeclock/hours";
+import { addDays, formatDuration, LONG_SHIFT_HOURS, nowMs, shopDate, shopTimeToMs, weekGrid, weekStart, workedMinutes } from "@/core/timeclock/hours";
 import { getOpenShift, getOpenShifts, getShiftsBetween, getTeam } from "@/lib/timeclock/queries";
 
 export const metadata: Metadata = { title: "Time clock" };

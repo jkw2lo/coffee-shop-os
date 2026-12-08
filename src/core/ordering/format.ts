@@ -1,7 +1,7 @@
 import { fill, type T } from "@/i18n/translate";
-import { formatMoney } from "@/lib/money";
-import { formatShopDate } from "@/lib/playbook/time";
-import { formatNumber } from "@/lib/recipes/format";
+import { formatMoney } from "@/core/money";
+import { formatShopDate } from "@/core/playbook/time";
+import { formatNumber } from "@/core/recipes/format";
 
 /** Plain-text order a shop can email or read over the phone, in the sender's language. */
 export function buildOrderText(

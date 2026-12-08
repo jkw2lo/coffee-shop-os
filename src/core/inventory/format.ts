@@ -1,4 +1,4 @@
-import { formatNumber } from "@/lib/recipes/format";
+import { formatNumber } from "@/core/recipes/format";
 import type { StockStatus } from "./levels";
 
 /** "3.5 cases" style quantity in the item's count unit. */

@@ -10,9 +10,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { PrintButton } from "@/components/print-button";
 import { Badge, Card, cn, EmptyState, Skeleton } from "@/components/ui";
-import { formatReading } from "@/lib/playbook/format";
+import { formatReading } from "@/core/playbook/format";
 import { getReadings, getRunSummaries } from "@/lib/playbook/queries";
-import { addDays, shopNow } from "@/lib/playbook/time";
+import { addDays, shopNow } from "@/core/playbook/time";
 import { getShopTimezone } from "@/lib/shop";
 
 export const metadata: Metadata = { title: "Logs" };

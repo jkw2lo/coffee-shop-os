@@ -2,7 +2,7 @@
 
 import { Tr } from "@/components/tr";
 import { cn } from "@/components/ui";
-import { ALLERGENS } from "@/lib/recipes/constants";
+import { ALLERGENS } from "@/core/recipes/constants";
 
 export function AllergenPicker({
   value,

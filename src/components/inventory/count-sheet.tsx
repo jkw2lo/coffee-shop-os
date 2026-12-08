@@ -10,9 +10,9 @@ import { useRouter } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
 import { Badge, Button, Card, cn, inputClass } from "@/components/ui";
 import { completeCount, discardCount, recordCount } from "@/lib/inventory/actions";
-import { formatCount } from "@/lib/inventory/format";
-import type { CountDetail, CountLine, StockRow } from "@/lib/inventory/types";
-import { formatNumber } from "@/lib/recipes/format";
+import { formatCount } from "@/core/inventory/format";
+import type { CountDetail, CountLine, StockRow } from "@/core/inventory/types";
+import { formatNumber } from "@/core/recipes/format";
 
 export function CountSheet({
   count,

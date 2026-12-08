@@ -3,7 +3,7 @@ import { EyeOff } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card, LinkButton } from "@/components/ui";
 import { getFeatures } from "@/lib/feature-settings";
-import { FEATURES, featuresForPath, pathAllowed } from "@/lib/features";
+import { FEATURES, featuresForPath, pathAllowed } from "@/core/features";
 import { getT } from "@/i18n/server";
 import { getCurrentUser } from "@/lib/session";
 

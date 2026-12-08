@@ -4,18 +4,18 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { InfoTip } from "@/components/info-tip";
 import { NewMenuForm } from "@/components/menus/new-menu-form";
-import { SEASON_LABELS } from "@/lib/menus/seasons";
+import { SEASON_LABELS } from "@/core/menus/seasons";
 import { SeasonalIdeas } from "@/components/menus/seasonal-ideas";
 import { Badge, Card, LinkButton, PageHeader } from "@/components/ui";
 import { getLocale, getT } from "@/i18n/server";
-import { formatShopDate } from "@/lib/playbook/time";
+import { formatShopDate } from "@/core/playbook/time";
 import { getMenus } from "@/lib/menus/queries";
-import { hemisphereFor, seasonOf } from "@/lib/menus/seasons";
+import { hemisphereFor, seasonOf } from "@/core/menus/seasons";
 import { getRecipeList } from "@/lib/recipes/queries";
-import { seasonalIdeas } from "@/lib/setup/recipe-templates";
+import { seasonalIdeas } from "@/core/setup/recipe-templates";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
-import { nowMs, shopDate } from "@/lib/timeclock/hours";
+import { nowMs, shopDate } from "@/core/timeclock/hours";
 
 export const metadata: Metadata = { title: "Menus" };
 

@@ -7,7 +7,7 @@ import { LocalDate } from "@/components/local-date";
 import { Button, cn } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { clockIn, clockOut, endBreak, startBreak } from "@/lib/timeclock/actions";
-import { formatDuration, shiftStatus, workedMinutes, type Shift } from "@/lib/timeclock/hours";
+import { formatDuration, shiftStatus, workedMinutes, type Shift } from "@/core/timeclock/hours";
 
 /** Clock in, take a break and clock out, with the time worked so far. */
 export function ClockButtons({

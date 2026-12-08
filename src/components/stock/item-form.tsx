@@ -9,9 +9,9 @@ import { useState, useTransition } from "react";
 import { ITEM_CATEGORIES, type ItemCategory } from "@/db/schema";
 import { AllergenPicker } from "@/components/allergen-picker";
 import { Button, cn, Field, inputClass } from "@/components/ui";
-import { COMMON_UNITS, ITEM_CATEGORY_LABELS } from "@/lib/recipes/constants";
+import { COMMON_UNITS, ITEM_CATEGORY_LABELS } from "@/core/recipes/constants";
 import { saveItem } from "@/lib/stock/actions";
-import type { ItemFormInput } from "@/lib/stock/validation";
+import type { ItemFormInput } from "@/core/stock/validation";
 
 export type ItemFormValues = {
   id?: string;

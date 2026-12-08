@@ -52,17 +52,17 @@ import {
 } from "@/db/schema";
 import { loadEdges } from "@/lib/recipes/edges";
 import { writeRecipe } from "@/lib/recipes/mutations";
-import type { RecipeInput } from "@/lib/recipes/validation";
-import { convert, customUnitMap } from "@/lib/units";
-import { addDays, isOutOfRange, shopNow } from "@/lib/playbook/time";
-import { itemUnitCost } from "@/lib/costing";
-import { describePack } from "@/lib/money";
+import type { RecipeInput } from "@/core/recipes/validation";
+import { convert, customUnitMap } from "@/core/units";
+import { addDays, isOutOfRange, shopNow } from "@/core/playbook/time";
+import { itemUnitCost } from "@/core/costing";
+import { describePack } from "@/core/money";
 import { computeAllRecipeCosts } from "@/lib/recipes/cost-data";
 import { hashSecret } from "@/lib/auth/secrets";
 import { loadCostContext } from "@/lib/recipes/cost-data";
-import { posKey } from "@/lib/sales/csv";
-import { addSaleUsage } from "@/lib/usage";
-import { weekdayOf } from "@/lib/playbook/time";
+import { posKey } from "@/core/sales/csv";
+import { addSaleUsage } from "@/core/usage";
+import { weekdayOf } from "@/core/playbook/time";
 
 type SeedItem = [
   name: string,

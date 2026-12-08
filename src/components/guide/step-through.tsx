@@ -8,8 +8,8 @@ import { Mascot } from "@/components/mascot/mascot";
 import { StepPhoto } from "@/components/step-photo";
 import { cn } from "@/components/ui";
 import { useT } from "@/i18n/client";
-import type { MascotSettings } from "@/lib/mascot";
-import { formatTimer, suggestTimer } from "@/lib/playbook/timer";
+import type { MascotSettings } from "@/core/mascot";
+import { formatTimer, suggestTimer } from "@/core/playbook/timer";
 
 type Step = { id: string; text: string; note: string; photo: string | null; timerSeconds: number | null };
 type Guide = { id: string; title: string; summary: string; steps: Step[] };

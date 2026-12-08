@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { Mascot } from "@/components/mascot/mascot";
 import { Button, Card, cn, inputClass } from "@/components/ui";
 import { useT } from "@/i18n/client";
-import { THEME_INFO, THEMES, type Appearance, type ThemeId } from "@/lib/appearance";
+import { THEME_INFO, THEMES, type Appearance, type ThemeId } from "@/core/appearance";
 import { saveAppearance, saveMascot } from "@/lib/appearance-actions";
 import {
   MASCOT_ACCESSORIES,
@@ -16,7 +16,7 @@ import {
   MASCOT_STYLES,
   type MascotMood,
   type MascotSettings,
-} from "@/lib/mascot";
+} from "@/core/mascot";
 
 /** Applies a look straight away, so the page previews it. */
 function applyLook(a: Appearance) {

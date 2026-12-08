@@ -7,7 +7,7 @@ import { Card, PageHeader } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import { allowedDatasets } from "@/lib/data/access";
 import { DATA_GROUPS } from "@/lib/data/datasets";
-import { shopToday } from "@/lib/data/dates";
+import { shopToday } from "@/core/data/dates";
 import { getMainLocation } from "@/lib/shop";
 
 export const metadata: Metadata = { title: "Data & exports" };
@@ -121,7 +121,7 @@ export default async function DataPage() {
             <div className="min-w-0 flex-1">
               <p className="font-medium text-stone-900">{t("Download everything")}</p>
               <p className="text-sm text-stone-500">
-                {t("A zip with a spreadsheet for every table above, plus all your data as JSON. Passwords, PINs and photos aren't included.")}
+                {t("A zip with a spreadsheet for every table above, your photos, and a shop file that can move the whole shop to another device or to the offline edition. Passwords and PINs aren't included.")}
               </p>
             </div>
             <a

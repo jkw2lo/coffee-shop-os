@@ -9,10 +9,10 @@ import { useEffect, useState, useTransition } from "react";
 import { COMPLIANCE_KINDS, type ComplianceKind } from "@/db/schema";
 import { Badge, Button, Card, cn, EmptyState, Field, inputClass } from "@/components/ui";
 import { saveComplianceItem, setComplianceArchived } from "@/lib/equipment/actions";
-import { describeDays } from "@/lib/equipment/due";
-import { COMPLIANCE_KIND_LABELS, EXPIRY_LABEL, EXPIRY_TONE } from "@/lib/equipment/labels";
+import { describeDays } from "@/core/equipment/due";
+import { COMPLIANCE_KIND_LABELS, EXPIRY_LABEL, EXPIRY_TONE } from "@/core/equipment/labels";
 import type { ComplianceRow } from "@/lib/equipment/queries";
-import { formatShopDate } from "@/lib/playbook/time";
+import { formatShopDate } from "@/core/playbook/time";
 
 export function ComplianceManager({ rows, canEdit }: { rows: ComplianceRow[]; canEdit: boolean }) {
   const locale = useLocale();

@@ -1,7 +1,7 @@
 import { getLocale } from "@/i18n/server";
 import { translator } from "@/i18n/translate";
 import { allowedDataset } from "@/lib/data/access";
-import { toCsv } from "@/lib/data/csv";
+import { toCsv } from "@/core/data/csv";
 import { getMainLocation } from "@/lib/shop";
 
 /** One dataset as a CSV file, with headers in the reader's language. */

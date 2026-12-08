@@ -5,7 +5,7 @@ import { cache } from "react";
 import { db } from "@/db";
 import { sessions, users, type Role } from "@/db/schema";
 import { SESSION_COOKIE } from "./cookie";
-import { APPEARANCE_COOKIE, encodeAppearance, readAppearance } from "@/lib/appearance";
+import { APPEARANCE_COOKIE, encodeAppearance, readAppearance } from "@/core/appearance";
 import { LOCALE_COOKIE } from "@/i18n/config";
 
 export { SESSION_COOKIE };

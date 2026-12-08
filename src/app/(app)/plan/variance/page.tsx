@@ -1,13 +1,13 @@
 import { Tr } from "@/components/tr";
-import { currencySymbol } from "@/lib/currency";
+import { currencySymbol } from "@/core/currency";
 import { getLocale, getT } from "@/i18n/server";
-import { formatShopDate } from "@/lib/playbook/time";
+import { formatShopDate } from "@/core/playbook/time";
 import { InfoTip } from "@/components/info-tip";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Card, cn, EmptyState, LinkButton } from "@/components/ui";
-import { formatCount } from "@/lib/inventory/format";
-import { formatMoney } from "@/lib/money";
+import { formatCount } from "@/core/inventory/format";
+import { formatMoney } from "@/core/money";
 import { getCompletedCounts, getVarianceReport } from "@/lib/reports/queries";
 import { getMainLocation } from "@/lib/shop";
 

@@ -6,9 +6,9 @@ import { getFeatures } from "@/lib/feature-settings";
 import { loadStockRows } from "@/lib/inventory/data";
 import { getOrderSchedule } from "@/lib/ordering/queries";
 import { getChecklists, getRunSummaries } from "@/lib/playbook/queries";
-import { checklistStatus, shopNow } from "@/lib/playbook/time";
+import { checklistStatus, shopNow } from "@/core/playbook/time";
 import { getMainLocation } from "@/lib/shop";
-import { MASCOT_KEY, readMascot, type ShopPulse } from "./mascot";
+import { MASCOT_KEY, readMascot, type ShopPulse } from "@/core/mascot";
 
 export async function getMascotSettings() {
   const row = await db.query.appSettings.findFirst({ where: eq(appSettings.key, MASCOT_KEY) });

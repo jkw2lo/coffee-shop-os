@@ -14,7 +14,7 @@ import {
   vendors,
 } from "@/db/schema";
 import { getFeatures } from "@/lib/feature-settings";
-import { MODES, type FeatureId } from "@/lib/features";
+import { MODES, type FeatureId } from "@/core/features";
 import { fill, type T } from "@/i18n/translate";
 
 export type SetupStepId =

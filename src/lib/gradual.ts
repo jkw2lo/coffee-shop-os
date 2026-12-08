@@ -1,7 +1,7 @@
 import { and, count, countDistinct, eq, isNotNull, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { checklistRuns, inventoryCounts, purchaseOrders, recipes, salesImports, sops, users, vendorItems } from "@/db/schema";
-import { nextSuggestion, type FeatureId, type GradualState } from "./features";
+import { nextSuggestion, type FeatureId, type GradualState } from "@/core/features";
 
 const n = async (q: Promise<{ n: number }[]>) => (await q)[0]?.n ?? 0;
 

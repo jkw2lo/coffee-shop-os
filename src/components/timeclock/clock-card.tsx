@@ -1,7 +1,7 @@
 import { getFeatures } from "@/lib/feature-settings";
 import { getCurrentUser } from "@/lib/session";
 import { getOpenShift } from "@/lib/timeclock/queries";
-import { nowMs } from "@/lib/timeclock/hours";
+import { nowMs } from "@/core/timeclock/hours";
 import { connection } from "next/server";
 import { ClockButtons } from "./clock-buttons";
 

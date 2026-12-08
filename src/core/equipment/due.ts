@@ -1,5 +1,5 @@
 import { fill, type T } from "@/i18n/translate";
-import { addDays } from "@/lib/playbook/time";
+import { addDays } from "@/core/playbook/time";
 
 /** Whole days from `from` to `to` ("YYYY-MM-DD"); negative if `to` is earlier. */
 export function daysBetween(from: string, to: string): number {

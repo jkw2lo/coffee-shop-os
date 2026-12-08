@@ -4,7 +4,7 @@ import { Download, Printer } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button, LinkButton } from "@/components/ui";
 import { useT } from "@/i18n/client";
-import type { BrandKit } from "@/lib/brand/kit";
+import type { BrandKit } from "@/core/brand/kit";
 import { downloadPng, downloadSvg, safeFilename } from "./export";
 import { LOGO_VARIANTS, LogoVariantArt, type Variant } from "./logo-variants";
 

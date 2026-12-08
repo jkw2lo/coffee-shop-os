@@ -6,7 +6,7 @@ import { Tr } from "@/components/tr";
 import { Badge, Button, Card, cn, LinkButton } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { addStarterProcedures } from "@/lib/setup/starter-actions";
-import { STARTER_PROCEDURES } from "@/lib/setup/starter-procedures";
+import { STARTER_PROCEDURES } from "@/core/setup/starter-procedures";
 
 /** Pick starter procedures; they're linked to matching checklist items. */
 export function StarterProcedurePicker({ existing }: { existing: string[] }) {

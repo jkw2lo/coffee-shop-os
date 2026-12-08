@@ -10,9 +10,9 @@ import { Suspense } from "react";
 import { ChecklistArchiveButton } from "@/components/playbook/checklist-archive-button";
 import { StartRunButton } from "@/components/playbook/start-run-button";
 import { Badge, Card, LinkButton, Skeleton } from "@/components/ui";
-import { describeSchedule, formatReading } from "@/lib/playbook/format";
+import { describeSchedule, formatReading } from "@/core/playbook/format";
 import { getChecklist, getRunSummaries } from "@/lib/playbook/queries";
-import { addDays, shopNow } from "@/lib/playbook/time";
+import { addDays, shopNow } from "@/core/playbook/time";
 import { getCurrentUser } from "@/lib/session";
 import { getShopTimezone } from "@/lib/shop";
 

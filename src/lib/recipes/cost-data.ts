@@ -16,8 +16,8 @@ import {
   type CostContext,
   type CostRecipe,
   type RecipeCost,
-} from "@/lib/costing";
-import { customUnitMap } from "@/lib/units";
+} from "@/core/costing";
+import { customUnitMap } from "@/core/units";
 
 /**
  * Costs every recipe at once (a shop has tens to hundreds), so sub-recipes

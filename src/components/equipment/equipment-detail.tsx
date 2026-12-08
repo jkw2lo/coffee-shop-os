@@ -1,6 +1,6 @@
 "use client";
 
-import { currencySymbol } from "@/lib/currency";
+import { currencySymbol } from "@/core/currency";
 import { ShopDate } from "@/components/local-date";
 import { useLocale } from "@/i18n/client";
 import { Tr } from "@/components/tr";
@@ -32,11 +32,11 @@ import {
   saveTask,
   setEquipmentArchived,
 } from "@/lib/equipment/actions";
-import { describeDays } from "@/lib/equipment/due";
-import { DUE_TONE, EQUIPMENT_KIND_LABELS } from "@/lib/equipment/labels";
+import { describeDays } from "@/core/equipment/due";
+import { DUE_TONE, EQUIPMENT_KIND_LABELS } from "@/core/equipment/labels";
 import type { EquipmentDetail, TaskRow } from "@/lib/equipment/queries";
-import { formatMoney } from "@/lib/money";
-import { formatShopDate } from "@/lib/playbook/time";
+import { formatMoney } from "@/core/money";
+import { formatShopDate } from "@/core/playbook/time";
 
 type Run = (fn: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) => void;
 

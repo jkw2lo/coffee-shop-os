@@ -6,9 +6,9 @@ import { PrintToolbar } from "@/components/print/print-toolbar";
 import { getLocale, getT } from "@/i18n/server";
 import { formatTime } from "@/i18n/translate";
 import { DATASETS } from "@/lib/data/datasets";
-import { shopToday } from "@/lib/data/dates";
+import { shopToday } from "@/core/data/dates";
 import { getFeatures } from "@/lib/feature-settings";
-import { formatShopDate } from "@/lib/playbook/time";
+import { formatShopDate } from "@/core/playbook/time";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
 

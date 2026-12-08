@@ -1,4 +1,4 @@
-import type { BrandKit } from "@/lib/brand/kit";
+import type { BrandKit } from "@/core/brand/kit";
 import { LogoAt, type LogoTone } from "./logo";
 
 /** The logo's standard versions, used by the logo set and the brand guide. */

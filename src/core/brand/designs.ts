@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/core/money";
 import type { DesignKind } from "@/db/schema";
 
 const short = (max: number) => z.string().trim().max(max);

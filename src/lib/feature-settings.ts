@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { appSettings } from "@/db/schema";
 import { FEATURES_TAG } from "@/lib/tags";
-import { cleanFeatures, FEATURE_IDS, modeOf, toSet, type FeatureId, type FeatureSet, type ModeId } from "./features";
+import { cleanFeatures, FEATURE_IDS, modeOf, toSet, type FeatureId, type FeatureSet, type ModeId } from "@/core/features";
 
 export const FEATURES_KEY = "features";
 

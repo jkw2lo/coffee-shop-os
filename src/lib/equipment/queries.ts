@@ -10,7 +10,7 @@ import {
   type EquipmentKind,
   type MaintenanceLogKind,
 } from "@/db/schema";
-import { expiryStatus, maintenanceDue, type DueStatus, type ExpiryStatus } from "./due";
+import { expiryStatus, maintenanceDue, type DueStatus, type ExpiryStatus } from "@/core/equipment/due";
 
 export type TaskRow = {
   id: string;

@@ -10,7 +10,7 @@ import { getMenu } from "@/lib/menus/queries";
 import { getRecipeList } from "@/lib/recipes/queries";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
-import { nowMs, shopDate } from "@/lib/timeclock/hours";
+import { nowMs, shopDate } from "@/core/timeclock/hours";
 import { connection } from "next/server";
 
 export const metadata: Metadata = { title: "Menu" };

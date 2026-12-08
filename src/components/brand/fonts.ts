@@ -10,7 +10,7 @@ import {
   Poppins,
   Space_Grotesk,
 } from "next/font/google";
-import type { FontId } from "@/lib/brand/kit";
+import type { FontId } from "@/core/brand/kit";
 
 // Self-hosted by Next at build time, so designs look the same everywhere.
 const geist = Geist({ subsets: ["latin"] });

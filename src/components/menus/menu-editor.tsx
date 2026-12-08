@@ -1,6 +1,6 @@
 "use client";
 
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/core/money";
 import { ArrowDown, ArrowUp, Monitor, Plus, Star, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Badge, Button, Card, cn, inputClass } from "@/components/ui";
@@ -9,8 +9,8 @@ import type { Season } from "@/db/schema";
 import { createMenuBoardFor } from "@/lib/brand/actions";
 import { addMenuItems, deleteMenu, moveMenuItem, removeMenuItem, setItemAvailable, updateMenu, updateMenuItem } from "@/lib/menus/actions";
 import type { MenuItemRow } from "@/lib/menus/queries";
-import type { MenuStatus } from "@/lib/menus/seasons";
-import { SEASON_LABELS } from "@/lib/menus/seasons";
+import type { MenuStatus } from "@/core/menus/seasons";
+import { SEASON_LABELS } from "@/core/menus/seasons";
 
 type Menu = {
   id: string;

@@ -7,9 +7,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ITEM_CATEGORIES, type ItemCategory } from "@/db/schema";
 import { Badge, cn, EmptyState, inputClass } from "@/components/ui";
-import { describePack, formatMoney, packUnitPrice } from "@/lib/money";
-import { ITEM_CATEGORY_LABELS } from "@/lib/recipes/constants";
-import type { ItemListEntry } from "@/lib/stock/types";
+import { describePack, formatMoney, packUnitPrice } from "@/core/money";
+import { ITEM_CATEGORY_LABELS } from "@/core/recipes/constants";
+import type { ItemListEntry } from "@/core/stock/types";
 
 type Filter = "all" | ItemCategory | "unpriced";
 

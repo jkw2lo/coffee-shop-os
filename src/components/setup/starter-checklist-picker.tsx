@@ -6,8 +6,8 @@ import { BookOpen, Check, Thermometer } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Badge, Button, Card, LinkButton, cn } from "@/components/ui";
 import { addStarterChecklists } from "@/lib/setup/starter-actions";
-import { STARTER_CHECKLISTS } from "@/lib/setup/starter-checklists";
-import { STARTER_ITEM_PROCEDURE } from "@/lib/setup/starter-procedures";
+import { STARTER_CHECKLISTS } from "@/core/setup/starter-checklists";
+import { STARTER_ITEM_PROCEDURE } from "@/core/setup/starter-procedures";
 
 const time = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);

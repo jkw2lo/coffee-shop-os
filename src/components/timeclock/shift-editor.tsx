@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { Button, Card, cn, inputClass } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { deleteShift, saveShift } from "@/lib/timeclock/actions";
-import { formatDuration, msToShopTime, shopTimeToMs, workedMinutes } from "@/lib/timeclock/hours";
+import { formatDuration, msToShopTime, shopTimeToMs, workedMinutes } from "@/core/timeclock/hours";
 import type { ShiftRow } from "@/lib/timeclock/queries";
 
 type Person = { id: string; name: string };

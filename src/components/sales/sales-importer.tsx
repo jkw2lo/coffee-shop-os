@@ -17,11 +17,11 @@ import {
   mapToColumns,
   matchSource,
   type ColumnMap,
-} from "@/lib/sales/csv";
-import { readSalesFile, SalesFileError } from "@/lib/sales/read-file";
+} from "@/core/sales/csv";
+import { readSalesFile, SalesFileError } from "@/core/sales/read-file";
 import type { SalesSource } from "@/lib/sales/queries";
-import { formatMoney } from "@/lib/money";
-import { formatShopDate } from "@/lib/playbook/time";
+import { formatMoney } from "@/core/money";
+import { formatShopDate } from "@/core/playbook/time";
 
 type Loaded = { filename: string; raw: string[][] };
 

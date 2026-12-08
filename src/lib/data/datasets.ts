@@ -32,16 +32,14 @@ import {
   wasteEntries,
 } from "@/db/schema";
 import type { Capability } from "@/lib/auth/permissions";
-import type { FeatureId, FeatureSet } from "@/lib/features";
+import type { FeatureId, FeatureSet } from "@/core/features";
 import { computeAllRecipeCosts } from "@/lib/recipes/cost-data";
 import { loadEdges } from "@/lib/recipes/edges";
-import { rollUpAllergens, sortAllergens } from "@/lib/recipes/graph";
-import { posKey } from "@/lib/sales/csv";
+import { rollUpAllergens, sortAllergens } from "@/core/recipes/graph";
+import { posKey } from "@/core/sales/csv";
 
-export type Cell = string | number | boolean | null;
-export type Row = Record<string, Cell>;
-export type ColumnType = "text" | "number" | "money" | "percent" | "date" | "datetime" | "bool";
-export type Column = { key: string; label: string; type?: ColumnType };
+import type { Cell, Column, ColumnType, Row } from "@/core/data/types";
+export type { Cell, Column, ColumnType, Row };
 
 export const DATA_GROUPS = ["Recipes", "Stock", "Playbook", "Sales", "Team"] as const;
 export type DataGroup = (typeof DATA_GROUPS)[number];

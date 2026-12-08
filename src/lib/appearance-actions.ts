@@ -6,8 +6,8 @@ import { refresh } from "next/cache";
 import { db } from "@/db";
 import { appSettings, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
-import { APPEARANCE_COOKIE, encodeAppearance, readAppearance } from "./appearance";
-import { MASCOT_KEY, readMascot } from "./mascot";
+import { APPEARANCE_COOKIE, encodeAppearance, readAppearance } from "@/core/appearance";
+import { MASCOT_KEY, readMascot } from "@/core/mascot";
 
 /** Saves this person's colour theme and text size, here and on every device they sign in to. */
 export async function saveAppearance(raw: unknown) {

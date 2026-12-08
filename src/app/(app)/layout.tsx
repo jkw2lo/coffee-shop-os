@@ -3,7 +3,7 @@ import { getLocations } from "@/lib/shop";
 import { DemoBar } from "@/components/demo-bar";
 import { DEMO } from "@/lib/demo";
 import { CurrencySync } from "@/components/currency-sync";
-import { setCurrency } from "@/lib/currency";
+import { setCurrency } from "@/core/currency";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const locations = await getLocations();

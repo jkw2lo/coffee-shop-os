@@ -10,12 +10,12 @@ import { loadEdges } from "./edges";
 import { ITEMS_TAG, RECIPES_TAG } from "@/lib/tags";
 import { getRecipe } from "./queries";
 import { currentVersion, recordRead } from "@/lib/training/receipts";
-import type { ItemOption } from "./types";
+import type { ItemOption } from "@/core/recipes/types";
 import {
   itemInputSchema,
   recipeInputSchema,
   type RecipeInput,
-} from "./validation";
+} from "@/core/recipes/validation";
 
 export type ActionResult<T> =
   | { ok: true; data: T }

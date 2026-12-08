@@ -7,8 +7,8 @@ import { z } from "zod";
 import { db } from "@/db";
 import { appSettings, BRAND_FILE_KINDS, brandDesigns, brandFiles, DESIGN_KINDS, menus, type DesignKind } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
-import { DESIGN_INFO, defaultDesign, designSchemas } from "./designs";
-import { brandKitSchema } from "./kit";
+import { DESIGN_INFO, defaultDesign, designSchemas } from "@/core/brand/designs";
+import { brandKitSchema } from "@/core/brand/kit";
 import { designContext, getBrandKit, KIT_KEY } from "./queries";
 
 type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };

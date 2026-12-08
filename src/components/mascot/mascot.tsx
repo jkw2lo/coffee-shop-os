@@ -1,4 +1,4 @@
-import type { MascotMood, MascotSettings, MascotStyle } from "@/lib/mascot";
+import type { MascotMood, MascotSettings, MascotStyle } from "@/core/mascot";
 
 const INK = "#3b2a20";
 const PINK = "#f4a6b8";

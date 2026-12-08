@@ -1,4 +1,4 @@
-import { formatDays, formatTime } from "@/lib/stock/format";
+import { formatDays, formatTime } from "@/core/stock/format";
 import { fill, type T } from "@/i18n/translate";
 import type { ChecklistDef } from "./types";
 

@@ -8,7 +8,7 @@ import { useState, useTransition } from "react";
 import { Badge, Button, Card, cn, inputClass } from "@/components/ui";
 import { autoMatchUnmapped, saveMapping } from "@/lib/sales/actions";
 import type { MappingRow, RecipeChoice } from "@/lib/sales/queries";
-import { formatMoney } from "@/lib/money";
+import { formatMoney } from "@/core/money";
 
 export function MappingTable({
   rows,

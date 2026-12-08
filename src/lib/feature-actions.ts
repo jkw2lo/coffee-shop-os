@@ -6,7 +6,7 @@ import { db } from "@/db";
 import { appSettings } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { FEATURES_TAG } from "@/lib/tags";
-import { cleanFeatures, FEATURE_IDS, type FeatureId } from "./features";
+import { cleanFeatures, FEATURE_IDS, type FeatureId } from "@/core/features";
 import { FEATURES_KEY, readValue, type FeatureSettingValue } from "./feature-settings";
 
 type Result = { ok: true } | { ok: false; error: string };

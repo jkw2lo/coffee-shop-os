@@ -10,7 +10,7 @@ import { getCurrentUser } from "@/lib/session";
 import { connection } from "next/server";
 import { getLiveMenuRecipes } from "@/lib/menus/queries";
 import { getMainLocation } from "@/lib/shop";
-import { nowMs, shopDate } from "@/lib/timeclock/hours";
+import { nowMs, shopDate } from "@/core/timeclock/hours";
 import { RecipeBrowser } from "./recipe-browser";
 
 export const metadata: Metadata = { title: "Recipes" };

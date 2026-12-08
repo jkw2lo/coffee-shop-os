@@ -10,7 +10,7 @@ import { useState, useTransition } from "react";
 import { EQUIPMENT_KINDS } from "@/db/schema";
 import { Button, buttonClass, Card, cn, Field, inputClass } from "@/components/ui";
 import { saveEquipment } from "@/lib/equipment/actions";
-import { EQUIPMENT_KIND_LABELS } from "@/lib/equipment/labels";
+import { EQUIPMENT_KIND_LABELS } from "@/core/equipment/labels";
 import type { EquipmentFields } from "@/lib/equipment/queries";
 
 const EMPTY: EquipmentFields = {

@@ -11,12 +11,12 @@ import {
   type AnyDesignData,
   type DesignData,
   type MenuRecipe,
-} from "@/lib/brand/designs";
-import { textOn, type BrandKit } from "@/lib/brand/kit";
+} from "@/core/brand/designs";
+import { textOn, type BrandKit } from "@/core/brand/kit";
 import { FONT_BOLD, FONT_FAMILY } from "./fonts";
 import { fitSize, IconArt, LogoAt } from "./logo";
 import { Mascot } from "@/components/mascot/mascot";
-import type { MascotSettings } from "@/lib/mascot";
+import type { MascotSettings } from "@/core/mascot";
 import { LabelArt, SignArt, SocialArt, StickerArt } from "./design-art-extra";
 
 const KRAFT = "#c9a27e";

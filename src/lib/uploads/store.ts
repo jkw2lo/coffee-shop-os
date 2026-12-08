@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /** Uploaded photos live next to the database, outside the public folder. */
@@ -37,5 +37,14 @@ export async function readUpload(name: string): Promise<{ bytes: Buffer; type: s
     return { bytes, type };
   } catch {
     return null;
+  }
+}
+
+/** Every stored photo's file name, for backups. */
+export async function listUploads(): Promise<string[]> {
+  try {
+    return (await readdir(/* turbopackIgnore: true */ UPLOAD_DIR)).filter(isUploadName).sort();
+  } catch {
+    return [];
   }
 }

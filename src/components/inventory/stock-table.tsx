@@ -6,9 +6,9 @@ import { useT } from "@/i18n/client";
 import Link from "next/link";
 import { useState } from "react";
 import { Badge, cn, EmptyState } from "@/components/ui";
-import { formatCount, STATUS_LABEL, STATUS_TONE } from "@/lib/inventory/format";
-import type { StockStatus } from "@/lib/inventory/levels";
-import type { StockRow, StorageAreaRow } from "@/lib/inventory/types";
+import { formatCount, STATUS_LABEL, STATUS_TONE } from "@/core/inventory/format";
+import type { StockStatus } from "@/core/inventory/levels";
+import type { StockRow, StorageAreaRow } from "@/core/inventory/types";
 
 type Filter = "all" | "attention" | StockStatus;
 

@@ -23,8 +23,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button, Card, cn, Field, inputClass } from "@/components/ui";
 import { OrderStatusBadge } from "@/components/ordering/order-status";
-import { formatCount } from "@/lib/inventory/format";
-import { formatMoney } from "@/lib/money";
+import { formatCount } from "@/core/inventory/format";
+import { formatMoney } from "@/core/money";
 import {
   addLine,
   cancelOrder,
@@ -34,10 +34,10 @@ import {
   setLinePacks,
   updateOrderDetails,
 } from "@/lib/ordering/actions";
-import { buildOrderText } from "@/lib/ordering/format";
-import type { OrderDetail, OrderLineRow } from "@/lib/ordering/types";
-import { formatShopDate } from "@/lib/playbook/time";
-import { formatNumber } from "@/lib/recipes/format";
+import { buildOrderText } from "@/core/ordering/format";
+import type { OrderDetail, OrderLineRow } from "@/core/ordering/types";
+import { formatShopDate } from "@/core/playbook/time";
+import { formatNumber } from "@/core/recipes/format";
 
 export function OrderView({
   order,

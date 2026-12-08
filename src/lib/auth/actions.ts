@@ -1,6 +1,6 @@
 "use server";
 
-import { CURRENCIES, currencyForTimezone, setCurrency } from "@/lib/currency";
+import { CURRENCIES, currencyForTimezone, setCurrency } from "@/core/currency";
 import { eq, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { setSetting } from "@/lib/setup/progress";

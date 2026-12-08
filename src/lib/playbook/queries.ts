@@ -19,7 +19,7 @@ import type {
   SopDetail,
   SopListEntry,
   SopOption,
-} from "./types";
+} from "@/core/playbook/types";
 
 // ── Procedures (cached) ───────────────────────────────────────────────────
 
