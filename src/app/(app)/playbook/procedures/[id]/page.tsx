@@ -1,7 +1,7 @@
 import { getT } from "@/i18n/server";
 import { LocalDate } from "@/components/local-date";
 import { Tr } from "@/components/tr";
-import { ChevronRight, History, Pencil } from "lucide-react";
+import { ChevronRight, History, Pencil, Play } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -55,15 +55,22 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "
           <h2 className="text-2xl font-semibold tracking-tight text-stone-900">{sop.title}</h2>
           {sop.summary && <p className="mt-1 max-w-2xl text-stone-600">{sop.summary}</p>}
         </div>
+        <div className="flex flex-wrap gap-2 print:hidden">
+          {!archived && sop.steps.length > 0 && (
+            <LinkButton href={`/guide/${sop.id}`} variant={user.can.editPlaybook ? "secondary" : "primary"}>
+              <Play className="size-4" /> <Tr text={"Step through"} />
+            </LinkButton>
+          )}
         {user.can.editPlaybook && (
-          <div className="flex gap-2 print:hidden">
+          <>
             {!archived && (
               <LinkButton href={`/playbook/procedures/${sop.id}/edit`} variant="primary">
                 <Pencil className="size-4" />{" "}<Tr text={"Edit"} /></LinkButton>
             )}
             <SopArchiveButton id={sop.id} archived={archived} />
-          </div>
+          </>
         )}
+        </div>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-3">

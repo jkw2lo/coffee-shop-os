@@ -78,3 +78,23 @@ body {
 .mascot-hop {
   animation: mascot-hop 0.45s ease-out;
 }
+
+/* Idle life: a gentle bob, a blink every few seconds and drifting steam. */
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes mascot-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes mascot-steam {
+  0%, 100% { transform: translateY(0); opacity: 0.8; }
+  50% { transform: translateY(-3px); opacity: 0.35; }
+}
+.mascot-idle { animation: mascot-bob 3.4s ease-in-out infinite; }
+.mascot-blink { transform-box: fill-box; transform-origin: center; animation: mascot-blink 4.6s infinite; }
+.mascot-steam { animation: mascot-steam 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mascot-idle, .mascot-blink, .mascot-steam, .mascot-hop { animation: none; }
+}

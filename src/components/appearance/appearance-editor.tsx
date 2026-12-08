@@ -12,6 +12,8 @@ import {
   MASCOT_COLORS,
   MASCOT_KINDS,
   MASCOT_LABELS,
+  MASCOT_STYLE_LABELS,
+  MASCOT_STYLES,
   type MascotMood,
   type MascotSettings,
 } from "@/lib/mascot";
@@ -109,7 +111,7 @@ export function MascotDesigner({ initial, canEdit }: { initial: MascotSettings; 
       </p>
       <div className="mb-5 flex flex-wrap items-end gap-3 rounded-xl bg-brand-50 p-4">
         {MOODS.map((mood) => (
-          <Mascot key={mood} settings={m} mood={mood} className="size-20" title={m.name} />
+          <Mascot key={mood} settings={m} mood={mood} className="size-20" title={m.name} animated />
         ))}
       </div>
       {canEdit ? (
@@ -122,6 +124,26 @@ export function MascotDesigner({ initial, canEdit }: { initial: MascotSettings; 
             <span className="mb-1 block font-medium text-stone-700">{t("Name")}</span>
             <input className={inputClass} value={m.name} maxLength={24} onChange={(e) => set({ name: e.target.value })} />
           </label>
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-medium text-stone-700">{t("Drawing style")}</legend>
+            <div className="grid grid-cols-3 gap-2 sm:max-w-md">
+              {MASCOT_STYLES.map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  aria-pressed={m.style === st}
+                  onClick={() => set({ style: st })}
+                  className={cn(
+                    "flex flex-col items-center gap-1 rounded-xl bg-white p-2 text-sm ring-1",
+                    m.style === st ? "ring-2 ring-brand-700" : "ring-stone-200 hover:ring-brand-300",
+                  )}
+                >
+                  <Mascot settings={{ ...m, style: st }} className="size-14" />
+                  <span className="font-medium text-stone-800">{t(MASCOT_STYLE_LABELS[st])}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <fieldset>
             <legend className="mb-1.5 text-sm font-medium text-stone-700">{t("Character")}</legend>
             <div className="flex flex-wrap gap-2">

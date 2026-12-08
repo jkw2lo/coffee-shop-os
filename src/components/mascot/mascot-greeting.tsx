@@ -40,7 +40,7 @@ export function MascotGreeting({
         }}
         className="shrink-0 rounded-2xl focus-visible:outline-2"
       >
-        <Mascot key={hop} settings={settings} mood={mood} title={settings.name} className={`size-12 sm:size-14 ${hop ? "mascot-hop" : ""}`} />
+        <Mascot key={hop} settings={settings} mood={mood} title={settings.name} animated className={`size-12 sm:size-14 ${hop ? "mascot-hop" : ""}`} />
       </button>
     </div>
   );

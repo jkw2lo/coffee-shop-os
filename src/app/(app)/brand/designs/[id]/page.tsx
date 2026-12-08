@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DesignEditor } from "@/components/brand/design-editor";
+import { getMascotSettings } from "@/lib/mascot-data";
 import { Skeleton } from "@/components/ui";
 import { getBrandKit, getDesign, getMenuSource } from "@/lib/brand/queries";
 import { getBoardSources } from "@/lib/menus/queries";
@@ -39,7 +40,7 @@ async function DesignLoader({ params }: Pick<PageProps<"/brand/designs/[id]">, "
   const [{ id }, { kit }] = await Promise.all([params, getBrandKit()]);
   await connection();
   const shop = await getMainLocation();
-  const [design, menu, board] = await Promise.all([getDesign(id, kit), getMenuSource(), getBoardSources(shopDate(nowMs(), shop.timezone))]);
+  const [design, menu, board, mascot] = await Promise.all([getDesign(id, kit), getMenuSource(), getBoardSources(shopDate(nowMs(), shop.timezone)), getMascotSettings()]);
   if (!design) notFound();
   return (
     <DesignEditor
@@ -52,6 +53,7 @@ async function DesignLoader({ params }: Pick<PageProps<"/brand/designs/[id]">, "
       menu={menu}
       boardSources={board.sources}
       boardMenus={board.menus}
+      mascot={mascot.enabled ? mascot : null}
     />
   );
 }

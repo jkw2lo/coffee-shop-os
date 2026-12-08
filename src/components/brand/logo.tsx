@@ -91,7 +91,8 @@ export function fitSize(text: string, width: number, max: number, perChar = 0.62
   return Math.min(max, width / Math.max(1, text.length * perChar));
 }
 
-export type LogoTone = "color" | "reverse";
+/** color: main on paper · reverse: paper on main · ink: one dark colour · white: one light colour. */
+export type LogoTone = "color" | "reverse" | "ink" | "white";
 
 /**
  * The shop's logo: an uploaded image, or one drawn from the kit.
@@ -115,8 +116,8 @@ export function Logo({
   const head = FONT_FAMILY[kit.headingFont];
   const body = FONT_FAMILY[kit.bodyFont];
   const bold = FONT_BOLD[kit.headingFont];
-  const fg = tone === "color" ? colors.primary : colors.paper;
-  const onFg = tone === "color" ? colors.paper : colors.primary;
+  const fg = tone === "color" ? colors.primary : tone === "reverse" ? colors.paper : tone === "ink" ? colors.ink : "#ffffff";
+  const onFg = tone === "color" || tone === "ink" ? colors.paper : tone === "white" ? colors.ink : colors.primary;
 
   if (kit.logo.source === "upload") {
     return (

@@ -1,3 +1,4 @@
+import { getRecipeList } from "@/lib/recipes/queries";
 import { asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { appSettings, brandDesigns, brandFiles, recipes, recipeVariants, type DesignKind } from "@/db/schema";
@@ -72,7 +73,8 @@ export async function getMenuSource(): Promise<MenuRecipe[]> {
   for (const v of variants) {
     sizes.set(v.recipeId, [...(sizes.get(v.recipeId) ?? []), { name: v.name, price: v.price }]);
   }
+  const allergens = new Map((await getRecipeList()).map((r) => [r.id, r.allergens]));
   return rows
     .filter((r) => !inactive.has(r.id))
-    .map((r) => ({ ...r, sizes: sizes.get(r.id) ?? [] }));
+    .map((r) => ({ ...r, sizes: sizes.get(r.id) ?? [], allergens: allergens.get(r.id) ?? [] }));
 }

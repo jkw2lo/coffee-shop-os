@@ -14,6 +14,7 @@ export default async function BrandLayout({ children }: LayoutProps<"/brand">) {
       tabs={[
         { href: "/brand", label: "Studio", exact: true },
         { href: "/brand/kit", label: "Brand kit" },
+        { href: "/brand/guide", label: "Logo & guide" },
         { href: "/brand/files", label: "Files" },
       ]}
     >

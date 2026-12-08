@@ -18,6 +18,7 @@ import { getMainLocation } from "@/lib/shop";
 import { nowMs, shopDate } from "@/lib/timeclock/hours";
 import { connection } from "next/server";
 import { requireCapability } from "@/lib/session";
+import { getMascotSettings } from "@/lib/mascot-data";
 
 export const metadata: Metadata = { title: "Brand studio" };
 
@@ -27,7 +28,8 @@ export default async function BrandStudioPage() {
   const { kit, saved } = await getBrandKit();
   await connection();
   const shop = await getMainLocation();
-  const [designs, menu, board] = await Promise.all([getDesigns(kit), getMenuSource(), getBoardSources(shopDate(nowMs(), shop.timezone))]);
+  const [designs, menu, board, mascotSettings] = await Promise.all([getDesigns(kit), getMenuSource(), getBoardSources(shopDate(nowMs(), shop.timezone)), getMascotSettings()]);
+  const mascot = mascotSettings.enabled ? mascotSettings : null;
   const ctx = designContext(kit, user.name);
 
   return (
@@ -36,7 +38,7 @@ export default async function BrandStudioPage() {
         <div className="mb-6 flex flex-col gap-3 rounded-xl bg-brand-50 p-4 ring-1 ring-brand-200 sm:flex-row sm:items-center">
           <Sparkles className="hidden size-6 shrink-0 text-brand-700 sm:block" />
           <p className="flex-1 text-sm text-stone-700">
-            <span className="font-semibold text-stone-900"><Tr text={"Start with your brand kit."} /></span>{" "}<Tr text={"Upload the logo you have or make one, then pick colours and fonts. Everything below updates to match."} /></p>
+            <span className="font-semibold text-stone-900"><Tr text={"You're using the starter brand kit."} /></span>{" "}<Tr text={"Upload your logo or make one, then pick colours and fonts. Everything below updates to match."} /></p>
           <LinkButton href="/brand/kit" variant="primary" size="sm"><Tr text={"Set up brand kit"} /></LinkButton>
         </div>
       )}
@@ -63,7 +65,7 @@ export default async function BrandStudioPage() {
 
       <h2 className="mb-3 flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Make something"} />{" "}<InfoTip id="brand.designs" />
       </h2>
-      <div className="mb-10 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-10 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {DESIGN_KINDS.map((kind) => (
           <form key={kind} action={createDesign.bind(null, kind)}>
             <button
@@ -77,6 +79,7 @@ export default async function BrandStudioPage() {
                   data={defaultDesign(kind, ctx)}
                   menu={menu}
                   menus={board.sources}
+                  mascot={mascot}
                   className="w-full overflow-hidden rounded-md shadow-sm [&>svg]:block [&>svg]:h-auto [&>svg]:max-h-full [&>svg]:w-full"
                 />
               </span>
@@ -109,6 +112,7 @@ export default async function BrandStudioPage() {
                   data={d.data}
                   menu={menu}
                   menus={board.sources}
+                  mascot={mascot}
                   className="flex h-full w-full items-center justify-center [&>svg]:block [&>svg]:max-h-full [&>svg]:max-w-full [&>svg]:rounded-md [&>svg]:shadow-sm"
                 />
               </span>

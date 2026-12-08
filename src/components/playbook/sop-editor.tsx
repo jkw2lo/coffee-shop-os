@@ -2,7 +2,7 @@
 
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Timer, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -10,8 +10,9 @@ import { Button, buttonClass, Card, cn, Field, inputClass } from "@/components/u
 import { saveSop } from "@/lib/playbook/actions";
 import type { SopDetail } from "@/lib/playbook/types";
 import { PhotoField } from "@/components/photo-field";
+import { formatTimer, parseTimerInput, suggestTimer } from "@/lib/playbook/timer";
 
-type Step = { id: string; text: string; note: string; showNote: boolean; photo: string | null };
+type Step = { id: string; text: string; note: string; showNote: boolean; photo: string | null; timerSeconds: number | null };
 
 const uid = () => crypto.randomUUID();
 
@@ -43,7 +44,7 @@ export function SopEditor({
   const [steps, setSteps] = useState<Step[]>(() =>
     sop?.steps.length
       ? sop.steps.map((s) => ({ ...s, showNote: !!s.note }))
-      : [{ id: uid(), text: "", note: "", showNote: false, photo: null }],
+      : [{ id: uid(), text: "", note: "", showNote: false, photo: null, timerSeconds: null }],
   );
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -65,7 +66,7 @@ export function SopEditor({
         notify,
         steps: steps
           .filter((s) => s.text.trim())
-          .map((s) => ({ id: s.id, text: s.text, note: s.showNote ? s.note : "", photo: s.photo })),
+          .map((s) => ({ id: s.id, text: s.text, note: s.showNote ? s.note : "", photo: s.photo, timerSeconds: s.timerSeconds })),
       });
       if (res.ok) router.push(`/playbook/procedures/${res.data.id}`);
       else setError(res.error);
@@ -146,6 +147,12 @@ export function SopEditor({
                   value={s.photo}
                   onChange={(photo) => updateStep(s.id, { photo })}
                 />
+                <StepTimerField
+                  label={t("Step {n} timer", { n: i + 1 })}
+                  value={s.timerSeconds}
+                  suggested={suggestTimer(s.text)}
+                  onChange={(timerSeconds) => updateStep(s.id, { timerSeconds })}
+                />
                 {s.showNote ? (
                   <input
                     aria-label={t("Step {n} tip or warning", { n: i + 1 })}
@@ -188,7 +195,7 @@ export function SopEditor({
                     setSteps((l) =>
                       l.length > 1
                         ? l.filter((x) => x.id !== s.id)
-                        : [{ id: uid(), text: "", note: "", showNote: false, photo: null }],
+                        : [{ id: uid(), text: "", note: "", showNote: false, photo: null, timerSeconds: null }],
                     )
                   }
                   className="rounded-md p-1.5 text-stone-400 hover:bg-stone-100 hover:text-red-600"
@@ -204,7 +211,7 @@ export function SopEditor({
           size="sm"
           className="mt-3"
           onClick={() =>
-            setSteps((l) => [...l, { id: uid(), text: "", note: "", showNote: false, photo: null }])
+            setSteps((l) => [...l, { id: uid(), text: "", note: "", showNote: false, photo: null, timerSeconds: null }])
           }
         >
           <Plus className="size-4" />{" "}<Tr text={"Add step"} /></Button>
@@ -241,5 +248,82 @@ export function SopEditor({
         </div>
       </div>
     </form>
+  );
+}
+
+/** Optional countdown for a step, with a suggestion when the text mentions a wait. */
+function StepTimerField({
+  label,
+  value,
+  suggested,
+  onChange,
+}: {
+  label: string;
+  value: number | null;
+  suggested: number | null;
+  onChange: (seconds: number | null) => void;
+}) {
+  const t = useT();
+  const [draft, setDraft] = useState(value === null ? "" : formatTimer(value));
+  const [open, setOpen] = useState(value !== null);
+  const [bad, setBad] = useState(false);
+
+  if (!open) {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:text-brand-900"
+        >
+          <Timer className="size-3.5" /> {t("+ Add a timer")}
+        </button>
+        {suggested !== null && (
+          <button
+            type="button"
+            onClick={() => {
+              setDraft(formatTimer(suggested));
+              setOpen(true);
+              onChange(suggested);
+            }}
+            className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-800 ring-1 ring-brand-200 hover:bg-brand-100"
+          >
+            {t("Use a {time} timer", { time: formatTimer(suggested) })}
+          </button>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className="flex items-center gap-2">
+      <Timer className="size-4 shrink-0 text-brand-700" />
+      <input
+        aria-label={label}
+        className={cn(inputClass, "w-28", bad && "ring-red-400")}
+        value={draft}
+        placeholder="5:00"
+        inputMode="numeric"
+        onChange={(e) => {
+          setDraft(e.target.value);
+          const secs = parseTimerInput(e.target.value);
+          setBad(e.target.value.trim() !== "" && (secs === null || secs < 5));
+          if (secs !== null && secs >= 5) onChange(secs);
+        }}
+      />
+      <span className="text-xs text-stone-500">{bad ? t("Use minutes:seconds, e.g. 2:30") : t("minutes:seconds")}</span>
+      <button
+        type="button"
+        aria-label={t("Remove timer")}
+        onClick={() => {
+          setOpen(false);
+          setDraft("");
+          setBad(false);
+          onChange(null);
+        }}
+        className="rounded-md p-1 text-stone-400 hover:bg-stone-100 hover:text-red-600"
+      >
+        <X className="size-4" />
+      </button>
+    </div>
   );
 }

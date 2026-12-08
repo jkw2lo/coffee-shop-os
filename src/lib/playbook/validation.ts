@@ -16,7 +16,7 @@ export const sopInputSchema = z.object({
   changeNote: trimmed(300),
   steps: z
     .array(
-      z.object({ id: z.uuid(), text: trimmed(1000).min(1), note: trimmed(500), photo: z.string().regex(/^[0-9a-f-]{36}\.(jpg|png|webp)$/, "Bad photo").nullable().optional() }),
+      z.object({ id: z.uuid(), text: trimmed(1000).min(1), note: trimmed(500), photo: z.string().regex(/^[0-9a-f-]{36}\.(jpg|png|webp)$/, "Bad photo").nullable().optional(), timerSeconds: z.number().int().min(5, "Timers need at least 5 seconds").max(4 * 3600, "Timers can be up to 4 hours").nullable().optional() }),
     )
     .min(1, "Add at least one step")
     .max(60),

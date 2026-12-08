@@ -81,6 +81,7 @@ export async function saveSop(raw: unknown): Promise<ActionResult<{ id: string }
         text: s.text,
         note: s.note,
         photo: s.photo ?? null,
+        timerSeconds: s.timerSeconds ?? null,
         sortOrder: i,
       })),
     );

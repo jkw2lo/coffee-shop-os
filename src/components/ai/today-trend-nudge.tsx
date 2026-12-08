@@ -50,7 +50,7 @@ export async function TodayTrendNudge() {
   return (
     <div className="mb-6 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-brand-50 to-amber-50 p-3 pr-2 ring-1 ring-brand-100 sm:p-4">
       {mascot.enabled ? (
-        <Mascot settings={mascot} mood="cheer" className="size-12 shrink-0 sm:size-14" title={mascot.name} />
+        <Mascot settings={mascot} mood="cheer" animated className="size-12 shrink-0 sm:size-14" title={mascot.name} />
       ) : (
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700">
           <Sparkles className="size-5" />

@@ -21,5 +21,8 @@ describe("readMascot", () => {
   it("fills gaps with defaults and rejects bad values", () => {
     expect(readMascot({ kind: "dragon", color: "red", name: "  " })).toMatchObject({ kind: "cup", name: "Bean", enabled: true });
     expect(readMascot({ kind: "cat", enabled: false })).toMatchObject({ kind: "cat", enabled: false });
+    expect(readMascot({}).style).toBe("doodle");
+    expect(readMascot({ style: "sticker" }).style).toBe("sticker");
+    expect(readMascot({ style: "oil painting" }).style).toBe("doodle");
   });
 });

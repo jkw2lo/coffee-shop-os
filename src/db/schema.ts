@@ -261,6 +261,8 @@ export const sopSteps = sqliteTable("sop_steps", {
   /** Optional tip or warning shown under the step. */
   note: text("note").notNull().default(""),
   photo: text("photo"),
+  /** Optional countdown for steps that involve waiting, e.g. steeping. */
+  timerSeconds: integer("timer_seconds"),
 });
 
 export const sopVersions = sqliteTable("sop_versions", {
@@ -827,7 +829,7 @@ export const brandFiles = sqliteTable("brand_files", {
   ...timestamps,
 });
 
-export const DESIGN_KINDS = ["cup", "bag", "napkin", "card", "menu", "promo"] as const;
+export const DESIGN_KINDS = ["cup", "bag", "napkin", "card", "menu", "promo", "sticker", "label", "sign", "social"] as const;
 export type DesignKind = (typeof DESIGN_KINDS)[number];
 
 /** A design made in the brand studio. `data` holds the template's options. */

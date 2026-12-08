@@ -501,6 +501,7 @@ export const DATASETS: Dataset[] = [
             step: i + 1,
             text: st.text,
             note: st.note,
+            timer_seconds: st.timerSeconds ?? "",
           })),
       );
     },

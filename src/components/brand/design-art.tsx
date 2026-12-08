@@ -15,6 +15,9 @@ import {
 import { textOn, type BrandKit } from "@/lib/brand/kit";
 import { FONT_BOLD, FONT_FAMILY } from "./fonts";
 import { fitSize, IconArt, LogoAt } from "./logo";
+import { Mascot } from "@/components/mascot/mascot";
+import type { MascotSettings } from "@/lib/mascot";
+import { LabelArt, SignArt, SocialArt, StickerArt } from "./design-art-extra";
 
 const KRAFT = "#c9a27e";
 const KRAFT_DARK = "#a9825e";
@@ -103,12 +106,15 @@ function CupArt({ kit, d, uid }: { kit: BrandKit; d: DesignData<"cup">; uid: str
         <Pattern id={`${uid}-pat`} kind={d.pattern} color={textOn(body) === "#ffffff" ? "#ffffff22" : "#00000018"} scale={1.2} />
       </defs>
       <rect width="1200" height="1500" fill={c.paper} />
-      <ellipse cx="600" cy="1330" rx="300" ry="34" fill="#000" opacity="0.12" />
+      <rect y="1300" width="1200" height="200" fill="#000" opacity="0.04" />
+      <ellipse cx="610" cy="1330" rx="330" ry="34" fill="#000" opacity="0.16" />
+      <path d="M560 190 c-30 -40 30 -60 0 -110 M640 180 c-24 -34 24 -50 0 -92" fill="none" stroke="#000" strokeOpacity="0.07" strokeWidth="14" strokeLinecap="round" />
       <path d={cup} fill={body} />
       <g clipPath={`url(#${uid}-cup)`}>
         {d.pattern !== "none" && <rect width="1200" height="1500" fill={`url(#${uid}-pat)`} />}
         {d.sleeve && <path d="M240 690 L960 690 L935 1000 L265 1000 Z" fill={sleeveColor} />}
         <rect width="1200" height="1500" fill={`url(#${uid}-shade)`} />
+        <path d="M385 340 L445 340 L410 1320 L365 1320 Z" fill="#fff" opacity="0.13" />
       </g>
       {/* Lid */}
       <path d="M262 340 L938 340 Q948 310 924 300 L276 300 Q252 310 262 340 Z" fill="#f4f1ec" />
@@ -132,34 +138,51 @@ function CupArt({ kit, d, uid }: { kit: BrandKit; d: DesignData<"cup">; uid: str
 
 // ── Bag ──────────────────────────────────────────────────────────────────
 
-function BagArt({ kit, d }: { kit: BrandKit; d: DesignData<"bag"> }) {
+function BagArt({ kit, d, uid }: { kit: BrandKit; d: DesignData<"bag">; uid: string }) {
   const f = fontsOf(kit);
   const c = kit.colors;
   const paper = d.paper === "kraft" ? KRAFT : d.paper === "white" ? "#fbfaf7" : c[d.paper];
   const text = textOn(paper) === "#ffffff" ? "#ffffff" : d.paper === "kraft" ? c.ink : c.primary;
   const big = d.logoSize === "large";
   const extras = [d.showWebsite && kit.contact.website, d.showInstagram && kit.contact.instagram].filter(Boolean).join("   ·   ");
+  const handle = d.paper === "kraft" ? KRAFT_DARK : "#00000030";
+  // Front face is a little left of centre so the side gusset shows on the right.
+  const front = "M220 430 L880 430 L880 1390 L220 1390 Z";
   return (
     <svg viewBox="0 0 1200 1500" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id={`${uid}-bag`} x1="0" x2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.10" />
+          <stop offset="0.55" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.10" />
+        </linearGradient>
+      </defs>
       <rect width="1200" height="1500" fill={c.paper} />
-      <ellipse cx="600" cy="1392" rx="390" ry="30" fill="#000" opacity="0.12" />
-      {/* Handle */}
-      <path d="M470 420 C470 230 730 230 730 420" fill="none" stroke={d.paper === "kraft" ? KRAFT_DARK : "#00000030"} strokeWidth="26" strokeLinecap="round" />
-      <path d="M470 420 C470 230 730 230 730 420" fill="none" stroke={paper} strokeWidth="16" strokeLinecap="round" />
-      {/* Bag */}
-      <rect x="240" y="400" width="720" height="990" fill={paper} />
-      <rect x="240" y="400" width="720" height="990" fill="#000" opacity="0.04" />
-      <path d="M240 400 L240 1390 L280 1390 L280 400 Z M920 400 L920 1390 L960 1390 L960 400 Z" fill="#000" opacity="0.07" />
-      <rect x="240" y="400" width="720" height="60" fill="#000" opacity="0.06" />
-      <path d="M240 1300 L960 1300" stroke="#000" strokeOpacity="0.06" strokeWidth="3" />
-      <LogoAt kit={kit} tone={toneOn(paper)} x={600} y={big ? 800 : 760} size={big ? 400 : 230} />
+      <rect y="1360" width="1200" height="140" fill="#000" opacity="0.04" />
+      <ellipse cx="620" cy="1398" rx="440" ry="26" fill="#000" opacity="0.16" />
+      {/* Handles: back one first, then the twisted front one */}
+      <path d="M470 440 C470 240 760 240 760 440" fill="none" stroke={handle} strokeWidth="22" strokeLinecap="round" opacity="0.6" />
+      <path d="M430 450 C430 220 700 220 700 450" fill="none" stroke={handle} strokeWidth="24" strokeLinecap="round" />
+      <path d="M430 450 C430 220 700 220 700 450" fill="none" stroke={paper} strokeWidth="14" strokeLinecap="round" />
+      <path d="M430 450 C430 220 700 220 700 450" fill="none" stroke="#000" strokeOpacity="0.12" strokeWidth="14" strokeDasharray="6 12" />
+      {/* Side gusset with its centre fold */}
+      <path d="M880 430 L990 460 L990 1360 L880 1390 Z" fill={paper} />
+      <path d="M880 430 L990 460 L990 1360 L880 1390 Z" fill="#000" opacity="0.16" />
+      <path d="M935 445 L935 1330 L880 1390 M935 1330 L990 1360" fill="none" stroke="#000" strokeOpacity="0.12" strokeWidth="3" />
+      {/* Front */}
+      <path d={front} fill={paper} />
+      <path d={front} fill={`url(#${uid}-bag)`} />
+      <rect x="220" y="430" width="660" height="70" fill="#fff" opacity="0.07" />
+      <path d="M220 500 L880 500" stroke="#000" strokeOpacity="0.10" strokeWidth="3" />
+      <path d="M220 1310 L880 1310" stroke="#000" strokeOpacity="0.06" strokeWidth="3" />
+      <LogoAt kit={kit} tone={toneOn(paper)} x={550} y={big ? 820 : 780} size={big ? 380 : 220} />
       {d.line && (
-        <text x="600" y={big ? 1080 : 960} textAnchor="middle" fill={text} fontFamily={f.head} fontWeight={f.bold} fontSize={fitSize(d.line, 560, 48, 0.55)}>
+        <text x="550" y={big ? 1090 : 970} textAnchor="middle" fill={text} fontFamily={f.head} fontWeight={f.bold} fontSize={fitSize(d.line, 540, 48, 0.55)}>
           {d.line}
         </text>
       )}
       {extras && (
-        <text x="600" y="1250" textAnchor="middle" fill={text} fontFamily={f.body} fontSize="28" letterSpacing="2" opacity="0.85">
+        <text x="550" y="1255" textAnchor="middle" fill={text} fontFamily={f.body} fontSize={fitSize(extras, 600, 28, 0.55)} letterSpacing="2" opacity="0.85">
           {extras}
         </text>
       )}
@@ -390,7 +413,7 @@ function MenuArt({ kit, d, menu }: { kit: BrandKit; d: DesignData<"menu">; menu:
 
 // ── Promo board ──────────────────────────────────────────────────────────
 
-function PromoArt({ kit, d, uid }: { kit: BrandKit; d: DesignData<"promo">; uid: string }) {
+function PromoArt({ kit, d, uid, mascot }: { kit: BrandKit; d: DesignData<"promo">; uid: string; mascot: MascotSettings | null }) {
   const f = fontsOf(kit);
   const c = kit.colors;
   const square = d.format === "square";
@@ -399,6 +422,11 @@ function PromoArt({ kit, d, uid }: { kit: BrandKit; d: DesignData<"promo">; uid:
   const main = c[d.color];
   const onMain = textOn(main) === "#ffffff" ? "#ffffff" : c.ink;
   const photo = d.photo ? `/api/uploads/${d.photo}` : null;
+  const mascotSize = square ? 220 : 300;
+  const extra =
+    d.mascot && mascot ? (
+      <Mascot settings={mascot} mood="cheer" box={{ x: 40, y: H - mascotSize - 30, width: mascotSize, height: mascotSize }} />
+    ) : null;
 
   const headSize = Math.min(square ? 120 : 150, (W - 160) / Math.max(4, Math.min(d.headline.length, 14) * 0.55));
   const headLines = wrapText(d.headline, Math.max(6, Math.floor((W - 160) / (headSize * 0.52))), 3);
@@ -432,7 +460,8 @@ function PromoArt({ kit, d, uid }: { kit: BrandKit; d: DesignData<"promo">; uid:
         <Lines lines={subLines} x={W / 2} y={(square ? 450 : 640) + headLines.length * headSize * 1.05 + 30} size={square ? 36 : 44} fill={fg} fontFamily={f.body} opacity={0.85} />
         {priceTag(W / 2, square ? 870 : 1400, square ? 90 : 120)}
         <Lines lines={detailLines} x={W / 2} y={H - (square ? 70 : 170)} size={square ? 26 : 32} fill={fg} fontFamily={f.body} opacity={0.75} />
-      </svg>
+        {extra}
+    </svg>
     );
   }
 
@@ -468,7 +497,8 @@ function PromoArt({ kit, d, uid }: { kit: BrandKit; d: DesignData<"promo">; uid:
         <Lines lines={wrapText(d.subhead, square ? 44 : 34, square ? 2 : 3)} x={90} y={splitSubY} size={square ? 28 : 42} anchor="start" fill={c.ink} fontFamily={f.body} opacity={0.85} />
         <Lines lines={wrapText(d.details, square ? 56 : 44, square ? 1 : 3)} x={90} y={H - (square ? 50 : 120)} size={square ? 22 : 30} anchor="start" fill={c.ink} fontFamily={f.body} opacity={0.7} />
         <LogoAt kit={kit} tone="color" x={W - 150} y={H - (square ? 100 : 170)} size={square ? 130 : 180} />
-      </svg>
+        {extra}
+    </svg>
     );
   }
 
@@ -502,6 +532,7 @@ function PromoArt({ kit, d, uid }: { kit: BrandKit; d: DesignData<"promo">; uid:
       )}
       <Lines lines={detailLines} x={W / 2} y={H - (square ? 90 : 200)} size={square ? 26 : 32} fill={onMain} fontFamily={f.body} opacity={0.8} />
       {photo && <LogoAt kit={kit} tone={toneOn(main)} x={W - 130} y={H - 130} size={150} />}
+      {extra}
     </svg>
   );
 }
@@ -514,6 +545,7 @@ export function DesignArt({
   view,
   menu = [],
   menus,
+  mascot = null,
   className,
 }: {
   kind: DesignKind;
@@ -524,6 +556,8 @@ export function DesignArt({
   menu?: MenuRecipe[];
   /** Board rows per source ("live" or a menu id), from the Menus page. */
   menus?: Record<string, MenuRecipe[]>;
+  /** The shop mascot, for designs that can show it. */
+  mascot?: MascotSettings | null;
   className?: string;
 }) {
   const uid = useId().replace(/:/g, "");
@@ -534,7 +568,7 @@ export function DesignArt({
       art = <CupArt kit={kit} d={data as DesignData<"cup">} uid={uid} />;
       break;
     case "bag":
-      art = <BagArt kit={kit} d={data as DesignData<"bag">} />;
+      art = <BagArt kit={kit} d={data as DesignData<"bag">} uid={uid} />;
       break;
     case "napkin":
       art = <NapkinArt kit={kit} d={data as DesignData<"napkin">} uid={uid} />;
@@ -549,7 +583,22 @@ export function DesignArt({
       }
       break;
     case "promo":
-      art = <PromoArt kit={kit} d={data as DesignData<"promo">} uid={uid} />;
+      art = <PromoArt kit={kit} d={data as DesignData<"promo">} uid={uid} mascot={mascot} />;
+      break;
+    case "sticker":
+      art = <StickerArt kit={kit} d={data as DesignData<"sticker">} mascot={mascot} uid={uid} />;
+      break;
+    case "label":
+      art = <LabelArt kit={kit} d={data as DesignData<"label">} menu={menu} />;
+      break;
+    case "sign":
+      {
+        const d = data as DesignData<"sign">;
+        art = <SignArt kit={kit} d={d} mascot={mascot} rows={d.type === "specials" ? (menus?.[d.source || "live"] ?? []) : []} />;
+      }
+      break;
+    case "social":
+      art = <SocialArt kit={kit} d={data as DesignData<"social">} menu={menu} mascot={mascot} uid={uid} />;
       break;
   }
   return <div className={className}>{art}</div>;

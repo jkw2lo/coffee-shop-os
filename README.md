@@ -70,6 +70,11 @@ key are turned off. Run `npm run db:reset` in its terminal to start the sample s
   the next count, favourite waste entries, big touch targets. It installs to the home screen.
 - **Recipes and menus connected**: what staff call a drink and what the board calls it
   can differ. Seasonal menus switch on and off by date, and the menu board follows.
+- **Step-through procedures**: a full-screen guide, one step per slide. Tap to tick a
+  step off and move on, with built-in timers that keep running while you work.
+- **A whole brand from one kit**: logo versions, a printable brand guide, and cups, bags,
+  stickers, shelf and allergen labels, signs, menu boards and Instagram posts that all
+  update when you change a colour or a price.
 - **Roles that match a real shop**: owner, manager, shift lead, staff and bookkeeper each
   see what they need, enforced on every page and action.
 - **Optional AI on top, never instead**: with an Anthropic API key, Claude finds trending
@@ -128,8 +133,16 @@ key are turned off. Run `npm run db:reset` in its terminal to start the sample s
   one from five styles and coffee icons, five colours with palettes, heading and body
   fonts, contact details, brand voice), a files library for logos, photos and artwork,
   and designs for cups, takeaway bags, napkins, business cards (front and back), menu
-  boards (drinks and prices pulled from recipes) and promo posters or square posts. Every
-  design downloads as PNG or SVG with fonts embedded, or prints.
+  boards (drinks and prices pulled from recipes), promo posters or square posts, stickers
+  (circle, rounded or arch, with the logo, mascot or a message), labels (shelf tags,
+  grab-and-go labels with made and use-by lines, allergen cards, all filled in from
+  recipes), in-store signs (table tent, Wi-Fi card with a scan-to-join QR code, A-frame
+  chalkboard, a specials board that follows the live menu) and Instagram posts and
+  stories. Every design downloads as PNG or SVG with fonts embedded, or prints.
+- **Logo & guide** (`/brand/guide`) — the logo in full colour, reversed, one colour dark
+  and light, as a round social avatar and as an app icon, each as PNG or SVG; and a
+  one-page brand guide (`/print/brand-guide`) with logos, colour codes, fonts, voice,
+  contact details and the mascot, to print or save as PDF.
 - **Recipes** — drinks, food and batch recipes with:
   - sizes (12 oz hot, 16 oz iced…) with amounts per size
   - sub-recipes (syrups, cold brew, espresso) nested to any depth, with loop protection
@@ -152,8 +165,10 @@ key are turned off. Run `npm run db:reset` in its terminal to start the sample s
   It's a record to check payroll against, not a payroll system.
 - **Appearance** (`/appearance`) — each person picks a colour theme (Espresso, Matcha,
   Berry, Ocean, Citrus, Slate or the brand colour) and larger text. Owners and managers
-  design the shop mascot (cup, bean, cat or muffin, a colour and an accessory), which
-  greets people on Today and reacts to how the shift is going.
+  design the shop mascot (cup, bean, cat or muffin, a colour and an accessory) in one of
+  three drawing styles (hand-drawn, sticker or soft flat). It greets people on Today,
+  reacts to how the shift is going, blinks and bobs, and can appear on stickers, signs
+  and posts.
 - **AI helper** (`/assistant`, optional) — with an Anthropic API key (Settings → AI
   helper, or `ANTHROPIC_API_KEY` on the server), a trend radar searches the web for
   seasonal and viral drinks and matches them to what the shop stocks, with "add as draft
@@ -173,7 +188,11 @@ key are turned off. Run `npm run db:reset` in its terminal to start the sample s
   Entries save as they're made (several devices can share one run) and record who did
   them; sign-off locks the run, and a manager can reopen it.
 - **Procedures** — step-by-step SOPs with tips and warnings, version history, and links
-  from checklist items ("How to").
+  from checklist items ("How to"). Steps can carry a timer (suggested automatically when
+  the text mentions a wait, like "steep 15 minutes").
+- **Step through** (`/guide/[id]`) — full-screen, one step at a time: tap anywhere to tick
+  a step off and go on, swipe or use the arrow keys, run timers that chime when done and
+  keep going between steps, and keep the screen awake.
 - **Equipment** — each machine with make, model, serial, warranty, manual and who
   services it; repeating maintenance tasks with due dates ("Done" logs it), repairs with
   cost, and "Report a problem" for anyone on shift, which managers resolve.

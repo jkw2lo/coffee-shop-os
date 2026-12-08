@@ -6,6 +6,16 @@ export type MascotKind = (typeof MASCOT_KINDS)[number];
 export const MASCOT_ACCESSORIES = ["none", "beanie", "bow", "chef", "glasses", "headphones", "scarf"] as const;
 export type MascotAccessory = (typeof MASCOT_ACCESSORIES)[number];
 
+/** How the mascot is drawn. Hand-drawn is the default. */
+export const MASCOT_STYLES = ["doodle", "sticker", "flat"] as const;
+export type MascotStyle = (typeof MASCOT_STYLES)[number];
+
+export const MASCOT_STYLE_LABELS: Record<MascotStyle, string> = {
+  doodle: "Hand-drawn",
+  sticker: "Sticker",
+  flat: "Soft flat",
+};
+
 export const MASCOT_COLORS = ["#c8946a", "#f2d0a4", "#9bc59d", "#f4a6b8", "#9ec5e8", "#f6c453", "#b9a2e3", "#e8e2d6"] as const;
 
 export type MascotMood = "happy" | "cheer" | "sleepy" | "worried";
@@ -16,6 +26,7 @@ export type MascotSettings = {
   kind: MascotKind;
   color: string;
   accessory: MascotAccessory;
+  style: MascotStyle;
 };
 
 export const MASCOT_KEY = "mascot";
@@ -25,6 +36,7 @@ export const DEFAULT_MASCOT: MascotSettings = {
   kind: "cup",
   color: MASCOT_COLORS[0],
   accessory: "beanie",
+  style: "doodle",
 };
 
 export const MASCOT_LABELS: Record<MascotKind | MascotAccessory, string> = {
@@ -51,6 +63,7 @@ export function readMascot(raw: unknown): MascotSettings {
     accessory: MASCOT_ACCESSORIES.includes(v.accessory as MascotAccessory)
       ? (v.accessory as MascotAccessory)
       : DEFAULT_MASCOT.accessory,
+    style: MASCOT_STYLES.includes(v.style as MascotStyle) ? (v.style as MascotStyle) : DEFAULT_MASCOT.style,
   };
 }
 

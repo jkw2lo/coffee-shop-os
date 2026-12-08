@@ -62,6 +62,47 @@ export const designSchemas = {
     price: short(20),
     details: short(160),
     photo: uploadName,
+    mascot: z.boolean(),
+  }),
+  sticker: z.object({
+    shape: z.enum(["circle", "rounded", "arch"]),
+    content: z.enum(["logo", "mascot", "text"]),
+    color: colorRole,
+    text: short(30),
+    /** Words around the edge of a round sticker. */
+    ring: short(40),
+  }),
+  label: z.object({
+    type: z.enum(["shelf", "grab", "allergen"]),
+    /** Empty uses the first recipe with a price. */
+    recipeId: short(40),
+    showPrice: z.boolean(),
+    dateLine: z.boolean(),
+    color: colorRole,
+  }),
+  sign: z.object({
+    type: z.enum(["tent", "wifi", "aframe", "specials"]),
+    theme: z.enum(["chalk", "paper", "brand"]),
+    title: short(60),
+    body: z.string().trim().max(400),
+    network: short(60),
+    password: short(60),
+    /** Specials board: "live" (menus on today) or a menu id. */
+    source: short(40),
+    mascot: z.boolean(),
+  }),
+  social: z.object({
+    format: z.enum(["post", "story"]),
+    recipeId: short(40),
+    eyebrow: short(40),
+    /** Empty uses the recipe's name. */
+    headline: short(60),
+    subhead: short(140),
+    /** Empty uses the recipe's price. */
+    price: short(20),
+    color: colorRole,
+    mascot: z.boolean(),
+    photo: uploadName,
   }),
 } satisfies Record<DesignKind, z.ZodType>;
 
@@ -118,6 +159,34 @@ export const DESIGN_INFO: Record<
     views: [{ id: "art", label: "Poster", width: 1200, height: 1800 }],
     printNote: "The poster is 2:3, so it prints at 24 × 36 in or 12 × 18 in. The square version fits Instagram.",
   },
+  sticker: {
+    label: "Sticker",
+    plural: "Stickers",
+    blurb: "Cup stickers and bag seals with your logo, mascot or a short message.",
+    views: [{ id: "art", label: "Sticker", width: 1200, height: 1200 }],
+    printNote: "The PNG has a transparent background. Sticker printers cut around the shape; 2 or 3 in works for cups and bags.",
+  },
+  label: {
+    label: "Label",
+    plural: "Labels",
+    blurb: "Shelf tags, grab-and-go labels and allergen cards, filled in from your recipes.",
+    views: [{ id: "label", label: "Shelf tag", width: 900, height: 450 }],
+    printNote: "Shelf tags are 3 × 1.5 in, grab-and-go labels 2.5 in square and allergen cards 4 × 6 in, all at 300 dpi.",
+  },
+  sign: {
+    label: "In-store sign",
+    plural: "Signs",
+    blurb: "Table tents, a Wi-Fi card, an A-frame chalkboard and a specials board.",
+    views: [{ id: "sign", label: "Sign", width: 1200, height: 1800 }],
+    printNote: "Table tents and specials print at 4 × 6 in, the Wi-Fi card at 4 × 3 in and the A-frame at 24 × 36 in.",
+  },
+  social: {
+    label: "Social post",
+    plural: "Social posts",
+    blurb: "An Instagram post or story for a drink, with name and price from the recipe.",
+    views: [{ id: "post", label: "Post", width: 1080, height: 1080 }],
+    printNote: "Posts are 1080 × 1080 and stories 1080 × 1920, the sizes Instagram expects.",
+  },
 };
 
 /** The views (and pixel sizes) of a design, given its options. */
@@ -128,6 +197,24 @@ export function viewsFor(kind: DesignKind, data: AnyDesignData) {
   }
   if (kind === "promo" && (data as DesignData<"promo">).format === "square") {
     return [{ id: "art", label: "Square", width: 1080, height: 1080 }];
+  }
+  if (kind === "sticker" && (data as DesignData<"sticker">).shape === "arch") {
+    return [{ id: "art", label: "Sticker", width: 1000, height: 1200 }];
+  }
+  if (kind === "label") {
+    const type = (data as DesignData<"label">).type;
+    if (type === "grab") return [{ id: "label", label: "Grab-and-go label", width: 750, height: 750 }];
+    if (type === "allergen") return [{ id: "label", label: "Allergen card", width: 1200, height: 1800 }];
+    return [{ id: "label", label: "Shelf tag", width: 900, height: 450 }];
+  }
+  if (kind === "sign") {
+    const type = (data as DesignData<"sign">).type;
+    if (type === "wifi") return [{ id: "sign", label: "Wi-Fi card", width: 1200, height: 900 }];
+    if (type === "aframe") return [{ id: "sign", label: "A-frame", width: 1600, height: 2400 }];
+    return [{ id: "sign", label: type === "specials" ? "Specials board" : "Table tent", width: 1200, height: 1800 }];
+  }
+  if (kind === "social" && (data as DesignData<"social">).format === "story") {
+    return [{ id: "post", label: "Story", width: 1080, height: 1920 }];
   }
   return views;
 }
@@ -174,7 +261,25 @@ export function defaultDesign(kind: DesignKind, ctx: { tagline: string; website:
         price: "$5.75",
         details: "Hot or iced. Available while it lasts.",
         photo: null,
+        mascot: false,
       };
+    case "sticker":
+      return { shape: "circle", content: "logo", color: "primary", text: "Thank you!", ring: ctx.tagline || "Freshly made, every day" };
+    case "label":
+      return { type: "shelf", recipeId: "", showPrice: true, dateLine: true, color: "primary" };
+    case "sign":
+      return {
+        type: "tent",
+        theme: "paper",
+        title: "Ask about our seasonal drinks",
+        body: "Pumpkin spice latte\nMaple oat latte\nPeppermint mocha",
+        network: "",
+        password: "",
+        source: "live",
+        mascot: true,
+      };
+    case "social":
+      return { format: "post", recipeId: "", eyebrow: "New on the menu", headline: "", subhead: "", price: "", color: "primary", mascot: true, photo: null };
   }
 }
 
@@ -192,7 +297,19 @@ export type MenuRecipe = {
   category: string;
   description: string;
   sizes: { name: string; price: number | null }[];
+  allergens?: string[];
 };
+
+/** The recipe a label or post is about: the chosen one, else the first with a price. */
+export function pickRecipe(menu: MenuRecipe[], id: string) {
+  return menu.find((r) => r.id === id) ?? menu.find((r) => r.sizes.some((s) => s.price !== null)) ?? menu[0] ?? null;
+}
+
+/** The lowest price of a recipe, e.g. 4.75, or null. */
+export function fromPrice(r: MenuRecipe | null) {
+  const prices = (r?.sizes ?? []).map((s) => s.price).filter((p): p is number => p !== null);
+  return prices.length ? Math.min(...prices) : null;
+}
 
 export type MenuSection = {
   title: string;

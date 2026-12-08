@@ -9,6 +9,7 @@ import type { DesignKind } from "@/db/schema";
 import { deleteDesign, duplicateDesign, saveDesign } from "@/lib/brand/actions";
 import { DESIGN_INFO, PATTERNS, viewsFor, type AnyDesignData, type DesignData, type MenuRecipe } from "@/lib/brand/designs";
 import type { BrandKit } from "@/lib/brand/kit";
+import type { MascotSettings } from "@/lib/mascot";
 import { ColorPick, Segmented, TextInput, Toggle } from "./controls";
 import { DesignArt } from "./design-art";
 import { downloadPng, downloadSvg, printSvgs, safeFilename } from "./export";
@@ -25,9 +26,10 @@ type Props = {
   menu: MenuRecipe[];
   boardSources: Record<string, MenuRecipe[]>;
   boardMenus: { id: string; name: string }[];
+  mascot: MascotSettings | null;
 };
 
-export function DesignEditor({ id, kind, initialName, initialData, kit, menu, boardSources, boardMenus }: Props) {
+export function DesignEditor({ id, kind, initialName, initialData, kit, menu, boardSources, boardMenus, mascot }: Props) {
   const t = useT();
   const [name, setName] = useState(initialName);
   const [data, setData] = useState<AnyDesignData>(initialData);
@@ -142,6 +144,7 @@ export function DesignEditor({ id, kind, initialName, initialData, kit, menu, bo
                 view={v.id}
                 menu={menu}
                 menus={boardSources}
+                mascot={mascot}
                 className={cn(
                   "w-full overflow-hidden rounded-md shadow-md [&>svg]:block [&>svg]:h-auto [&>svg]:w-full",
                   v.height > v.width * 1.2 ? "max-w-md" : v.height > v.width ? "max-w-lg" : "max-w-3xl",
@@ -169,7 +172,7 @@ export function DesignEditor({ id, kind, initialName, initialData, kit, menu, bo
 
       <Card className="space-y-5 p-5 lg:sticky lg:top-6 lg:self-start">
         <h2 className="font-semibold text-stone-900"><Tr text={"{label} options"} vars={{ label: t(info.label) }} /></h2>
-        <Options kind={kind} data={data} set={set} kit={kit} menu={menu} boardSources={boardSources} boardMenus={boardMenus} />
+        <Options kind={kind} data={data} set={set} kit={kit} menu={menu} boardSources={boardSources} boardMenus={boardMenus} hasMascot={!!mascot} />
       </Card>
     </div>
   );
@@ -183,6 +186,7 @@ function Options({
   menu,
   boardSources,
   boardMenus,
+  hasMascot,
 }: {
   kind: DesignKind;
   data: AnyDesignData;
@@ -191,6 +195,7 @@ function Options({
   menu: MenuRecipe[];
   boardSources: Record<string, MenuRecipe[]>;
   boardMenus: { id: string; name: string }[];
+  hasMascot: boolean;
 }) {
   const t = useT();
   const colors = kit.colors;
@@ -250,6 +255,14 @@ function Options({
       return <MenuOptions d={data as DesignData<"menu">} set={set} menu={menu} boardSources={boardSources} boardMenus={boardMenus} />;
     case "promo":
       return <PromoOptions d={data as DesignData<"promo">} set={set} kit={kit} />;
+    case "sticker":
+      return <StickerOptions d={data as DesignData<"sticker">} set={set} kit={kit} hasMascot={hasMascot} />;
+    case "label":
+      return <LabelOptions d={data as DesignData<"label">} set={set} kit={kit} menu={menu} />;
+    case "sign":
+      return <SignOptions d={data as DesignData<"sign">} set={set} boardMenus={boardMenus} hasMascot={hasMascot} />;
+    case "social":
+      return <SocialOptions d={data as DesignData<"social">} set={set} kit={kit} menu={menu} />;
   }
 }
 
@@ -357,8 +370,6 @@ function MenuOptions({
 
 function PromoOptions({ d, set, kit }: { d: DesignData<"promo">; set: (p: Partial<DesignData<"promo">>) => void; kit: BrandKit }) {
   const t = useT();
-  const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   return (
     <>
       <Segmented label={t("Size")} value={d.format} options={[{ value: "poster", label: "Poster 2:3" }, { value: "square", label: "Square post" }]} onChange={(format) => set({ format })} />
@@ -369,43 +380,160 @@ function PromoOptions({ d, set, kit }: { d: DesignData<"promo">; set: (p: Partia
       <TextInput label={t("Description")} value={d.subhead} max={120} onChange={(subhead) => set({ subhead })} />
       <TextInput label={t("Price")} value={d.price} max={20} placeholder="$5.75" onChange={(price) => set({ price })} />
       <TextInput label={t("Details")} value={d.details} max={160} placeholder={t("Weekdays 2–4pm")} onChange={(details) => set({ details })} />
-      <div>
-        <p className="mb-1 text-sm font-medium text-stone-700"><Tr text={"Photo"} /></p>
-        {d.photo ? (
-          <div className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/api/uploads/${d.photo}`} alt="" className="size-16 rounded-lg object-cover" />
-            <Button size="sm" variant="ghost" onClick={() => set({ photo: null })}>
-              <X className="size-4" />{" "}<Tr text={"Remove"} /></Button>
-          </div>
-        ) : (
-          <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-medium text-stone-800 ring-1 ring-stone-300 ring-inset hover:bg-stone-50">
-            <ImageUp className="size-4" /> {uploading ? <Tr text={"Uploading…"} /> : <Tr text={"Add a photo"} />}
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="sr-only"
-              disabled={uploading}
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (!f) return;
-                setUploading(true);
-                setError(null);
-                try {
-                  set({ photo: await uploadBrandImage(f) });
-                } catch (err) {
-                  setError(err instanceof Error ? err.message : "Upload failed.");
-                } finally {
-                  setUploading(false);
-                }
-              }}
-            />
-          </label>
-        )}
-        {error && <p className="mt-1 text-sm text-red-600"><Tr text={error} /></p>}
-        <p className="mt-1 text-xs text-stone-500"><Tr text={"Block and Split styles show the photo."} /></p>
-      </div>
+      <PhotoPick value={d.photo} onChange={(photo) => set({ photo })} hint={t("Block and Split styles show the photo.")} />
+      <Toggle label={t("Show the mascot")} checked={d.mascot} onChange={(mascot) => set({ mascot })} />
+    </>
+  );
+}
+
+/** Upload or remove a photo for a design. */
+function PhotoPick({ value, onChange, hint }: { value: string | null; onChange: (v: string | null) => void; hint?: string }) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div>
+      <p className="mb-1 text-sm font-medium text-stone-700"><Tr text={"Photo"} /></p>
+      {value ? (
+        <div className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/api/uploads/${value}`} alt="" className="size-16 rounded-lg object-cover" />
+          <Button size="sm" variant="ghost" onClick={() => onChange(null)}>
+            <X className="size-4" />{" "}<Tr text={"Remove"} /></Button>
+        </div>
+      ) : (
+        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-medium text-stone-800 ring-1 ring-stone-300 ring-inset hover:bg-stone-50">
+          <ImageUp className="size-4" /> {uploading ? <Tr text={"Uploading…"} /> : <Tr text={"Add a photo"} />}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="sr-only"
+            disabled={uploading}
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              setUploading(true);
+              setError(null);
+              try {
+                onChange(await uploadBrandImage(f));
+              } catch (err) {
+                setError(err instanceof Error ? err.message : "Upload failed.");
+              } finally {
+                setUploading(false);
+              }
+            }}
+          />
+        </label>
+      )}
+      {error && <p className="mt-1 text-sm text-red-600"><Tr text={error} /></p>}
+      {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
+    </div>
+  );
+}
+
+/** Picks which recipe a label or post is about. */
+function RecipePick({ value, menu, onChange }: { value: string; menu: MenuRecipe[]; onChange: (id: string) => void }) {
+  const t = useT();
+  return (
+    <label className="block text-sm">
+      <span className="mb-1 block font-medium text-stone-700">{t("Recipe")}</span>
+      <select className={inputClass} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{t("First recipe with a price")}</option>
+        {menu.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function StickerOptions({ d, set, kit, hasMascot }: { d: DesignData<"sticker">; set: (p: Partial<DesignData<"sticker">>) => void; kit: BrandKit; hasMascot: boolean }) {
+  const t = useT();
+  return (
+    <>
+      <Segmented label={t("Shape")} value={d.shape} options={[{ value: "circle", label: "Circle" }, { value: "rounded", label: "Rounded square" }, { value: "arch", label: "Arch" }]} onChange={(shape) => set({ shape })} />
+      <Segmented label={t("In the middle")} value={d.content} options={[{ value: "logo", label: "Logo" }, { value: "mascot", label: "Mascot" }, { value: "text", label: "Words" }]} onChange={(content) => set({ content })} />
+      {d.content === "mascot" && !hasMascot && <p className="text-xs text-amber-700">{t("Turn the mascot on under Appearance to use it here.")}</p>}
+      {d.content === "text" && <TextInput label={t("Words")} value={d.text} max={30} placeholder={t("Thank you!")} onChange={(text) => set({ text })} />}
+      <ColorPick label={t("Colour")} value={d.color} options={["primary", "secondary", "accent", "ink", "paper"]} colors={kit.colors} onChange={(color) => set({ color })} />
+      {d.shape === "circle" && <TextInput label={t("Words around the edge")} value={d.ring} max={40} placeholder={t("Leave empty for none")} onChange={(ring) => set({ ring })} />}
+    </>
+  );
+}
+
+function LabelOptions({ d, set, kit, menu }: { d: DesignData<"label">; set: (p: Partial<DesignData<"label">>) => void; kit: BrandKit; menu: MenuRecipe[] }) {
+  const t = useT();
+  return (
+    <>
+      <Segmented label={t("Kind")} value={d.type} options={[{ value: "shelf", label: "Shelf tag" }, { value: "grab", label: "Grab-and-go" }, { value: "allergen", label: "Allergen card" }]} onChange={(type) => set({ type })} />
+      <RecipePick value={d.recipeId} menu={menu} onChange={(recipeId) => set({ recipeId })} />
+      <ColorPick label={t("Colour")} value={d.color} options={["primary", "secondary", "accent", "ink"]} colors={kit.colors} onChange={(color) => set({ color })} />
+      {d.type !== "allergen" && <Toggle label={t("Show price")} checked={d.showPrice} onChange={(showPrice) => set({ showPrice })} />}
+      {d.type === "grab" && <Toggle label={t("Lines for made and use-by dates")} checked={d.dateLine} onChange={(dateLine) => set({ dateLine })} />}
+      <p className="text-xs text-stone-500">{t("Name, description, price and allergens come from the recipe, so they stay right when it changes.")}</p>
+    </>
+  );
+}
+
+const SIGN_STARTER_TITLES = ["", "Ask about our seasonal drinks", "Wi-Fi", "Today's specials"];
+
+function SignOptions({ d, set, boardMenus, hasMascot }: { d: DesignData<"sign">; set: (p: Partial<DesignData<"sign">>) => void; boardMenus: { id: string; name: string }[]; hasMascot: boolean }) {
+  const t = useT();
+  return (
+    <>
+      <Segmented
+        label={t("Kind")}
+        value={d.type}
+        options={[{ value: "tent", label: "Table tent" }, { value: "wifi", label: "Wi-Fi card" }, { value: "aframe", label: "A-frame" }, { value: "specials", label: "Specials" }]}
+        // A starter title from one kind rarely suits another, so start fresh.
+        onChange={(type) => set(SIGN_STARTER_TITLES.includes(d.title) ? { type, title: "" } : { type })}
+      />
+      <Segmented label={t("Look")} value={d.theme} options={[{ value: "chalk", label: "Chalkboard" }, { value: "paper", label: "Light" }, { value: "brand", label: "Brand colour" }]} onChange={(theme) => set({ theme })} />
+      <TextInput label={t("Title")} value={d.title} max={60} placeholder={d.type === "wifi" ? "Wi-Fi" : d.type === "specials" ? t("Today's specials") : ""} onChange={(title) => set({ title })} />
+      {(d.type === "tent" || d.type === "aframe") && (
+        <TextInput label={t("Lines")} value={d.body} max={400} multiline hint={t("One per line.")} onChange={(body) => set({ body })} />
+      )}
+      {d.type === "wifi" && (
+        <>
+          <TextInput label={t("Network name")} value={d.network} max={60} onChange={(network) => set({ network })} />
+          <TextInput label={t("Password")} value={d.password} max={60} onChange={(password) => set({ password })} />
+          <p className="text-xs text-stone-500">{t("The QR code lets guests join by pointing their camera at it.")}</p>
+        </>
+      )}
+      {d.type === "specials" && (
+        <label className="block text-sm">
+          <span className="mb-1 block font-medium text-stone-700">{t("Show")}</span>
+          <select className={inputClass} value={d.source || "live"} onChange={(e) => set({ source: e.target.value })}>
+            <option value="live">{t("Menus that are on now")}</option>
+            {boardMenus.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <Toggle label={t("Show the mascot")} checked={d.mascot} onChange={(mascot) => set({ mascot })} />
+      {d.mascot && !hasMascot && <p className="text-xs text-amber-700">{t("Turn the mascot on under Appearance to use it here.")}</p>}
+    </>
+  );
+}
+
+function SocialOptions({ d, set, kit, menu }: { d: DesignData<"social">; set: (p: Partial<DesignData<"social">>) => void; kit: BrandKit; menu: MenuRecipe[] }) {
+  const t = useT();
+  return (
+    <>
+      <Segmented label={t("Size")} value={d.format} options={[{ value: "post", label: "Post 1:1" }, { value: "story", label: "Story 9:16" }]} onChange={(format) => set({ format })} />
+      <RecipePick value={d.recipeId} menu={menu} onChange={(recipeId) => set({ recipeId })} />
+      <ColorPick label={t("Colour")} value={d.color} options={["primary", "secondary", "accent", "ink"]} colors={kit.colors} onChange={(color) => set({ color })} />
+      <TextInput label={t("Small heading")} value={d.eyebrow} max={40} onChange={(eyebrow) => set({ eyebrow })} />
+      <TextInput label={t("Headline")} value={d.headline} max={60} placeholder={t("Uses the recipe name")} onChange={(headline) => set({ headline })} />
+      <TextInput label={t("Description")} value={d.subhead} max={140} placeholder={t("Uses the recipe description")} onChange={(subhead) => set({ subhead })} />
+      <TextInput label={t("Price")} value={d.price} max={20} placeholder={t("Uses the recipe price")} onChange={(price) => set({ price })} />
+      <PhotoPick value={d.photo} onChange={(photo) => set({ photo })} />
+      <Toggle label={t("Show the mascot")} checked={d.mascot} onChange={(mascot) => set({ mascot })} />
     </>
   );
 }

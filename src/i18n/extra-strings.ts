@@ -36,6 +36,8 @@ export const extraStrings: string[] = [
   "Back-ordered",
   "Damaged",
   "Credit promised",
+  // View label chosen in code (sign designs)
+  "Specials board",
   // Demo mode
   "This is turned off in the demo.",
 ];
