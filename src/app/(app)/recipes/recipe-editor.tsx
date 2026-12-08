@@ -1,7 +1,9 @@
 "use client";
 
+import { currencySymbol } from "@/lib/currency";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import type { T } from "@/i18n/translate";
 import { InfoTip } from "@/components/info-tip";
 import {
@@ -34,6 +36,7 @@ import {
 import type { ItemOption, RecipeDetail, RecipeOption } from "@/lib/recipes/types";
 import type { RecipeInput } from "@/lib/recipes/validation";
 import { PhotoField } from "@/components/photo-field";
+import { SearchPick, type PickOption } from "@/components/search-pick";
 
 type Row = {
   id: string;
@@ -210,12 +213,7 @@ export function RecipeEditor({
   const [newSize, setNewSize] = useState("");
   const [pending, startTransition] = useTransition();
 
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsavedChanges(dirty, t("You have unsaved changes. Leave without saving?"));
 
   function update(patch: Partial<State> | ((s: State) => Partial<State>)) {
     setDirty(true);
@@ -232,6 +230,16 @@ export function RecipeEditor({
     [recipeOptions],
   );
   const subRecipeChoices = recipeOptions.filter((r) => r.id !== recipe?.id);
+  const ingredientOptions = useMemo<PickOption[]>(
+    () => [
+      ...ITEM_CATEGORIES.flatMap((cat) =>
+        items.filter((it) => it.category === cat).map((it) => ({ value: `item:${it.id}`, label: it.name, group: ITEM_CATEGORY_LABELS[cat] })),
+      ),
+      ...subRecipeChoices.map((r) => ({ value: `recipe:${r.id}`, label: r.name, group: "Sub-recipes" })),
+      { value: "__new", label: t("+ Add a new item…"), always: true },
+    ],
+    [items, subRecipeChoices, t],
+  );
   const singleDefault =
     state.variants.length === 1 && state.variants[0].name === "Standard";
 
@@ -442,7 +450,7 @@ export function RecipeEditor({
                 }
                 className="w-28 bg-transparent px-2.5 py-1.5 text-sm font-medium text-stone-800 focus:outline-none"
               />
-              <span className="text-sm text-stone-400">$</span>
+              <span className="text-sm text-stone-400">{currencySymbol()}</span>
               <input
                 aria-label={t("{size} menu price", { size: v.name || t("Size {n}", { n: i + 1 }) })}
                 value={v.price}
@@ -532,37 +540,15 @@ export function RecipeEditor({
               {state.rows.map((row, i) => (
                 <tr key={row.id} className="align-top">
                   <td className="px-3 py-2">
-                    <select
-                      aria-label={t("Row {n} ingredient", { n: i + 1 })}
-                      className={cn(inputClass, "w-56!", !row.ref && "text-stone-400")}
+                    <SearchPick
+                      floating
+                      className="w-56"
+                      label={t("Row {n} ingredient", { n: i + 1 })}
+                      placeholder={t("Search items…")}
                       value={row.ref}
-                      onChange={(e) => onPick(row, e.target.value)}
-                    >
-                      <option value="">{t("Choose…")}</option>
-                      {ITEM_CATEGORIES.map((cat) => {
-                        const opts = items.filter((it) => it.category === cat);
-                        if (!opts.length) return null;
-                        return (
-                          <optgroup key={cat} label={t(ITEM_CATEGORY_LABELS[cat])}>
-                            {opts.map((it) => (
-                              <option key={it.id} value={`item:${it.id}`}>
-                                {it.name}
-                              </option>
-                            ))}
-                          </optgroup>
-                        );
-                      })}
-                      {subRecipeChoices.length > 0 && (
-                        <optgroup label={t("Sub-recipes")}>
-                          {subRecipeChoices.map((r) => (
-                            <option key={r.id} value={`recipe:${r.id}`}>
-                              {r.name}
-                            </option>
-                          ))}
-                        </optgroup>
-                      )}
-                      <option value="__new">{t("+ Add a new item…")}</option>
-                    </select>
+                      onChange={(v) => onPick(row, v)}
+                      options={ingredientOptions}
+                    />
                   </td>
                   <td className="px-2 py-2">
                     <input

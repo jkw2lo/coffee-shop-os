@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { useT } from "@/i18n/client";
 import { Tr } from "@/components/tr";
 import { Check } from "lucide-react";
@@ -9,7 +10,7 @@ import { planStarterRecipes, RECIPE_TEMPLATES, TEMPLATE_GROUPS } from "@/lib/set
 import { addStarterRecipes } from "@/lib/setup/starter-actions";
 
 const byName = new Map(RECIPE_TEMPLATES.map((t) => [t.name, t]));
-const money = (n: number | null | undefined) => (n == null ? "" : `$${n.toFixed(2)}`);
+const money = (n: number | null | undefined) => (n == null ? "" : formatMoney(n));
 
 export function StarterRecipePicker({
   recipeNames,

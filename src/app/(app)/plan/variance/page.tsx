@@ -1,4 +1,5 @@
 import { Tr } from "@/components/tr";
+import { currencySymbol } from "@/lib/currency";
 import { getLocale, getT } from "@/i18n/server";
 import { formatShopDate } from "@/lib/playbook/time";
 import { InfoTip } from "@/components/info-tip";
@@ -102,7 +103,7 @@ export default async function VariancePage({ searchParams }: PageProps<"/plan/va
                 <th className="px-3 py-2 font-medium"><Tr text={"Expected"} /></th>
                 <th className="px-3 py-2 font-medium"><Tr text={"Counted"} /></th>
                 <th className="px-3 py-2 font-medium"><Tr text={"Variance"} /></th>
-                <th className="px-4 py-2 font-medium">$</th>
+                <th className="px-4 py-2 font-medium">{currencySymbol()}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100 text-right tabular-nums">

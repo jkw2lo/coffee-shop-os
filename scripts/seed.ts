@@ -1102,6 +1102,7 @@ async function main() {
       role: t.role,
       email: t.email ?? null,
       pinHash: await hashSecret(t.pin),
+      pinLength: t.pin.length,
       passwordHash: t.email ? await hashSecret(DEMO_PASSWORD) : null,
     });
   }

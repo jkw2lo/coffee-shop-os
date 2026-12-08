@@ -16,6 +16,8 @@ export type AiSettings = {
   nudges: boolean;
   /** The season nudge the owner last dismissed, e.g. "2026-winter". */
   nudgeDismissed: string;
+  /** Turned off by the owner: shown greyed out, and nothing is sent to Claude. */
+  paused: boolean;
 };
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -28,6 +30,7 @@ export function readAiSettings(raw: unknown): AiSettings {
     style: str(v.style, 160),
     nudges: v.nudges !== false,
     nudgeDismissed: str(v.nudgeDismissed, 20),
+    paused: v.paused === true,
   };
 }
 
@@ -38,9 +41,11 @@ export function maskKey(key: string) {
 }
 
 /** Stored settings, with the server's ANTHROPIC_API_KEY as a fallback key. */
-export async function getAiSettings(): Promise<AiSettings & { keySource: "shop" | "server" | null }> {
+export async function getAiSettings(): Promise<AiSettings & { keySource: "shop" | "server" | null; pausedNow: boolean }> {
   const row = await db.query.appSettings.findFirst({ where: eq(appSettings.key, AI_KEY) });
-  const s = readAiSettings(row?.value);
+  const stored = readAiSettings(row?.value);
+  // The same for every shop: on unless the owner turns it off (e.g. where Claude isn't offered).
+  const s = { ...stored, pausedNow: stored.paused };
   // The public demo never calls Claude; visitors get the copyable prompts instead.
   if (DEMO) return { ...s, apiKey: "", keySource: null };
   if (s.apiKey) return { ...s, keySource: "shop" };

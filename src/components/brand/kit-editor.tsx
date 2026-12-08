@@ -1,7 +1,9 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { Check, ImageUp, Wand2, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import { InfoTip } from "@/components/info-tip";
@@ -42,6 +44,7 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
   const t = useT();
   const [kit, setKit] = useState(initial);
   const [dirty, setDirty] = useState(!saved);
+  useUnsavedChanges(dirty, t("You have unsaved changes. Leave without saving?"));
   const [pending, startTransition] = useTransition();
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -290,7 +293,7 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
                   >
                     {t(p.name)}
                   </span>
-                  <span className="block text-xs text-stone-500" style={{ fontFamily: FONT_FAMILY[p.body] }}><Tr text={"Latte · $4.75"} /></span>
+                  <span className="block text-xs text-stone-500" style={{ fontFamily: FONT_FAMILY[p.body] }}><Tr text={"Latte"} /> · {formatMoney(4.75)}</span>
                 </button>
               );
             })}

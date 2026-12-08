@@ -1,7 +1,9 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ITEM_CATEGORIES, type ItemCategory } from "@/db/schema";
@@ -31,6 +33,8 @@ export function ItemForm({
   onSaved?: (id: string) => void;
 }) {
   const t = useT();
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty, t("You have unsaved changes. Leave without saving?"));
   const router = useRouter();
   const [v, setV] = useState<ItemFormValues>(
     initial ?? {
@@ -58,12 +62,15 @@ export function ItemForm({
         return;
       }
       if (onSaved) onSaved(res.data.id);
-      else router.push(`/stock/items/${res.data.id}`);
+      else {
+        setDirty(false);
+        router.push(`/stock/items/${res.data.id}`);
+      }
     });
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onInput={() => setDirty(true)} onClickCapture={(e) => (e.target as HTMLElement).closest("button[type=button]") && setDirty(true)} onSubmit={submit} className="space-y-4">
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           <Tr text={error} />
@@ -80,7 +87,7 @@ export function ItemForm({
         />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t("Type")}>
+        <Field label={t("Type")} info={<InfoTip id="item.type" />}>
           <select
             className={inputClass}
             value={v.category}

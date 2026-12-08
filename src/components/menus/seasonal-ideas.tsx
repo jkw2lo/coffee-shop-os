@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { Check, Sparkles } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Badge, Button, Card, cn, inputClass } from "@/components/ui";
@@ -58,7 +59,7 @@ export function SeasonalIdeas({
               <p className="text-sm text-stone-600">{t(idea.blurb)}</p>
               <div className="mt-auto flex items-center justify-between gap-2 pt-3">
                 <span className="text-xs text-stone-500">
-                  {idea.prices.filter((p) => p !== null).map((p) => `$${p!.toFixed(2)}`).join(" · ")}
+                  {idea.prices.filter((p) => p !== null).map((p) => formatMoney(p)).join(" · ")}
                 </span>
                 {done && !added.has(idea.name) ? (
                   <Badge>{t("Already a recipe")}</Badge>

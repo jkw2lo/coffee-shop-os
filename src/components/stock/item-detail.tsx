@@ -1,5 +1,6 @@
 "use client";
 
+import { currencySymbol } from "@/lib/currency";
 import { LocalDate } from "@/components/local-date";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
@@ -482,7 +483,7 @@ function PackForm({
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-4">
-        <Field label={t("Pack price ($)")}>
+        <Field label={t("Pack price ({symbol})", { symbol: currencySymbol() })}>
           <input
             className={cn(inputClass, "w-32!")}
             inputMode="decimal"

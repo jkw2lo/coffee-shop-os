@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { posMappings, recipes, recipeVariants, salesImports, salesLines } from "@/db/schema";
+import { posMappings, recipes, recipeVariants, salesImports, salesLines, salesSources } from "@/db/schema";
 
 export type ImportRow = {
   id: string;
@@ -11,15 +11,43 @@ export type ImportRow = {
   netSales: number;
   importedBy: string;
   createdAt: number;
+  /** The sales channel, e.g. Meituan; null for files imported without one. */
+  source: string | null;
 };
+
+export type SalesSource = {
+  id: string;
+  name: string;
+  headers: string[];
+  headerRow: number;
+  columns: { date: string; item: string; variant: string | null; quantity: string; netSales: string | null };
+};
+
+/** Saved channel layouts, most recently used first. */
+export async function getSalesSources(locationId: string): Promise<SalesSource[]> {
+  const rows = await db.select().from(salesSources).where(eq(salesSources.locationId, locationId)).orderBy(desc(salesSources.updatedAt));
+  return rows.map((r) => ({ id: r.id, name: r.name, headers: r.headers, headerRow: r.headerRow, columns: r.columns }));
+}
 
 export async function getImports(locationId: string): Promise<ImportRow[]> {
   const rows = await db
-    .select()
+    .select({
+      id: salesImports.id,
+      filename: salesImports.filename,
+      startDate: salesImports.startDate,
+      endDate: salesImports.endDate,
+      rowCount: salesImports.rowCount,
+      netSales: salesImports.netSales,
+      importedBy: salesImports.importedBy,
+      createdAt: salesImports.createdAt,
+      source: salesSources.name,
+    })
     .from(salesImports)
+    .leftJoin(salesSources, eq(salesSources.id, salesImports.sourceId))
     .where(eq(salesImports.locationId, locationId))
     .orderBy(desc(salesImports.createdAt));
   return rows.map((r) => ({
+    source: r.source,
     id: r.id,
     filename: r.filename,
     startDate: r.startDate,

@@ -36,6 +36,46 @@ export const HELP = {
     title: "Recipes",
     body: "Every drink, food item and batch recipe in one place, with sizes, amounts, steps and allergens. Staff use this to make things the same way every time.",
   },
+  "recipes.quick": {
+    title: "Quick sheet",
+    body: "Every published recipe's amounts on one screen, grouped by category. Pick a size to see only that column, search by drink or ingredient, and print it for the bar.",
+  },
+  "item.type": {
+    title: "Item types",
+    body: "Ingredients go into recipes. Packaging is cups, lids and bags: recipes can use it, and the quick sheet hides it unless you ask. Retail is anything you sell as-is, like bags of beans.",
+  },
+  "vendor.schedule": {
+    title: "Order schedule",
+    body: "Pick the days you place orders and the time the vendor stops taking them. On order days, Today reminds you before the cutoff and an order can be started with everything below par filled in.",
+  },
+  "vendor.minimum": {
+    title: "Minimum order",
+    body: "If an order adds up to less than this, it shows a warning, so you don't pay a small-order fee by accident.",
+  },
+  "checklist.schedule": {
+    title: "When it's due",
+    body: "Pick the days it runs. With a start and finish time it shows on Today during that window and turns Late after the finish time. Without times it can be done any time that day.",
+  },
+  "checklist.items": {
+    title: "Checklist items",
+    body: "Most items are a simple tick. A reading (like a fridge temperature) has an OK range; anything outside it is flagged and needs a note. Link an item to a procedure and staff get a How to link right on the checklist.",
+  },
+  "sop.steps": {
+    title: "Writing good steps",
+    body: "Keep each step to one action. Add a photo where it helps, a timer for anything timed (it's suggested when a step mentions minutes or seconds), and a tip or warning for what people get wrong. Staff can then Step through it full screen.",
+  },
+  "equipment.service": {
+    title: "Service contact",
+    body: "Saved here so whoever is on shift can call for a repair. After saving, open the equipment to add maintenance tasks, like monthly descaling, and log problems.",
+  },
+  "setup.owner": {
+    title: "The owner account",
+    body: "You can see costs, change settings and add your team. Use email and password on your own phone or computer. Staff you add later only need a PIN for the shop tablet.",
+  },
+  "setup.pin": {
+    title: "PIN sign-in",
+    body: "On the shop tablet, people tap their name and enter their PIN. Once the app knows how long your PIN is, it signs you in as soon as you enter the last digit.",
+  },
   "recipes.bar": {
     title: "Bar mode",
     body: "A full-screen, large-text view for a tablet on the bar. Swipe or use the arrow keys to move between recipes.",

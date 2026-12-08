@@ -1,7 +1,9 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { ArrowDown, ArrowUp, Check, Copy, Download, ImageUp, Printer, Trash2, X } from "lucide-react";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { Button, Card, cn, inputClass } from "@/components/ui";
@@ -34,6 +36,7 @@ export function DesignEditor({ id, kind, initialName, initialData, kit, menu, bo
   const [name, setName] = useState(initialName);
   const [data, setData] = useState<AnyDesignData>(initialData);
   const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty, t("You have unsaved changes. Leave without saving?"));
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -378,7 +381,7 @@ function PromoOptions({ d, set, kit }: { d: DesignData<"promo">; set: (p: Partia
       <TextInput label={t("Small heading")} value={d.eyebrow} max={40} onChange={(eyebrow) => set({ eyebrow })} />
       <TextInput label={t("Headline")} value={d.headline} max={60} onChange={(headline) => set({ headline })} />
       <TextInput label={t("Description")} value={d.subhead} max={120} onChange={(subhead) => set({ subhead })} />
-      <TextInput label={t("Price")} value={d.price} max={20} placeholder="$5.75" onChange={(price) => set({ price })} />
+      <TextInput label={t("Price")} value={d.price} max={20} placeholder={formatMoney(5.75)} onChange={(price) => set({ price })} />
       <TextInput label={t("Details")} value={d.details} max={160} placeholder={t("Weekdays 2–4pm")} onChange={(details) => set({ details })} />
       <PhotoPick value={d.photo} onChange={(photo) => set({ photo })} hint={t("Block and Split styles show the photo.")} />
       <Toggle label={t("Show the mascot")} checked={d.mascot} onChange={(mascot) => set({ mascot })} />

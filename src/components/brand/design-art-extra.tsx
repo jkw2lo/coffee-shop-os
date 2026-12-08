@@ -1,5 +1,6 @@
 "use client";
 
+import { currencySymbol } from "@/lib/currency";
 import { Mascot } from "@/components/mascot/mascot";
 import { useT } from "@/i18n/client";
 import { formatPrice, fromPrice, pickRecipe, wrapText, type DesignData, type MenuRecipe } from "@/lib/brand/designs";
@@ -17,7 +18,7 @@ const fontsOf = (kit: BrandKit): Fonts => ({
 });
 const onColor = (bg: string, kit: BrandKit) => (textOn(bg) === "#ffffff" ? "#ffffff" : kit.colors.ink);
 const toneOn = (bg: string) => (textOn(bg) === "#ffffff" ? "reverse" : "color");
-const money = (n: number | null) => (n === null ? "" : `$${formatPrice(n)}`);
+const money = (n: number | null) => (n === null ? "" : `${currencySymbol()}${formatPrice(n)}`);
 
 /** Text in lines, centred on x unless told otherwise. */
 function Lines({

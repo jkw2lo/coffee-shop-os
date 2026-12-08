@@ -4,12 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:fresh": "[ -f data/fresh.db ] || npm run db:fresh; SHOP_COPY=fresh DATABASE_URL=file:data/fresh.db UPLOAD_DIR=data/fresh-uploads NEXT_DIST_DIR=.next-fresh next dev -p 3001",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "db:push": "drizzle-kit push --force",
     "db:seed": "tsx scripts/seed.ts",
     "db:reset": "mkdir -p data && rm -f data/local.db && npm run db:push && npm run db:seed",
+    "db:fresh": "mkdir -p data && rm -rf data/fresh.db data/fresh-uploads && DATABASE_URL=file:data/fresh.db drizzle-kit push --force",
     "db:studio": "drizzle-kit studio",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

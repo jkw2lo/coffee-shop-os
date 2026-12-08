@@ -1,3 +1,4 @@
+import { GuideTip } from "@/components/guide-tip/guide-tip";
 import { Tr } from "@/components/tr";
 import { getT } from "@/i18n/server";
 import { InfoTip } from "@/components/info-tip";
@@ -72,6 +73,7 @@ export default async function ChecklistsPage() {
           </ul>
         </details>
       )}
+      <GuideTip id="checklists" />
     </>
   );
 }

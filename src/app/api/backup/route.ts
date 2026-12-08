@@ -11,7 +11,7 @@ import { getMainLocation } from "@/lib/shop";
 
 /** Never leaves the server: sign-in secrets and live sessions. */
 const SKIP_TABLES = new Set(["sessions"]);
-const SECRET_COLUMNS = new Set(["passwordHash", "pinHash", "failedAttempts", "lockedUntil"]);
+const SECRET_COLUMNS = new Set(["passwordHash", "pinHash", "pinLength", "failedAttempts", "lockedUntil"]);
 
 /**
  * Everything the shop has entered, as one zip: a spreadsheet per dataset plus

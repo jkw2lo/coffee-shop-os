@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoney } from "@/lib/money";
 import { ArrowDown, ArrowUp, Monitor, Plus, Star, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Badge, Button, Card, cn, inputClass } from "@/components/ui";
@@ -23,7 +24,7 @@ type Menu = {
   items: MenuItemRow[];
 };
 
-const money = (n: number | null) => (n == null ? "" : `$${n.toFixed(2)}`);
+const money = (n: number | null) => (n == null ? "" : formatMoney(n));
 
 export function MenuEditor({
   menu,

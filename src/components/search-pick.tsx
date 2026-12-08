@@ -1,11 +1,17 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn, inputClass } from "@/components/ui";
 import { useT } from "@/i18n/client";
 
-export type PickOption = { value: string; label: string; group?: string };
+export type PickOption = {
+  value: string;
+  label: string;
+  group?: string;
+  /** Always listed, whatever is typed (e.g. "+ Add a new item…"). */
+  always?: boolean;
+};
 
 /**
  * A search-as-you-type picker for long lists (items, recipes). Faster than a
@@ -18,6 +24,9 @@ export function SearchPick({
   onChange,
   placeholder,
   label,
+  floating,
+  className,
+  disabled,
 }: {
   options: PickOption[];
   /** Group names in display order (already translated or translatable). */
@@ -26,6 +35,10 @@ export function SearchPick({
   onChange: (value: string) => void;
   placeholder: string;
   label: string;
+  /** Float the list above the page, for pickers inside scrolling tables. */
+  floating?: boolean;
+  className?: string;
+  disabled?: boolean;
 }) {
   const t = useT();
   const id = useId();
@@ -34,10 +47,26 @@ export function SearchPick({
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const selected = options.find((o) => o.value === value);
+  const [place, setPlace] = useState<{ left: number; top: number; width: number } | null>(null);
+
+  useEffect(() => {
+    if (!open || !floating) return;
+    const measure = () => {
+      const r = input.current?.getBoundingClientRect();
+      if (r) setPlace({ left: r.left, top: r.bottom + 4, width: Math.max(r.width, 240) });
+    };
+    measure();
+    window.addEventListener("scroll", measure, true);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("scroll", measure, true);
+      window.removeEventListener("resize", measure);
+    };
+  }, [open, floating]);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options;
+    const list = q ? options.filter((o) => o.always || o.label.toLowerCase().includes(q)) : options;
     const order = groups ?? [...new Set(list.map((o) => o.group ?? ""))];
     return order.flatMap((g) => list.filter((o) => (o.group ?? "") === g)).slice(0, 60);
   }, [options, groups, query]);
@@ -50,7 +79,7 @@ export function SearchPick({
   };
 
   return (
-    <div className="relative">
+    <div className={cn("relative", className)}>
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-stone-400" />
       <input
         ref={input}
@@ -60,6 +89,7 @@ export function SearchPick({
         aria-controls={`${id}-list`}
         aria-activedescendant={open && matches[active] ? `${id}-${active}` : undefined}
         autoComplete="off"
+        disabled={disabled}
         className={cn(inputClass, "pr-9 pl-9")}
         placeholder={placeholder}
         value={open ? query : (selected?.label ?? "")}
@@ -89,7 +119,7 @@ export function SearchPick({
           }
         }}
       />
-      {value && !open && (
+      {value && !open && !disabled && (
         <button
           type="button"
           aria-label={t("Clear")}
@@ -103,7 +133,11 @@ export function SearchPick({
         <ul
           id={`${id}-list`}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-xl bg-white py-1 text-sm shadow-lg ring-1 ring-stone-200"
+          style={floating && place ? { position: "fixed", left: place.left, top: place.top, width: place.width } : undefined}
+          className={cn(
+            "z-30 max-h-72 overflow-y-auto rounded-xl bg-white py-1 text-sm shadow-lg ring-1 ring-stone-200",
+            !floating && "absolute mt-1 w-full",
+          )}
         >
           {matches.length === 0 && <li className="px-3 py-2.5 text-stone-500">{t("No matches")}</li>}
           {matches.map((o, i) => (

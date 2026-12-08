@@ -9,7 +9,7 @@ import { Button, cn, Field, inputClass } from "@/components/ui";
 import { signInAsDemoPerson, signInWithPassword, signInWithPin } from "@/lib/auth/actions";
 import { ROLE_LABELS } from "@/lib/auth/permissions";
 
-type Person = { id: string; name: string; role: Role };
+type Person = { id: string; name: string; role: Role; pinLength?: number | null };
 
 function initials(name: string) {
   return name
@@ -53,6 +53,8 @@ export function LoginScreen({ people, next, demo = false }: { people: Person[]; 
     if (pending) return;
     setError(null);
     setPin((p) => (p.length < 6 ? p + d : p));
+    // Sign in as soon as the PIN is complete, without pressing Go.
+    if (person?.pinLength && pinRef.current.length === person.pinLength) submitPin(pinRef.current);
   }
 
   if (mode === "password") {

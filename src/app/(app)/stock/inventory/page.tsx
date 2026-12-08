@@ -1,3 +1,4 @@
+import { GuideTip } from "@/components/guide-tip/guide-tip";
 import { ShopDate } from "@/components/local-date";
 import { Tr } from "@/components/tr";
 import { InfoTip } from "@/components/info-tip";
@@ -46,7 +47,11 @@ async function Inventory() {
             <LinkButton href="/stock/inventory/setup">
               <Settings2 className="size-4" />{" "}<Tr text={"Pars & areas"} /></LinkButton>
           )}
-          {user.can.countInventory && <StartCountButton resume={!!open} />}
+          {user.can.countInventory && (
+            <span data-tour="start-count" className="inline-flex">
+              <StartCountButton resume={!!open} />
+            </span>
+          )}
         </div>
       </div>
 
@@ -77,6 +82,7 @@ async function Inventory() {
           </ul>
         )}
       </Card>
+      <GuideTip id="inventory" />
     </>
   );
 }

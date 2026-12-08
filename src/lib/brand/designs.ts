@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatMoney } from "@/lib/money";
 import type { DesignKind } from "@/db/schema";
 
 const short = (max: number) => z.string().trim().max(max);
@@ -258,7 +259,7 @@ export function defaultDesign(kind: DesignKind, ctx: { tagline: string; website:
         eyebrow: "New this season",
         headline: "Maple Oat Latte",
         subhead: "Espresso, oat milk and real maple syrup.",
-        price: "$5.75",
+        price: formatMoney(5.75),
         details: "Hot or iced. Available while it lasts.",
         photo: null,
         mascot: false,

@@ -98,3 +98,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .mascot-idle, .mascot-blink, .mascot-steam, .mascot-hop { animation: none; }
 }
+
+/* "Show me" from a guide tip: a soft pulse around what it points at. */
+@keyframes guide-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-brand-500) 0%, transparent); }
+  30%, 70% { box-shadow: 0 0 0 4px white, 0 0 0 9px color-mix(in oklab, var(--color-brand-500) 70%, transparent); }
+}
+.guide-glow {
+  animation: guide-glow 1.3s ease-in-out 2;
+  border-radius: 0.75rem;
+  position: relative;
+  z-index: 1;
+}

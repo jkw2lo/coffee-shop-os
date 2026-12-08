@@ -1,7 +1,9 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { ArrowDown, ArrowUp, Plus, Timer, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -32,6 +34,8 @@ export function SopEditor({
   categories: string[];
 }) {
   const t = useT();
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty, t("You have unsaved changes. Leave without saving?"));
   const router = useRouter();
   const [title, setTitle] = useState(sop?.title ?? "");
   const [category, setCategory] = useState(sop?.category ?? "");
@@ -68,13 +72,13 @@ export function SopEditor({
           .filter((s) => s.text.trim())
           .map((s) => ({ id: s.id, text: s.text, note: s.showNote ? s.note : "", photo: s.photo, timerSeconds: s.timerSeconds })),
       });
-      if (res.ok) router.push(`/playbook/procedures/${res.data.id}`);
+      if (res.ok) { setDirty(false); router.push(`/playbook/procedures/${res.data.id}`); }
       else setError(res.error);
     });
   }
 
   return (
-    <form onSubmit={submit} className="max-w-3xl space-y-6">
+    <form onInput={() => setDirty(true)} onClickCapture={(e) => (e.target as HTMLElement).closest("button[type=button]") && setDirty(true)} onSubmit={submit} className="max-w-3xl space-y-6">
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
           <Tr text={error} />
@@ -127,7 +131,7 @@ export function SopEditor({
       </Card>
 
       <Card className="p-5">
-        <h2 className="mb-4 font-semibold text-stone-900"><Tr text={"Steps"} /></h2>
+        <h2 className="mb-4 flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Steps"} /><InfoTip id="sop.steps" /></h2>
         <ol className="space-y-4">
           {steps.map((s, i) => (
             <li key={s.id} className="flex items-start gap-3">

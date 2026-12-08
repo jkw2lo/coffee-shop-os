@@ -1,5 +1,6 @@
 "use client";
 
+import { currencySymbol } from "@/lib/currency";
 import { ShopDate } from "@/components/local-date";
 import { useLocale } from "@/i18n/client";
 import { Tr } from "@/components/tr";
@@ -419,7 +420,7 @@ function RepairForm({
       <Field label={t("What was done")}>
         <input className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("e.g. Replaced steam valve")} autoFocus required />
       </Field>
-      <Field label={t("Cost ($)")}>
+      <Field label={t("Cost ({symbol})", { symbol: currencySymbol() })}>
         <input className={inputClass} inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
       </Field>
       <div className="flex justify-end gap-2 sm:col-span-3">

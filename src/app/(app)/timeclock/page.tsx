@@ -1,3 +1,4 @@
+import { GuideTip } from "@/components/guide-tip/guide-tip";
 import { AlertTriangle, CalendarClock, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -139,6 +140,7 @@ export default async function TimeClockPage({ searchParams }: PageProps<"/timecl
         weekStartDate={start}
         now={now}
       />
+      <GuideTip id="timeclock" />
     </>
   );
 }

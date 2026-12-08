@@ -1,10 +1,10 @@
 "use server";
 
-import { and, eq, gte, lte, notExists } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lte, notExists } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
-import { posMappings, recipes, recipeVariants, salesImports, salesLines } from "@/db/schema";
+import { posMappings, recipes, recipeVariants, salesImports, salesLines, salesSources } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
 import { posKey } from "./csv";
@@ -19,13 +19,33 @@ const saleSchema = z.object({
   netSales: z.number().finite(),
 });
 
+const heading = z.string().trim().min(1).max(120);
+const sourceSchema = z.object({
+  /** The saved channel this file matched, if any. */
+  id: z.uuid().nullable(),
+  name: z.string().trim().min(1, "Name the sales channel, e.g. DoorDash").max(60),
+  /** Save (or update) the layout so the next file imports without questions. */
+  remember: z.boolean(),
+  headers: z.array(z.string().max(120)).max(200),
+  headerRow: z.number().int().min(0).max(100),
+  columns: z.object({
+    date: heading,
+    item: heading,
+    variant: heading.nullable(),
+    quantity: heading,
+    netSales: heading.nullable(),
+  }),
+});
+
 const importSchema = z.object({
   filename: z.string().trim().min(1).max(200),
   sales: z.array(saleSchema).min(1, "No sales found in the file").max(50_000, "That file is too big; split it by month"),
   replaceOverlap: z.boolean(),
+  source: sourceSchema.nullable().default(null),
 });
 
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** Compares names ignoring case, spaces and punctuation; keeps letters in any script (拿铁, Latte). */
+const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
 /**
  * Best guess at which recipe and size a POS item is: an exact name match,
@@ -52,7 +72,7 @@ export async function importSales(raw: unknown): Promise<ActionResult<{ importId
   if (!user.can.importSales) return { ok: false, error: "You don't have permission to import sales." };
   const parsed = importSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the file." };
-  const { filename, sales, replaceOverlap } = parsed.data;
+  const { filename, sales, replaceOverlap, source } = parsed.data;
   const loc = await getMainLocation();
 
   const dates = sales.map((s) => s.date).sort();
@@ -76,7 +96,28 @@ export async function importSales(raw: unknown): Promise<ActionResult<{ importId
   }
 
   const importId = await db.transaction(async (tx) => {
+    // Save the channel's layout first, so the import can point at it.
+    let sourceId: string | null = null;
+    if (source) {
+      const existing = source.id
+        ? await tx.query.salesSources.findFirst({ where: and(eq(salesSources.id, source.id), eq(salesSources.locationId, loc.id)) })
+        : await tx.query.salesSources.findFirst({ where: and(eq(salesSources.name, source.name), eq(salesSources.locationId, loc.id)) });
+      const layout = { name: source.name, headers: source.headers, headerRow: source.headerRow, columns: source.columns };
+      if (existing) {
+        sourceId = existing.id;
+        if (source.remember) await tx.update(salesSources).set({ ...layout, updatedAt: new Date() }).where(eq(salesSources.id, existing.id));
+      } else if (source.remember) {
+        const [row] = await tx.insert(salesSources).values({ ...layout, locationId: loc.id }).returning({ id: salesSources.id });
+        sourceId = row.id;
+      }
+    }
+
     if (replaceOverlap) {
+      // Only this channel's earlier sales: a Meituan file mustn't wipe the same week from Eleme.
+      const sameChannel = tx
+        .select({ id: salesImports.id })
+        .from(salesImports)
+        .where(and(eq(salesImports.locationId, loc.id), sourceId ? eq(salesImports.sourceId, sourceId) : isNull(salesImports.sourceId)));
       await tx
         .delete(salesLines)
         .where(
@@ -84,6 +125,7 @@ export async function importSales(raw: unknown): Promise<ActionResult<{ importId
             eq(salesLines.locationId, loc.id),
             gte(salesLines.date, startDate),
             lte(salesLines.date, endDate),
+            inArray(salesLines.importId, sameChannel),
           ),
         );
       // Drop earlier imports that no longer have any lines.
@@ -101,6 +143,7 @@ export async function importSales(raw: unknown): Promise<ActionResult<{ importId
       .values({
         locationId: loc.id,
         filename,
+        sourceId,
         startDate,
         endDate,
         rowCount: sales.length,
@@ -201,4 +244,14 @@ export async function autoMatchUnmapped(): Promise<ActionResult<{ matched: numbe
   }
   refresh();
   return { ok: true, data: { matched } };
+}
+
+/** Forgets a channel's saved layout. Its past imports stay. */
+export async function deleteSalesSource(id: string): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  if (!user.can.importSales) return { ok: false, error: "You don't have permission to import sales." };
+  const loc = await getMainLocation();
+  await db.delete(salesSources).where(and(eq(salesSources.id, id), eq(salesSources.locationId, loc.id)));
+  refresh();
+  return { ok: true, data: null };
 }

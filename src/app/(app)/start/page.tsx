@@ -1,3 +1,4 @@
+import { GuideTip } from "@/components/guide-tip/guide-tip";
 import { Tr } from "@/components/tr";
 import { getT } from "@/i18n/server";
 import { ArrowRight, Check, Minus } from "lucide-react";
@@ -131,6 +132,7 @@ export default async function StartPage() {
           );
         })}
       </ol>
+      <GuideTip id="start" />
     </div>
   );
 }

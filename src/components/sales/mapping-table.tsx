@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchPick } from "@/components/search-pick";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
 import { Check, Wand2 } from "lucide-react";
@@ -107,20 +108,15 @@ function MappingRowView({ row, recipes, canEdit }: { row: MappingRow; recipes: R
         <Badge><Tr text={"Not a recipe"} /></Badge>
       ) : (
         <>
-          <select
-            aria-label={t("Recipe for {item}", { item: row.posItem })}
+          <SearchPick
+            className="w-56"
+            label={t("Recipe for {item}", { item: row.posItem })}
+            placeholder={t("Choose recipe…")}
             disabled={!canEdit || pending}
             value={row.recipeId ?? ""}
-            onChange={(e) => save({ recipeId: e.target.value || null })}
-            className={cn(inputClass, "w-52!", !row.recipeId && "text-stone-400")}
-          >
-            <option value="">{t("Choose recipe…")}</option>
-            {recipes.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => save({ recipeId: v || null })}
+            options={recipes.map((r) => ({ value: r.id, label: r.name }))}
+          />
           {recipe && recipe.variants.length > 1 && (
             <select
               aria-label={t("Size for {item}", { item: row.posItem })}

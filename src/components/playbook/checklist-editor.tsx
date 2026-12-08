@@ -1,7 +1,9 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { ArrowDown, ArrowUp, BookOpen, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -65,6 +67,8 @@ export function ChecklistEditor({
   sops: SopOption[];
 }) {
   const t = useT();
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty, t("You have unsaved changes. Leave without saving?"));
   const router = useRouter();
   const [name, setName] = useState(checklist?.name ?? "");
   const [description, setDescription] = useState(checklist?.description ?? "");
@@ -124,13 +128,13 @@ export function ChecklistEditor({
         windowEnd: windowEnd || null,
         items: out,
       });
-      if (res.ok) router.push(`/playbook/checklists/${res.data.id}`);
+      if (res.ok) { setDirty(false); router.push(`/playbook/checklists/${res.data.id}`); }
       else setError(res.error);
     });
   }
 
   return (
-    <form onSubmit={submit} className="max-w-3xl space-y-6">
+    <form onInput={() => setDirty(true)} onClickCapture={(e) => (e.target as HTMLElement).closest("button[type=button]") && setDirty(true)} onSubmit={submit} className="max-w-3xl space-y-6">
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
           <Tr text={error} />
@@ -157,7 +161,7 @@ export function ChecklistEditor({
             />
           </Field>
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-stone-700"><Tr text={"Days"} /></legend>
+            <legend className="mb-1.5 flex items-center gap-1 text-sm font-medium text-stone-700"><Tr text={"Days"} /><InfoTip id="checklist.schedule" /></legend>
             <div className="flex flex-wrap gap-1.5">
               {WEEKDAYS.map((d) => {
                 const on = days.includes(d);
@@ -203,7 +207,7 @@ export function ChecklistEditor({
       </Card>
 
       <Card className="p-5">
-        <h2 className="font-semibold text-stone-900"><Tr text={"Items"} /></h2>
+        <h2 className="flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Items"} /><InfoTip id="checklist.items" /></h2>
         <p className="text-sm text-stone-500"><Tr text={"Readings outside their limits are flagged, and staff must say what they did about it before signing off."} /></p>
         <p className="mb-4 mt-2 flex items-start gap-2 rounded-lg bg-brand-50/70 px-3 py-2 text-sm text-stone-700 ring-1 ring-brand-100">
           <BookOpen className="mt-0.5 size-4 shrink-0 text-brand-700" />

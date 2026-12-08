@@ -5,6 +5,7 @@ import { ALLERGENS, ITEM_CATEGORY_LABELS, RECIPE_TYPE_LABELS, RECIPE_TYPE_PLURAL
 import { ROLE_DESCRIPTIONS, ROLE_LABELS } from "@/lib/auth/permissions";
 import { NAV_ITEMS } from "@/components/shell/nav-config";
 import { HELP } from "@/lib/help";
+import { GUIDE_TIPS } from "@/lib/guide-tips";
 import { FEATURES, MODES } from "@/lib/features";
 import { COLOR_ROLE_LABELS, FONT_LABELS, FONT_PAIRS, LOGO_STYLE_LABELS, PALETTES } from "@/lib/brand/kit";
 import { DESIGN_INFO, PATTERNS } from "@/lib/brand/designs";
@@ -91,6 +92,7 @@ function tableStrings(): string[] {
     ...Object.values(ROLE_DESCRIPTIONS),
     ...NAV_ITEMS.flatMap((n) => [n.label, n.description]),
     ...Object.values(HELP).flatMap((h) => [h.title, h.body]),
+    ...Object.values(GUIDE_TIPS).flatMap((h) => [h.title, h.body]),
     ...Object.values(FEATURES).flatMap((f) => [f.label, f.description, f.where]),
     ...Object.values(MODES).flatMap((m) => [m.label, m.tagline, m.forWho]),
     ...Object.values(MILESTONES).map((m) => m.label),

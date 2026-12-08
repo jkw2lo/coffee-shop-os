@@ -1,3 +1,4 @@
+import { GuideTip } from "@/components/guide-tip/guide-tip";
 import { LocalDate } from "@/components/local-date";
 import { getT } from "@/i18n/server";
 import { Tr } from "@/components/tr";
@@ -126,6 +127,7 @@ export default async function BrandStudioPage() {
           ))}
         </div>
       )}
+      <GuideTip id="brand" />
     </>
   );
 }

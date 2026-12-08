@@ -10,8 +10,11 @@ const codespaceHosts = inCodespace ? ["*.app.github.dev"] : [];
 const codespaceOrigins = inCodespace ? ["*.app.github.dev", "localhost:3000", "127.0.0.1:3000"] : [];
 
 const nextConfig: NextConfig = {
+  // `npm run dev:fresh` runs a second, empty copy beside the demo; Next needs
+  // each running copy to have its own build folder.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
-  allowedDevOrigins: codespaceHosts,
+  allowedDevOrigins: [...codespaceHosts, "fresh.localhost", "127.0.0.1"],
   experimental: { serverActions: { allowedOrigins: codespaceOrigins } },
   partialPrefetching: true,
   turbopack: {

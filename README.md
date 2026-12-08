@@ -299,6 +299,14 @@ replaces just the equipment and compliance, or training, records), `npm run db:s
 
 After reseeding while the dev server is running, restart it so cached reads refresh.
 
+### Try it as a brand-new shop
+
+`npm run dev:fresh` runs a second, empty copy at http://fresh.localhost:3001 beside the
+demo. It has its own database (`data/fresh.db`) and photos folder, so you can go through
+first-time setup without touching the sample shop. Using `fresh.localhost` keeps its
+sign-in separate from the demo's. `npm run db:fresh` wipes it to start over (stop
+`dev:fresh` first).
+
 ## Layout
 
 ```

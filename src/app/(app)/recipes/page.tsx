@@ -1,7 +1,8 @@
+import { GuideTip } from "@/components/guide-tip/guide-tip";
 import { Tr } from "@/components/tr";
 import { getT } from "@/i18n/server";
 import { InfoTip } from "@/components/info-tip";
-import { CalendarRange, MonitorPlay, Plus } from "lucide-react";
+import { CalendarRange, MonitorPlay, Plus, TableProperties } from "lucide-react";
 import type { Metadata } from "next";
 import { LinkButton, PageHeader } from "@/components/ui";
 import { getRecipeList } from "@/lib/recipes/queries";
@@ -27,6 +28,9 @@ export default async function RecipesPage() {
         description={t("Every drink, food item and batch recipe, with sizes, steps and allergens.")}
         actions={
           <>
+            <LinkButton href="/recipes/quick" variant="secondary">
+              <TableProperties className="size-4" /> {t("Quick sheet")}
+            </LinkButton>
             <LinkButton href="/recipes/menus" variant="secondary">
               <CalendarRange className="size-4" /> {t("Menus")}
             </LinkButton>
@@ -40,6 +44,7 @@ export default async function RecipesPage() {
         }
       />
       <RecipeBrowser recipes={recipes} onMenu={onMenu} />
+      <GuideTip id="recipes" />
     </>
   );
 }

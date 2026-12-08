@@ -1,5 +1,7 @@
 "use client";
 
+import { currencySymbol } from "@/lib/currency";
+import { InfoTip } from "@/components/info-tip";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
 import Link from "next/link";
@@ -166,7 +168,7 @@ export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } 
       </Card>
 
       <Card className="p-5">
-        <h2 className="font-semibold text-stone-900"><Tr text={"Ordering"} /></h2>
+        <h2 className="flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Ordering"} /><InfoTip id="vendor.schedule" /></h2>
         <p className="mb-4 text-sm text-stone-500"><Tr text={"Ordering will use this schedule to remind you before each cutoff."} /></p>
         <div className="space-y-4">
           <DayPicker
@@ -188,7 +190,7 @@ export function VendorForm({ vendor }: { vendor?: VendorFields & { id: string } 
                 onChange={(e) => set("cutoffTime", e.target.value || null)}
               />
             </Field>
-            <Field label={t("Minimum order ($)")} error={fieldErrors.minimumOrder}>
+            <Field label={t("Minimum order ({symbol})", { symbol: currencySymbol() })} error={fieldErrors.minimumOrder} info={<InfoTip id="vendor.minimum" />}>
               <input
                 className={inputClass}
                 inputMode="decimal"

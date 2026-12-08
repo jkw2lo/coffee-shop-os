@@ -1,3 +1,4 @@
+import { GuideTip } from "@/components/guide-tip/guide-tip";
 import { getLocale } from "@/i18n/server";
 import { Tr } from "@/components/tr";
 import { getT } from "@/i18n/server";
@@ -78,6 +79,7 @@ async function Orders() {
           </ul>
         )}
       </section>
+      <GuideTip id="orders" />
     </div>
   );
 }

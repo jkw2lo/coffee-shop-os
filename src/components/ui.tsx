@@ -170,18 +170,24 @@ export function Field({
   label,
   hint,
   error,
+  info,
   children,
   className,
 }: {
   label: string;
   hint?: string;
+  /** An (i) beside the label, e.g. <InfoTip id="vendor.cutoff" />. */
+  info?: ReactNode;
   error?: string;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <label className={cn("block", className)}>
-      <span className="mb-1 block text-sm font-medium text-stone-700">{label}</span>
+      <span className="mb-1 flex items-center gap-1 text-sm font-medium text-stone-700">
+        {label}
+        {info}
+      </span>
       {children}
       {error ? (
         <span className="mt-1 block text-xs text-red-600"><Tr text={error} /></span>

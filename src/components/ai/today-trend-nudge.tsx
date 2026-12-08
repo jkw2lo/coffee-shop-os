@@ -22,7 +22,7 @@ const DAY = 86_400_000;
 export async function TodayTrendNudge() {
   await connection();
   const [user, ai] = await Promise.all([getCurrentUser(), getAiSettings()]);
-  if (!user.canEditRecipes || !ai.nudges) return null;
+  if (!user.canEditRecipes || !ai.nudges || ai.pausedNow) return null;
   const [shop, [latest], mascot, t] = await Promise.all([getMainLocation(), latestReports("trends", 1), getMascotSettings(), getT()]);
   const now = nowMs();
   const today = shopDate(now, shop.timezone);

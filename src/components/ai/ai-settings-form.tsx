@@ -11,16 +11,18 @@ export function AiSettingsForm({
   area,
   style,
   nudges,
+  paused,
 }: {
   masked: string;
   keySource: "shop" | "server" | null;
   area: string;
   style: string;
   nudges: boolean;
+  paused: boolean;
 }) {
   const t = useT();
   const [key, setKey] = useState("");
-  const [form, setForm] = useState({ area, style, nudges });
+  const [form, setForm] = useState({ area, style, nudges, paused });
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -76,6 +78,14 @@ export function AiSettingsForm({
       <label className="flex items-center gap-3 text-sm text-stone-700">
         <input type="checkbox" className="size-5 accent-brand-800" checked={form.nudges} onChange={(e) => setForm({ ...form, nudges: e.target.checked })} />
         {t("Suggest trend ideas on Today")}
+      </label>
+
+      <label className="flex items-start gap-3 text-sm text-stone-700">
+        <input type="checkbox" className="mt-0.5 size-5 accent-brand-800" checked={form.paused} onChange={(e) => setForm({ ...form, paused: e.target.checked })} />
+        <span>
+          {t("Turn off the AI helper")}
+          <span className="block text-xs text-stone-500">{t("It runs on Claude, which isn't available in every country. While it's off, its page shows greyed out and nothing is sent to Claude.")}</span>
+        </span>
       </label>
 
       <div className="flex flex-wrap items-center justify-end gap-3">

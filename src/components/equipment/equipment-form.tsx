@@ -1,7 +1,9 @@
 "use client";
 
+import { InfoTip } from "@/components/info-tip";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -28,6 +30,8 @@ const EMPTY: EquipmentFields = {
 
 export function EquipmentForm({ item }: { item?: EquipmentFields & { id: string } }) {
   const t = useT();
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty, t("You have unsaved changes. Leave without saving?"));
   const router = useRouter();
   const [v, setV] = useState<EquipmentFields>(item ?? EMPTY);
   const [error, setError] = useState<string | null>(null);
@@ -44,13 +48,18 @@ export function EquipmentForm({ item }: { item?: EquipmentFields & { id: string 
 
   return (
     <form
+      onInput={() => setDirty(true)}
+      onClickCapture={(e) => (e.target as HTMLElement).closest("button[type=button]") && setDirty(true)}
       className="max-w-3xl space-y-6"
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);
         startTransition(async () => {
           const res = await saveEquipment({ ...v, id: item?.id });
-          if (res.ok) router.push(`/playbook/equipment/${res.data.id}`);
+          if (res.ok) {
+            setDirty(false);
+            router.push(`/playbook/equipment/${res.data.id}`);
+          }
           else setError(res.error);
         });
       }}
@@ -81,7 +90,7 @@ export function EquipmentForm({ item }: { item?: EquipmentFields & { id: string 
         </div>
       </Card>
       <Card className="p-5">
-        <h2 className="mb-4 font-semibold text-stone-900"><Tr text={"Who services it"} /></h2>
+        <h2 className="mb-4 flex items-center gap-1.5 font-semibold text-stone-900"><Tr text={"Who services it"} /><InfoTip id="equipment.service" /></h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label={t("Company or tech")}>{input("serviceName")}</Field>
           <Field label={t("Phone")}>{input("servicePhone", { type: "tel" })}</Field>

@@ -6,5 +6,5 @@ export const metadata: Metadata = { title: "Shop settings" };
 
 export default async function ShopSettingsPage() {
   const loc = await getMainLocation();
-  return <ShopForm name={loc.name} timezone={loc.timezone} />;
+  return <ShopForm name={loc.name} timezone={loc.timezone} currency={loc.currency} />;
 }

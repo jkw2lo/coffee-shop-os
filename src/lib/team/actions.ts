@@ -1,5 +1,6 @@
 "use server";
 
+import { CURRENCIES, setCurrency } from "@/lib/currency";
 import { DEMO, DEMO_OFF } from "@/lib/demo";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { setSetting } from "@/lib/setup/progress";
@@ -20,6 +21,7 @@ export type ActionResult<T = null> = { ok: true; data: T } | { ok: false; error:
 const shopSchema = z.object({
   name: z.string().trim().min(1, "Name your shop").max(80),
   timezone: z.string().refine((tz) => Intl.supportedValuesOf("timeZone").includes(tz), "Pick a timezone"),
+  currency: z.enum(CURRENCIES),
 });
 
 export async function saveShopSettings(raw: unknown): Promise<ActionResult> {
@@ -30,6 +32,7 @@ export async function saveShopSettings(raw: unknown): Promise<ActionResult> {
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form." };
   const loc = await getMainLocation();
   await db.update(locations).set({ ...parsed.data, updatedAt: new Date() }).where(eq(locations.id, loc.id));
+  setCurrency(parsed.data.currency);
   await setSetting("setup.shopConfirmed", true);
   updateTag(LOCATIONS_TAG);
   return { ok: true, data: null };
@@ -112,7 +115,7 @@ export async function saveTeamMember(raw: unknown): Promise<ActionResult<{ id: s
     email: canPassword && email ? email : null,
     active: m.active,
     updatedAt: new Date(),
-    ...(m.pin ? { pinHash: await hashSecret(m.pin) } : {}),
+    ...(m.pin ? { pinHash: await hashSecret(m.pin), pinLength: m.pin.length } : {}),
     ...(canPassword && m.password ? { passwordHash: await hashSecret(m.password) } : {}),
     ...(!canPassword ? { passwordHash: null } : {}),
   };

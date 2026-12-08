@@ -15,6 +15,7 @@ export default async function AiSettingsPage() {
       area={ai.area}
       style={ai.style}
       nudges={ai.nudges}
+      paused={ai.pausedNow}
     />
   );
 }

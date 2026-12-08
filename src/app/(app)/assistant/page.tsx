@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Settings } from "lucide-react";
+import { PauseCircle, Settings } from "lucide-react";
+import { AiSwitch } from "@/components/ai/ai-switch";
 import { PulsePanel, type PulseView } from "@/components/ai/pulse-panel";
 import { TrendPanel } from "@/components/ai/trend-panel";
 import { InfoTip } from "@/components/info-tip";
@@ -54,13 +55,36 @@ export default async function AssistantPage() {
         description={t("Optional extras from Claude. They sit on top of the app's own checks and alerts, which keep working the same with or without them.")}
         actions={
           user.can.manageSettings ? (
+            <>
+            {!ai.pausedNow && <AiSwitch paused={false} />}
             <LinkButton href="/settings/ai" variant="secondary">
               <Settings className="size-4" /> {ai.apiKey ? t("AI settings") : t("Add an API key")}
             </LinkButton>
+            </>
           ) : undefined
         }
       />
-      <div className="space-y-6">
+      {ai.pausedNow && (
+        <div className="mb-6 flex gap-3 rounded-2xl bg-stone-100 p-4 ring-1 ring-stone-200">
+          <PauseCircle className="mt-0.5 size-5 shrink-0 text-stone-500" />
+          <div className="min-w-0 text-sm text-stone-700">
+            <p className="font-semibold text-stone-900">{t("Designed for Claude · turned off")}</p>
+            <p className="mt-0.5">
+              {t("The AI helper runs on Claude, Anthropic's AI, which isn't available in every country. It's turned off for this shop, so this page is a preview of what it does. Everything else in the app works without it.")}
+            </p>
+            {user.can.manageSettings && (
+              <div className="mt-3">
+                <AiSwitch paused />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      <div
+        className={ai.pausedNow ? "pointer-events-none space-y-6 opacity-50 grayscale select-none" : "space-y-6"}
+        inert={ai.pausedNow}
+        aria-disabled={ai.pausedNow || undefined}
+      >
         <TrendPanel hasKey={!!ai.apiKey} report={trend} prompt={trendPrompt(ctx)} />
         {canPulse && <PulsePanel hasKey={!!ai.apiKey} canRun={canPulse} latest={history[0] ?? null} history={history} prompt={snapshot ? pulsePrompt(snapshot, locale) : ""} />}
       </div>

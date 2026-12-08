@@ -2,6 +2,7 @@
 
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
+import { useUnsavedChanges } from "@/lib/use-unsaved-changes";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,6 +26,8 @@ export function PathEditor({
   recipes: { id: string; name: string }[];
 }) {
   const t = useT();
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty, t("You have unsaved changes. Leave without saving?"));
   const router = useRouter();
   const [name, setName] = useState(path?.name ?? "");
   const [description, setDescription] = useState(path?.description ?? "");
@@ -54,13 +57,18 @@ export function PathEditor({
 
   return (
     <form
+      onInput={() => setDirty(true)}
+      onClickCapture={(e) => (e.target as HTMLElement).closest("button[type=button]") && setDirty(true)}
       className="max-w-3xl space-y-6"
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);
         startTransition(async () => {
           const res = await savePath({ id: path?.id, name, description, steps });
-          if (res.ok) router.push(`/playbook/training/paths/${res.data.id}`);
+          if (res.ok) {
+            setDirty(false);
+            router.push(`/playbook/training/paths/${res.data.id}`);
+          }
           else setError(res.error);
         });
       }}

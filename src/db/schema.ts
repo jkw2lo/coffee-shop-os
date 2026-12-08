@@ -31,6 +31,8 @@ export const locations = sqliteTable("locations", {
   name: text("name").notNull(),
   /** IANA timezone, e.g. America/New_York. Decides what "today" means. */
   timezone: text("timezone").notNull().default("America/New_York"),
+  /** ISO currency code prices are shown in, e.g. USD or CNY. */
+  currency: text("currency").notNull().default("USD"),
   ...timestamps,
 });
 
@@ -545,6 +547,8 @@ export const users = sqliteTable("users", {
   email: text("email").unique(),
   passwordHash: text("password_hash"),
   pinHash: text("pin_hash"),
+  /** Digits in the PIN, so the keypad can sign in as soon as it's complete. */
+  pinLength: integer("pin_length"),
   active: integer("active", { mode: "boolean" }).notNull().default(true),
   /** Wrong PIN or password attempts in a row; locks briefly after too many. */
   failedAttempts: integer("failed_attempts").notNull().default(0),
@@ -574,12 +578,35 @@ export const sessions = sqliteTable("sessions", {
 // ── Sales (imported from the POS) ─────────────────────────────────────────
 
 /** One uploaded sales export. */
+/**
+ * A sales channel's export layout (Meituan, Eleme, the POS…): which column
+ * holds what, so a re-upload in the same layout imports without questions.
+ */
+export const salesSources = sqliteTable("sales_sources", {
+  id: id(),
+  locationId: text("location_id")
+    .notNull()
+    .references(() => locations.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  /** Column headings of the file it was saved from, to recognise the layout. */
+  headers: text("headers", { mode: "json" }).$type<string[]>().notNull(),
+  /** Which row (0-based) the headings are on; reports often have a title first. */
+  headerRow: integer("header_row").notNull().default(0),
+  /** Heading names per field: date, item, variant, quantity, netSales. */
+  columns: text("columns", { mode: "json" })
+    .$type<{ date: string; item: string; variant: string | null; quantity: string; netSales: string | null }>()
+    .notNull(),
+  ...timestamps,
+});
+
 export const salesImports = sqliteTable("sales_imports", {
   id: id(),
   locationId: text("location_id")
     .notNull()
     .references(() => locations.id, { onDelete: "cascade" }),
   filename: text("filename").notNull(),
+  /** The channel it came from; re-imports only replace that channel's sales. */
+  sourceId: text("source_id").references(() => salesSources.id, { onDelete: "set null" }),
   /** First and last sales date in the file, "YYYY-MM-DD". */
   startDate: text("start_date").notNull(),
   endDate: text("end_date").notNull(),

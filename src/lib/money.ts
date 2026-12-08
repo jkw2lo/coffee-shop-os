@@ -1,20 +1,32 @@
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-const usdPrecise = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 4,
-});
+import { getCurrency, type Currency } from "./currency";
 
+const formatters = new Map<string, Intl.NumberFormat>();
+function formatter(c: Currency, precise: boolean) {
+  const key = `${c}:${precise}`;
+  let f = formatters.get(key);
+  if (!f) {
+    const digits = new Intl.NumberFormat("en-US", { style: "currency", currency: c }).resolvedOptions().maximumFractionDigits ?? 2;
+    f = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: c,
+      currencyDisplay: "narrowSymbol",
+      ...(precise ? { minimumFractionDigits: digits, maximumFractionDigits: Math.max(digits, 4) } : {}),
+    });
+    formatters.set(key, f);
+  }
+  return f;
+}
+
+/** A price in the shop's currency: "$4.75", "¥28.00". */
 export function formatMoney(n: number | null | undefined): string {
   if (n === null || n === undefined || !Number.isFinite(n)) return "—";
-  return usd.format(n);
+  return formatter(getCurrency(), false).format(n);
 }
 
 /** Like formatMoney but keeps sub-cent precision, for unit costs. */
 export function formatMoneyPrecise(n: number | null | undefined): string {
   if (n === null || n === undefined || !Number.isFinite(n)) return "—";
-  return Math.abs(n) >= 1 ? usd.format(n) : usdPrecise.format(n);
+  return formatter(getCurrency(), Math.abs(n) < 1).format(n);
 }
 
 export function formatPercent(fraction: number | null | undefined, digits = 0): string {

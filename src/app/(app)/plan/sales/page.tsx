@@ -5,9 +5,9 @@ import { connection } from "next/server";
 import { DeleteImportButton } from "@/components/sales/delete-import-button";
 import { MappingTable } from "@/components/sales/mapping-table";
 import { SalesImporter } from "@/components/sales/sales-importer";
-import { Card } from "@/components/ui";
+import { Badge, Card } from "@/components/ui";
 import { formatMoney } from "@/lib/money";
-import { getImports, getMappings, getRecipeChoices } from "@/lib/sales/queries";
+import { getImports, getMappings, getRecipeChoices, getSalesSources } from "@/lib/sales/queries";
 import { getCurrentUser } from "@/lib/session";
 import { getMainLocation } from "@/lib/shop";
 
@@ -16,15 +16,16 @@ export const metadata: Metadata = { title: "Sales data" };
 export default async function SalesDataPage() {
   await connection();
   const [loc, user] = await Promise.all([getMainLocation(), getCurrentUser()]);
-  const [imports, mappings, recipes] = await Promise.all([
+  const [imports, mappings, recipes, sources] = await Promise.all([
     getImports(loc.id),
     getMappings(loc.id),
     getRecipeChoices(),
+    getSalesSources(loc.id),
   ]);
 
   return (
     <div className="space-y-6">
-      {user.can.importSales && <SalesImporter />}
+      {user.can.importSales && <SalesImporter sources={sources} />}
       <MappingTable rows={mappings} recipes={recipes} canEdit={user.can.mapMenu} />
       <Card className="overflow-hidden">
         <h2 className="border-b border-stone-100 px-5 py-3 font-semibold text-stone-900"><Tr text={"Imports"} /></h2>
@@ -35,7 +36,7 @@ export default async function SalesDataPage() {
             {imports.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-3 px-5 py-2.5 text-sm">
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium text-stone-900">{i.filename}</span>
+                  <span className="flex flex-wrap items-center gap-2 font-medium break-all text-stone-900">{i.source && <Badge tone="brand">{i.source}</Badge>}{i.filename}</span>
                   <span className="text-xs text-stone-500">
                     <ShopDate date={i.startDate} /> – <ShopDate date={i.endDate} year />{" "}<Tr text={"· {rowCount} lines · imported by {importedBy}"} vars={{ rowCount: i.rowCount, importedBy: i.importedBy }} /></span>
                 </span>

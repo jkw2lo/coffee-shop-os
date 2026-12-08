@@ -1,5 +1,6 @@
 "use server";
 
+import { CURRENCIES, currencyForTimezone, setCurrency } from "@/lib/currency";
 import { eq, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { setSetting } from "@/lib/setup/progress";
@@ -63,6 +64,8 @@ export async function signInWithPin(
     return { ok: false, error: "Wrong PIN." };
   }
   await recordSuccess(user.id);
+  // Learn the PIN's length so next time the keypad signs in without pressing Go.
+  if (user.pinLength !== pin.length) await db.update(users).set({ pinLength: pin.length }).where(eq(users.id, user.id));
   await createSession(user.id, "pin");
   redirect(safeNext(next));
 }
@@ -106,6 +109,7 @@ export async function signOut(): Promise<void> {
 const setupSchema = z.object({
   shopName: z.string().trim().min(1, "Name your shop").max(80),
   timezone: z.string().refine((tz) => Intl.supportedValuesOf("timeZone").includes(tz), "Pick a timezone"),
+  currency: z.enum(CURRENCIES).optional(),
   name: z.string().trim().min(1, "Add your name").max(60),
   email: z.email("Enter a valid email").max(200),
   password: z.string().min(10, "Use at least 10 characters").max(200),
@@ -128,14 +132,18 @@ export async function setupOwner(raw: unknown): Promise<ActionResult> {
       email: s.email.toLowerCase(),
       passwordHash: await hashSecret(s.password),
       pinHash: await hashSecret(s.pin),
+      pinLength: s.pin.length,
     })
     .returning({ id: users.id });
   const [loc] = await db.select({ id: locations.id }).from(locations).limit(1);
+  // The owner's pick; older forms without one get the usual currency for the timezone.
+  const currency = s.currency ?? currencyForTimezone(s.timezone);
   if (loc) {
-    await db.update(locations).set({ name: s.shopName, timezone: s.timezone }).where(eq(locations.id, loc.id));
+    await db.update(locations).set({ name: s.shopName, timezone: s.timezone, currency }).where(eq(locations.id, loc.id));
   } else {
-    await db.insert(locations).values({ name: s.shopName, timezone: s.timezone });
+    await db.insert(locations).values({ name: s.shopName, timezone: s.timezone, currency });
   }
+  setCurrency(currency);
   updateTag(LOCATIONS_TAG);
   // They just chose the name and timezone, so that setup step is done.
   await setSetting("setup.shopConfirmed", true);

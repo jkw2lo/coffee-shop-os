@@ -17,7 +17,7 @@ import { shopSnapshot, trendContext } from "./snapshot";
 
 type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };
 
-export async function saveAiSettings(raw: { apiKey?: string; area: string; style: string; nudges: boolean }): Promise<Result> {
+export async function saveAiSettings(raw: { apiKey?: string; area: string; style: string; nudges: boolean; paused?: boolean }): Promise<Result> {
   if (DEMO) return { ok: false, error: DEMO_OFF };
   const user = await getCurrentUser();
   if (!user.can.manageSettings) return { ok: false, error: "Only the owner can change the AI helper." };
@@ -43,6 +43,7 @@ export async function scanTrends(): Promise<Result> {
   const user = await getCurrentUser();
   if (!user.canEditRecipes) return { ok: false, error: "Only owners and managers can look for trends." };
   const ai = await getAiSettings();
+  if (ai.pausedNow) return { ok: false, error: "The AI helper is paused. An owner can turn it on in AI settings." };
   if (!ai.apiKey) return { ok: false, error: "Add an API key in Settings → AI helper first." };
   const shop = await getMainLocation();
   const res = await runTrendScan(ai.apiKey, await trendContext(ai.area, ai.style, await getLocale()), shop.timezone);
@@ -56,6 +57,7 @@ export async function runPulse(): Promise<Result> {
   const user = await getCurrentUser();
   if (!user.can.viewReports || !user.can.manageStock) return { ok: false, error: "Only owners and managers can run a pulse check." };
   const ai = await getAiSettings();
+  if (ai.pausedNow) return { ok: false, error: "The AI helper is paused. An owner can turn it on in AI settings." };
   if (!ai.apiKey) return { ok: false, error: "Add an API key in Settings → AI helper first." };
   const res = await runPulseCheck(ai.apiKey, await shopSnapshot(), await getLocale());
   if (!res.ok) return res;
@@ -122,4 +124,15 @@ export async function addIdeaAsDraft(reportId: string, index: number): Promise<R
   await db.update(aiReports).set({ data: { ...row.data, added } }).where(eq(aiReports.id, reportId));
   refresh();
   return { ok: true, data: { id: res.data.id } };
+}
+
+/** Turns the AI helper on or off for the whole shop. */
+export async function setAiPaused(paused: boolean): Promise<Result> {
+  if (DEMO) return { ok: false, error: DEMO_OFF };
+  const user = await getCurrentUser();
+  if (!user.can.manageSettings) return { ok: false, error: "Only the owner can change the AI helper." };
+  const current = readAiSettings((await db.query.appSettings.findFirst({ where: (s, { eq }) => eq(s.key, "ai") }))?.value);
+  await writeAiSettings({ ...current, paused });
+  refresh();
+  return { ok: true, data: null };
 }
