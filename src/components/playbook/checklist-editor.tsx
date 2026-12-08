@@ -2,7 +2,7 @@
 
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -204,7 +204,22 @@ export function ChecklistEditor({
 
       <Card className="p-5">
         <h2 className="font-semibold text-stone-900"><Tr text={"Items"} /></h2>
-        <p className="mb-4 text-sm text-stone-500"><Tr text={"Readings outside their limits are flagged, and staff must say what they did about it before signing off."} /></p>
+        <p className="text-sm text-stone-500"><Tr text={"Readings outside their limits are flagged, and staff must say what they did about it before signing off."} /></p>
+        <p className="mb-4 mt-2 flex items-start gap-2 rounded-lg bg-brand-50/70 px-3 py-2 text-sm text-stone-700 ring-1 ring-brand-100">
+          <BookOpen className="mt-0.5 size-4 shrink-0 text-brand-700" />
+          <span>
+            {sops.length > 0 ? (
+              <Tr text={"Pick a procedure under \"Linked procedure\" on any item, and staff can open its steps, or step through it, while they run the checklist."} />
+            ) : (
+              <>
+                <Tr text={"To show staff how to do an item, write a procedure first, then link it here."} />{" "}
+                <Link href="/playbook/procedures/new" target="_blank" className="font-medium text-brand-700 hover:underline">
+                  <Tr text={"Write a procedure"} />
+                </Link>
+              </>
+            )}
+          </span>
+        </p>
         <ol className="space-y-3">
           {items.map((item, i) => {
             const measured = item.kind === "temperature" || item.kind === "number";
@@ -300,9 +315,9 @@ export function ChecklistEditor({
                     value={item.sopId}
                     onChange={(e) => update(item.id, { sopId: e.target.value })}
                   >
-                    <option value="">{t("No linked procedure")}</option>
+                    <option value="">{t("Linked procedure: none")}</option>
                     {sops.map((s) => (
-                      <option key={s.id} value={s.id}>{t("How to: {title}")}</option>
+                      <option key={s.id} value={s.id}>{t("How to: {title}", { title: s.title })}</option>
                     ))}
                   </select>
                   <label className="flex items-center gap-1.5 text-stone-600">

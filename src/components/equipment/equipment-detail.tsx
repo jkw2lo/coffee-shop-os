@@ -3,6 +3,7 @@
 import { ShopDate } from "@/components/local-date";
 import { useLocale } from "@/i18n/client";
 import { Tr } from "@/components/tr";
+import { SopLinks } from "@/components/playbook/sop-links";
 import { useT } from "@/i18n/client";
 import {
   AlertTriangle,
@@ -275,13 +276,8 @@ function TaskRowView({
           <p className="font-medium text-stone-900">{task.title}</p>
           <p className="text-xs text-stone-500">{task.intervalDays > 1 ? <Tr text={"Every {intervalDays} days"} vars={{ intervalDays: task.intervalDays }} /> : <Tr text={"Every {intervalDays} day"} vars={{ intervalDays: task.intervalDays }} />} ·{" "}
             {task.lastDoneDate ? t("last done {date}", { date: formatShopDate(task.lastDoneDate, { locale }) }) : <Tr text={"never done"} />}
-            {task.sopId && task.sopTitle && (
-              <>
-                {" · "}
-                <Link href={`/playbook/procedures/${task.sopId}`} className="text-brand-700 hover:underline"><Tr text={"How to"} /></Link>
-              </>
-            )}
           </p>
+          {task.sopId && task.sopTitle && <SopLinks id={task.sopId} title={task.sopTitle} className="mt-1" />}
         </div>
         <Badge tone={DUE_TONE[task.status]}>
           {task.status === "overdue" ? t("Overdue {n}d", { n: -task.daysLeft }) : task.status === "due" ? <Tr text={"Due today"} /> : t("Due {when}", { when: describeDays(task.daysLeft, t) })}

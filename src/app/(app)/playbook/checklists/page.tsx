@@ -6,18 +6,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState, LinkButton } from "@/components/ui";
 import { describeSchedule } from "@/lib/playbook/format";
-import { getChecklists } from "@/lib/playbook/queries";
+import { getChecklists, getSopList } from "@/lib/playbook/queries";
+import { PlaybookHowItWorks } from "@/components/playbook/how-it-works";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Checklists" };
 
 export default async function ChecklistsPage() {
   const t = await getT();
-  const [all, user] = await Promise.all([getChecklists(), getCurrentUser()]);
+  const [all, user, sops] = await Promise.all([getChecklists(), getCurrentUser(), getSopList()]);
+  const linked = new Set(all.flatMap((c) => c.items.map((i) => i.sopId).filter(Boolean)));
+  const example = sops.find((s) => s.status === "active" && s.stepCount > 1 && linked.has(s.id)) ?? sops.find((s) => s.status === "active" && s.stepCount > 1) ?? null;
   const live = all.filter((c) => !c.archived);
   const archived = all.filter((c) => c.archived);
   return (
     <>
+      <PlaybookHowItWorks example={example && { id: example.id, title: example.title }} canEdit={user.can.editPlaybook} />
       <div className="mb-4 flex items-center justify-between gap-3">
         <p className="text-sm text-stone-600"><Tr text={"The checklists your team runs, and when each is due."} />{" "}<InfoTip id="playbook.checklists" />
         </p>

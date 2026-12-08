@@ -95,6 +95,17 @@ async function Loader({ params }: Pick<PageProps<"/playbook/procedures/[id]">, "
           </ol>
         </Card>
         <aside className="space-y-6 print:hidden">
+          {sop.usedIn.length === 0 && user.can.editPlaybook && !archived && (
+            <Card className="p-4">
+              <h3 className="mb-1 text-sm font-semibold text-stone-900"><Tr text={"Not on a checklist yet"} /></h3>
+              <p className="text-sm text-stone-600">
+                <Tr text={"To have staff use this on shift, edit a checklist and pick this procedure under \"Linked procedure\" on the item it explains."} />
+              </p>
+              <Link href="/playbook/checklists" className="mt-2 inline-block text-sm font-medium text-brand-700 hover:underline">
+                <Tr text={"Go to checklists"} />
+              </Link>
+            </Card>
+          )}
           {sop.usedIn.length > 0 && (
             <Card className="p-4">
               <h3 className="mb-2 text-sm font-semibold text-stone-900"><Tr text={"Linked from checklists"} /></h3>

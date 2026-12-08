@@ -2,6 +2,7 @@
 
 import { LocalDate, ShopDate } from "@/components/local-date";
 import { Tr } from "@/components/tr";
+import { SopLinks } from "@/components/playbook/sop-links";
 import { useT } from "@/i18n/client";
 import type { T } from "@/i18n/translate";
 import {
@@ -9,7 +10,6 @@ import {
   Check,
   ChevronRight,
   CircleCheck,
-  ExternalLink,
   LockOpen,
 } from "lucide-react";
 import Link from "next/link";
@@ -224,14 +224,7 @@ function ItemRow({
 
   const meta = (
     <>
-      {item.sopId && item.sopTitle && (
-        <Link
-          href={`/playbook/procedures/${item.sopId}`}
-          target="_blank"
-          className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
-        ><Tr text={"How to"} />{" "}<ExternalLink className="size-3" />
-        </Link>
-      )}
+      {item.sopId && item.sopTitle && <SopLinks id={item.sopId} title={item.sopTitle} newTab className="justify-end" />}
       {result?.done && result.recordedBy && (
         <span className="text-xs text-stone-400">
           {result.recordedBy} · <LocalDate value={result.recordedAt} kind="time" />

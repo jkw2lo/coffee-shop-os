@@ -1,6 +1,7 @@
 import { ShopDate } from "@/components/local-date";
 import { getT } from "@/i18n/server";
 import { Tr } from "@/components/tr";
+import { SopLinks } from "@/components/playbook/sop-links";
 import { ChevronRight, Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -71,12 +72,7 @@ async function Loader({ params }: Pick<PageProps<"/playbook/checklists/[id]">, "
                 <span className="min-w-0 flex-1">
                   <span className="text-stone-900">{i.label}</span>
                   {!i.required && <span className="ml-1.5 text-xs text-stone-400"><Tr text={"optional"} /></span>}
-                  {i.sopTitle && i.sopId && (
-                    <Link
-                      href={`/playbook/procedures/${i.sopId}`}
-                      className="block text-xs text-brand-700 hover:underline"
-                    ><Tr text={"How to: {sopTitle}"} vars={{ sopTitle: i.sopTitle }} /></Link>
-                  )}
+                  {i.sopTitle && i.sopId && <SopLinks id={i.sopId} title={i.sopTitle} className="mt-1 flex" />}
                 </span>
                 <span className="shrink-0 text-right text-xs text-stone-500">
                   {t(KIND[i.kind])}

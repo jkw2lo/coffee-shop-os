@@ -68,11 +68,11 @@ export const HELP = {
   },
   "playbook.checklists": {
     title: "Checklists",
-    body: "Repeating lists like Opening and Closing. Set which days they run and when they must be finished. Readings like fridge temperatures are flagged if they're out of range.",
+    body: "Repeating lists like Opening and Closing. Set which days they run and when they must be finished. Readings like fridge temperatures are flagged if they're out of range. Link a procedure to any item so staff can see how to do it, or step through it, during the shift.",
   },
   "playbook.procedures": {
     title: "Procedures",
-    body: "Step-by-step instructions (SOPs) for how things are done here, with tips, warnings and photos. Link them from checklist items so staff can look up how to do a task.",
+    body: "Step-by-step instructions (SOPs) for how things are done here, with tips, warnings, photos and timers. Write the procedure first, then link it from a checklist item so staff can look it up, or tap Step through for a full-screen guide.",
   },
   "playbook.logs": {
     title: "Logs",
