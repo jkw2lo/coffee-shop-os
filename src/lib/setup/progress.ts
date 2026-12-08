@@ -140,6 +140,7 @@ export async function getSetupSteps(t: T = (s, v) => fill(s, v)): Promise<SetupS
       optional: false,
       links: [
         { href: "/start/checklists", label: t("Add starter checklists"), primary: true },
+        { href: "/start/checklists#procedures", label: t("Add starter procedures") },
         { href: "/playbook/checklists/new", label: t("Write your own") },
       ],
       detail: howMany(checklistCount, "{n} checklist", "{n} checklists"),

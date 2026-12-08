@@ -11,6 +11,7 @@ import { DESIGN_INFO, PATTERNS } from "@/lib/brand/designs";
 import { MILESTONES } from "@/lib/features";
 import { RECIPE_TEMPLATES, TEMPLATE_GROUPS, TEMPLATE_ITEMS } from "@/lib/setup/recipe-templates";
 import { STARTER_CHECKLISTS } from "@/lib/setup/starter-checklists";
+import { STARTER_PROCEDURES } from "@/lib/setup/starter-procedures";
 import { WEEKDAY_LABELS } from "@/lib/stock/format";
 import { COMPLIANCE_KIND_LABELS, EQUIPMENT_KIND_LABELS, EXPIRY_LABEL } from "@/lib/equipment/labels";
 import { STATUS_LABEL } from "@/lib/inventory/format";
@@ -119,6 +120,7 @@ function tableStrings(): string[] {
       ...r.lines.flatMap((l) => (l.note ? [l.note] : [])),
     ]),
     ...STARTER_CHECKLISTS.flatMap((c) => [c.name, c.description, ...c.items.map((i) => i.label)]),
+    ...STARTER_PROCEDURES.flatMap((p) => [p.title, p.category, p.summary, ...p.steps.flatMap((st) => [st.text, ...(st.note ? [st.note] : [])])]),
     ...MASCOT_CHATTER,
     ...Object.values(MASCOT_COUNTED_LINES).flatMap((l) => [l.one, l.many]),
     ...Object.values(ATTENTION_TEXT).flatMap((a) => [a.one, a.many]),

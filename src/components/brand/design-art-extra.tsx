@@ -1,11 +1,11 @@
 "use client";
 
-import qrcode from "qrcode-generator";
 import { Mascot } from "@/components/mascot/mascot";
 import { useT } from "@/i18n/client";
 import { formatPrice, fromPrice, pickRecipe, wrapText, type DesignData, type MenuRecipe } from "@/lib/brand/designs";
 import { textOn, type BrandKit } from "@/lib/brand/kit";
 import type { MascotSettings } from "@/lib/mascot";
+import { wifiQr } from "@/lib/brand/wifi-qr";
 import { FONT_BOLD, FONT_FAMILY } from "./fonts";
 import { fitSize, LogoAt } from "./logo";
 
@@ -217,18 +217,6 @@ export function LabelArt({ kit, d, menu }: { kit: BrandKit; d: DesignData<"label
 }
 
 // ── Signs ────────────────────────────────────────────────────────────────
-
-/** Wi-Fi join code: phones that scan it offer to join the network. */
-function wifiQr(network: string, password: string) {
-  const esc = (s: string) => s.replace(/([\\;,:"])/g, "\\$1");
-  const q = qrcode(0, "M");
-  q.addData(`WIFI:T:${password ? "WPA" : "nopass"};S:${esc(network)};P:${esc(password)};;`, "Byte");
-  q.make();
-  const n = q.getModuleCount();
-  let d = "";
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
-  return { d, n };
-}
 
 const CHALK = { bg: "#262c2e", frame: "#8a6a4a", text: "#f3efe6", accent: "#f2c66d" };
 

@@ -2,11 +2,12 @@
 
 import { useT } from "@/i18n/client";
 import { Tr } from "@/components/tr";
-import { Check, Thermometer } from "lucide-react";
+import { BookOpen, Check, Thermometer } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Badge, Button, Card, LinkButton, cn } from "@/components/ui";
 import { addStarterChecklists } from "@/lib/setup/starter-actions";
 import { STARTER_CHECKLISTS } from "@/lib/setup/starter-checklists";
+import { STARTER_ITEM_PROCEDURE } from "@/lib/setup/starter-procedures";
 
 const time = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
@@ -32,7 +33,7 @@ export function StarterChecklistPicker({ existing }: { existing: string[] }) {
         </span>
         <p className="font-semibold text-stone-900">{added === 1 ? <Tr text={"Added {added} checklist"} vars={{ added }} /> : <Tr text={"Added {added} checklists"} vars={{ added }} />}
         </p>
-        <p className="mt-1 text-sm text-stone-600"><Tr text={"They show up on Today at their times. Edit the items and times to fit your shop."} /></p>
+        <p className="mt-1 text-sm text-stone-600"><Tr text={"They show up on Today at their times, and items marked with a book link to a step-by-step procedure. Edit the items and times to fit your shop."} /></p>
         <div className="mt-4 flex justify-center gap-2">
           <LinkButton href="/playbook/checklists"><Tr text={"Edit checklists"} /></LinkButton>
           <LinkButton href="/start" variant="primary"><Tr text={"Back to setup"} /></LinkButton>
@@ -43,6 +44,10 @@ export function StarterChecklistPicker({ existing }: { existing: string[] }) {
 
   return (
     <>
+      <p className="mb-3 flex items-center gap-1.5 text-sm text-stone-600">
+        <BookOpen className="size-4 text-brand-600" />
+        <Tr text={"Items with a book come with a step-by-step procedure, linked for you."} />
+      </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {STARTER_CHECKLISTS.map((c) => {
           const already = have.has(c.name.toLowerCase());
@@ -88,6 +93,9 @@ export function StarterChecklistPicker({ existing }: { existing: string[] }) {
                     )}
                     <span>
                       {t(i.label)}
+                      {STARTER_ITEM_PROCEDURE[i.label] && (
+                        <BookOpen className="ml-1.5 inline size-3.5 text-brand-600" aria-label={t("Comes with a procedure")} />
+                      )}
                       {i.min != null && i.max != null && (
                         <span className="text-stone-400">
                           {" "}

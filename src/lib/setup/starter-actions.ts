@@ -7,7 +7,8 @@ import { getCurrentUser } from "@/lib/session";
 import { ITEMS_TAG, PLAYBOOK_TAG, RECIPES_TAG } from "@/lib/tags";
 import { RecipeSaveError } from "@/lib/recipes/mutations";
 import type { ImportIssue } from "./recipe-import";
-import { createStarterChecklists, createStarterRecipes, importRecipesFromCsv } from "./starter-write";
+import { createStarterChecklists,
+  createStarterProcedures, createStarterRecipes, importRecipesFromCsv } from "./starter-write";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -32,7 +33,7 @@ export async function addStarterRecipes(
 export async function addStarterChecklists(names: string[]): Promise<Result<{ added: number }>> {
   const user = await getCurrentUser();
   if (!user.can.editPlaybook) return { ok: false, error: "Only owners and managers can add checklists." };
-  const added = await createStarterChecklists(db, Array.isArray(names) ? names.map(String) : [], await getT());
+  const added = await createStarterChecklists(db, Array.isArray(names) ? names.map(String) : [], await getT(), user.name);
   if (added === 0) return { ok: false, error: "You already have those checklists." };
   updateTag(PLAYBOOK_TAG);
   return { ok: true, data: { added } };
@@ -59,4 +60,13 @@ export async function importRecipeSpreadsheet(
     if (e instanceof RecipeSaveError) return { ok: false, error: e.message };
     throw e;
   }
+}
+
+export async function addStarterProcedures(keys: string[]): Promise<Result<{ created: number; linked: number }>> {
+  const user = await getCurrentUser();
+  if (!user.can.editPlaybook) return { ok: false, error: "Only owners and managers can add procedures." };
+  const res = await createStarterProcedures(db, Array.isArray(keys) ? keys.map(String) : [], user.name, await getT());
+  if (res.created === 0 && res.linked === 0) return { ok: false, error: "You already have those procedures, and they're linked." };
+  updateTag(PLAYBOOK_TAG);
+  return { ok: true, data: res };
 }

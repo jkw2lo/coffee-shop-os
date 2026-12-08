@@ -38,6 +38,13 @@ export default async function ProceduresPage() {
         <EmptyState
           title={t("No procedures yet")}
           description={t("Write down how your shop opens, closes, cleans and serves.")}
+          action={
+            user.can.editPlaybook ? (
+              <LinkButton href="/start/checklists#procedures" variant="primary">
+                <Plus className="size-4" /> {t("Add starter procedures")}
+              </LinkButton>
+            ) : undefined
+          }
         />
       ) : (
         <div className="space-y-8">

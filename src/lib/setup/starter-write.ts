@@ -1,11 +1,13 @@
 import type { Db } from "@/db";
-import { checklistItems, checklists, items, recipes } from "@/db/schema";
+import { and, eq, isNull } from "drizzle-orm";
+import { checklistItems, checklists, items, recipes, sopSteps, sopVersions, sops } from "@/db/schema";
 import { loadEdges } from "@/lib/recipes/edges";
 import { writeRecipe } from "@/lib/recipes/mutations";
 import type { RecipeInput } from "@/lib/recipes/validation";
 import { parseRecipeCsv, planRecipeImport } from "./recipe-import";
 import { planStarterRecipes, TEMPLATE_ITEMS } from "./recipe-templates";
 import { STARTER_CHECKLISTS } from "./starter-checklists";
+import { STARTER_ITEM_PROCEDURE, STARTER_PROCEDURES } from "./starter-procedures";
 import type { T } from "@/i18n/translate";
 
 const same: T = (s) => s;
@@ -99,7 +101,80 @@ export async function createStarterRecipes(db: Db, picked: string[], changedBy: 
 }
 
 /** Adds the named starter checklists the shop doesn't already have. Returns how many. */
-export async function createStarterChecklists(db: Db, names: string[], tr: T = same) {
+/**
+ * Makes sure the given starter procedures exist, reusing any the shop already
+ * has by title. Returns each procedure's id by starter key.
+ */
+async function ensureStarterProcedures(db: Db, keys: string[], changedBy: string, tr: T) {
+  const rows = await db.select({ id: sops.id, title: sops.title, status: sops.status }).from(sops);
+  const byTitle = new Map(rows.filter((r) => r.status !== "archived").map((r) => [key(r.title), r.id]));
+  const ids = new Map<string, string>();
+  let created = 0;
+  for (const p of STARTER_PROCEDURES.filter((sp) => keys.includes(sp.key))) {
+    const found = byTitle.get(key(tr(p.title))) ?? byTitle.get(key(p.title));
+    if (found) {
+      ids.set(p.key, found);
+      continue;
+    }
+    const id = crypto.randomUUID();
+    const steps = p.steps.map((st) => ({
+      id: crypto.randomUUID(),
+      text: tr(st.text),
+      note: st.note ? tr(st.note) : "",
+      photo: null,
+      timerSeconds: st.timerSeconds ?? null,
+    }));
+    const fields = { title: tr(p.title), category: tr(p.category), summary: tr(p.summary), status: "active" as const };
+    await db.insert(sops).values({ id, ...fields, version: 1 });
+    await db.insert(sopSteps).values(steps.map((st, i) => ({ ...st, sopId: id, sortOrder: i })));
+    await db.insert(sopVersions).values({
+      sopId: id,
+      version: 1,
+      changeNote: tr("Starter procedure"),
+      changedBy,
+      notify: false,
+      snapshot: { id, ...fields, changeNote: "", steps },
+    });
+    ids.set(p.key, id);
+    created++;
+  }
+  return { ids, created };
+}
+
+/** The starter procedure keys used by the given starter checklists. */
+const proceduresFor = (names: string[]) => [
+  ...new Set(
+    STARTER_CHECKLISTS.filter((c) => names.includes(c.name))
+      .flatMap((c) => c.items.map((i) => STARTER_ITEM_PROCEDURE[i.label]))
+      .filter(Boolean),
+  ),
+];
+
+/**
+ * Adds the picked starter procedures and links them to checklist items that
+ * match a starter item and have no procedure yet. Returns how many of each.
+ */
+export async function createStarterProcedures(db: Db, keys: string[], changedBy: string, tr: T = same) {
+  const { ids, created } = await ensureStarterProcedures(db, keys, changedBy, tr);
+  const byLabel = new Map<string, string>();
+  for (const [label, k] of Object.entries(STARTER_ITEM_PROCEDURE)) {
+    const id = ids.get(k);
+    if (!id) continue;
+    byLabel.set(key(label), id);
+    byLabel.set(key(tr(label)), id);
+  }
+  const open = await db.select({ id: checklistItems.id, label: checklistItems.label }).from(checklistItems).where(isNull(checklistItems.sopId));
+  let linked = 0;
+  for (const item of open) {
+    const id = byLabel.get(key(item.label));
+    if (!id) continue;
+    await db.update(checklistItems).set({ sopId: id }).where(and(eq(checklistItems.id, item.id), isNull(checklistItems.sopId)));
+    linked++;
+  }
+  return { created, linked };
+}
+
+export async function createStarterChecklists(db: Db, names: string[], tr: T = same, changedBy = "Setup") {
   const existing = new Set(
     (await db.select({ name: checklists.name }).from(checklists)).map((c) => key(c.name)),
   );
@@ -107,6 +182,9 @@ export async function createStarterChecklists(db: Db, names: string[], tr: T = s
     (c) => names.includes(c.name) && !existing.has(key(c.name)) && !existing.has(key(tr(c.name))),
   );
   if (toAdd.length === 0) return 0;
+  // Each item that has a starter procedure gets linked to it, so staff can
+  // tap How to or Step through from the checklist.
+  const { ids } = await ensureStarterProcedures(db, proceduresFor(toAdd.map((c) => c.name)), changedBy, tr);
   await db.transaction(async (tx) => {
     let order = existing.size;
     for (const c of toAdd) {
@@ -130,6 +208,7 @@ export async function createStarterChecklists(db: Db, names: string[], tr: T = s
           min: item.min ?? null,
           max: item.max ?? null,
           required: item.required ?? true,
+          sopId: STARTER_ITEM_PROCEDURE[item.label] ? (ids.get(STARTER_ITEM_PROCEDURE[item.label]) ?? null) : null,
         })),
       );
     }

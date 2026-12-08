@@ -49,8 +49,18 @@ key are turned off. Run `npm run db:reset` in its terminal to start the sample s
     <td><img src="docs/screenshots/plan.webp" alt="Plan overview with net sales, food cost percentage, waste and a sales chart" /><br /><sub><b>Plan</b>: sales, food cost %, waste and top sellers from POS exports</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/appearance.webp" alt="Colour themes and the shop mascot designer" /><br /><sub><b>Make it yours</b>: colour themes, larger text and a mascot coworker</sub></td>
+    <td colspan="2"><img src="docs/screenshots/step-through.webp" alt="Step-through mode on a tablet: one big step with a running ten-minute timer" /><br /><sub><b>Step through</b> any procedure full screen: tap to tick each step off, with timers that keep running while you work</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/brand-studio.webp" alt="Brand studio with cups, bags, napkins, cards, menu boards, promos, stickers, labels, signs and social posts" /><br /><sub><b>Brand studio</b>: every design uses your kit and recipes, from cups and menu boards to stickers, allergen labels, a Wi-Fi sign and Instagram posts</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/logo-set.webp" alt="Logo set: full colour, reversed, one colour, avatar and app icon" /><br /><sub><b>Logo set and brand guide</b> to hand to printers and designers</sub></td>
+    <td><img src="docs/screenshots/appearance.webp" alt="Colour themes and the hand-drawn shop mascot" /><br /><sub><b>Make it yours</b>: colour themes, larger text and a mascot coworker in three drawing styles</sub></td>
+  </tr>
+  <tr>
     <td><img src="docs/screenshots/timeclock.webp" alt="Time clock with a weekly timesheet" /><br /><sub><b>Time clock</b> with breaks and weekly timesheets to check payroll against</sub></td>
+    <td></td>
   </tr>
 </table>
 
