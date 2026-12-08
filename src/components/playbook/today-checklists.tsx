@@ -2,7 +2,7 @@ import { getT, getLocale } from "@/i18n/server";
 import { formatClock } from "@/i18n/translate";
 import { Tr } from "@/components/tr";
 import { InfoTip } from "@/components/info-tip";
-import { AlertTriangle, ArrowRight } from "lucide-react";
+import { AlertTriangle, ArrowRight, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Card, cn, LinkButton } from "@/components/ui";
@@ -72,13 +72,39 @@ export async function TodayChecklists({ compact = false, attentionOnly = false }
     );
   }
 
+  // Most urgent first; finished ones collapse into a short list underneath.
+  const ORDER = { overdue: 0, in_progress: 1, due: 2, upcoming: 3, done: 4 } as const;
+  const open = rows.filter((r) => r.status !== "done").sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+  const finished = rows.filter((r) => r.status === "done" && r.run);
+
   return (
     <div>
       {!compact && (
         <p className="mb-3 text-sm text-stone-600"><Tr text={"{date} · {doneCount} of {length} done"} vars={{ date: formatShopDate(now.date, { locale }), doneCount, length: rows.length }} />{" "}<InfoTip id="playbook.today" />
         </p>
       )}
-      <ChecklistCards rows={rows} compact={compact} locale={locale} t={t} />
+      {open.length > 0 && <ChecklistCards rows={open} compact={compact} locale={locale} t={t} />}
+      {finished.length > 0 && (
+        <div className={open.length > 0 ? "mt-6" : ""}>
+          <h3 className="mb-2 text-xs font-semibold tracking-wider text-stone-500 uppercase"><Tr text={"Done today"} /></h3>
+          <ul className="divide-y divide-stone-100 overflow-hidden rounded-xl bg-white ring-1 ring-stone-200">
+            {finished.map(({ c, run }) => (
+              <li key={c.id}>
+                <Link href={`/playbook/runs/${run!.id}`} className="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-stone-50">
+                  <CircleCheck className="size-5 shrink-0 text-emerald-600" />
+                  <span className="min-w-0 flex-1">
+                    <span className="font-medium text-stone-900">{c.name}</span>
+                    {run?.completedAt && (
+                      <span className="text-stone-500"> · {t("Signed off by {name} at {time}", { name: run.completedBy, time: formatClock(locale, run.completedAt) })}</span>
+                    )}
+                  </span>
+                  <ArrowRight className="size-4 shrink-0 text-stone-300" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

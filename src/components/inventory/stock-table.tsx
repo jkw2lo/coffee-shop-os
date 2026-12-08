@@ -77,16 +77,16 @@ export function StockTable({ rows, areas }: { rows: StockRow[]; areas: StorageAr
           description={filter === "attention" ? t("Everything counted is at or above par.") : undefined}
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-stone-200">
-          <table className="w-full min-w-[640px] text-sm">
+        <div className="overflow-hidden rounded-xl bg-white ring-1 ring-stone-200">
+          <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-stone-100 bg-stone-50 text-left text-xs text-stone-500">
                 <th className="px-4 py-2.5 font-medium"><Tr text={"Item"} /></th>
                 <th className="px-3 py-2.5 text-right font-medium"><Tr text={"On hand"} /></th>
-                <th className="px-3 py-2.5 text-right font-medium"><Tr text={"Par"} /></th>
-                <th className="px-3 py-2.5 font-medium"><Tr text={"Status"} /></th>
-                <th className="px-3 py-2.5 font-medium"><Tr text={"Vendor"} /></th>
-                <th className="px-4 py-2.5 text-right font-medium"><Tr text={"Counted"} /></th>
+                <th className="hidden px-3 py-2.5 text-right font-medium sm:table-cell"><Tr text={"Par"} /></th>
+                <th className="hidden px-3 py-2.5 font-medium sm:table-cell"><Tr text={"Status"} /></th>
+                <th className="hidden px-3 py-2.5 font-medium lg:table-cell"><Tr text={"Vendor"} /></th>
+                <th className="hidden px-4 py-2.5 text-right font-medium lg:table-cell"><Tr text={"Counted"} /></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -99,19 +99,30 @@ export function StockTable({ rows, areas }: { rows: StockRow[]; areas: StorageAr
                     >
                       {r.name}
                     </Link>
-                    <span className="block text-xs text-stone-400">{r.storageAreaName ?? <Tr text={"No area"} />}</span>
+                    <span className="block text-xs text-stone-400">
+                      {r.storageAreaName ?? <Tr text={"No area"} />}
+                      {/* The vendor column only fits on wide screens. */}
+                      {r.costPack?.vendorName && <span className="lg:hidden"> · {r.costPack.vendorName}</span>}
+                    </span>
                   </td>
-                  <td className="px-3 py-2.5 text-right font-medium whitespace-nowrap tabular-nums">
-                    {formatCount(r.onHandBase, r.countFactor, r.countUnit)}
+                  <td className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums">
+                    <span className="font-medium">{formatCount(r.onHandBase, r.countFactor, r.countUnit)}</span>
+                    {/* On phones par and status sit under the amount. */}
+                    <span className="block text-xs text-stone-500 sm:hidden">
+                      {r.parLevel !== null && `${t("Par {n}", { n: r.parLevel })} · `}
+                      <span className={r.status === "out" ? "font-medium text-red-700" : r.status === "low" ? "font-medium text-amber-700" : ""}>
+                        <Tr text={STATUS_LABEL[r.status]} />
+                      </span>
+                    </span>
                   </td>
-                  <td className="px-3 py-2.5 text-right whitespace-nowrap text-stone-600 tabular-nums">
+                  <td className="hidden px-3 py-2.5 text-right whitespace-nowrap text-stone-600 tabular-nums sm:table-cell">
                     {r.parLevel === null ? "—" : `${r.parLevel} ${r.countUnit}`}
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td className="hidden px-3 py-2.5 whitespace-nowrap sm:table-cell">
                     <Badge tone={STATUS_TONE[r.status]}><Tr text={STATUS_LABEL[r.status]} /></Badge>
                   </td>
-                  <td className="px-3 py-2.5 text-stone-600">{r.costPack?.vendorName ?? "—"}</td>
-                  <td className="px-4 py-2.5 text-right whitespace-nowrap text-stone-500">
+                  <td className="hidden px-3 py-2.5 text-stone-600 lg:table-cell">{r.costPack?.vendorName ?? "—"}</td>
+                  <td className="hidden px-4 py-2.5 text-right whitespace-nowrap text-stone-500 lg:table-cell">
                     {r.countedAt ? <LocalDate value={r.countedAt} /> : <Tr text={"Never"} />}
                   </td>
                 </tr>

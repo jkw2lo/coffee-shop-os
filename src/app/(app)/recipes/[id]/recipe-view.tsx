@@ -20,8 +20,9 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Badge, Button, Card, cn, LinkButton } from "@/components/ui";
+import { Badge, Card, cn, LinkButton } from "@/components/ui";
 import { duplicateRecipe, setRecipeArchived } from "@/lib/recipes/actions";
+import { MoreMenu } from "@/components/more-menu";
 import { RECIPE_TYPE_LABELS } from "@/lib/recipes/constants";
 import { formatAmount, formatNumber } from "@/lib/recipes/format";
 import { StepPhoto } from "@/components/step-photo";
@@ -115,23 +116,19 @@ export function RecipeView({
             <LinkButton href={`/bar/${recipe.id}`} variant="secondary">
               <MonitorPlay className="size-4" />{" "}<Tr text={"Bar mode"} /></LinkButton>
           )}
-          <Button variant="secondary" onClick={() => window.print()}>
-            <Printer className="size-4" />{" "}<Tr text={"Print"} /></Button>
-          {canEdit && (
-            <>
-              <Button variant="secondary" onClick={onDuplicate} disabled={pending}>
-                <Copy className="size-4" />{" "}<Tr text={"Duplicate"} /></Button>
-              <Button variant="ghost" onClick={onArchive} disabled={pending}>
-                {archived ? (
-                  <>
-                    <ArchiveRestore className="size-4" />{" "}<Tr text={"Restore"} /></>
-                ) : (
-                  <>
-                    <Archive className="size-4" />{" "}<Tr text={"Archive"} /></>
-                )}
-              </Button>
-            </>
-          )}
+          <MoreMenu
+            items={[
+              { label: t("Print"), icon: <Printer className="size-4" />, onSelect: () => window.print() },
+              ...(canEdit
+                ? [
+                    { label: t("Duplicate"), icon: <Copy className="size-4" />, onSelect: onDuplicate, disabled: pending },
+                    archived
+                      ? { label: t("Restore"), icon: <ArchiveRestore className="size-4" />, onSelect: onArchive, disabled: pending }
+                      : { label: t("Archive"), icon: <Archive className="size-4" />, onSelect: onArchive, disabled: pending, danger: true },
+                  ]
+                : []),
+            ]}
+          />
         </div>
       </header>
 

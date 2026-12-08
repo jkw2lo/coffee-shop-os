@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { AlertTriangle, CalendarClock, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -46,6 +46,14 @@ export default async function TimeClockPage({ searchParams }: PageProps<"/timecl
         title={t("Time clock")}
         info={<InfoTip id="timeclock" />}
         description={t("A record of when people worked, to check payroll against. It isn't a payroll system.")}
+        actions={
+          <span
+            title={t("Coming soon")}
+            className="inline-flex cursor-default items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-stone-400 ring-1 ring-stone-200 ring-dashed"
+          >
+            <CalendarClock className="size-4" /> {t("Schedule")} <span className="text-xs">{t("· soon")}</span>
+          </span>
+        }
       />
 
       <div className="mb-6">

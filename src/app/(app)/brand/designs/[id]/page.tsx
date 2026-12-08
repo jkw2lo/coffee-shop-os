@@ -23,7 +23,7 @@ export default function DesignPage({ params }: PageProps<"/brand/designs/[id]">)
         <ArrowLeft className="size-4" />{" "}<Tr text={"Studio"} /></Link>
       <Suspense
         fallback={
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
             <Skeleton className="h-[480px]" />
             <Skeleton className="h-[480px]" />
           </div>

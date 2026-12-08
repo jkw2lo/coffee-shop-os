@@ -3,8 +3,6 @@ import { getT } from "@/i18n/server";
 import { InfoTip } from "@/components/info-tip";
 import { Suspense } from "react";
 import { TodayChecklists } from "@/components/playbook/today-checklists";
-import { TodayLowStock, TodayOrders } from "@/components/today-stock";
-import { TodayUpkeep } from "@/components/equipment/today-upkeep";
 import { TodayReads } from "@/components/training/today-reads";
 import { SetupBanner } from "@/components/setup/setup-banner";
 import { GradualCard } from "@/components/setup/gradual-card";
@@ -57,12 +55,6 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         <TodayAttention />
       </Suspense>
 
-      {user.can.editRecipes && (
-        <Suspense fallback={null}>
-          <TodayTrendNudge />
-        </Suspense>
-      )}
-
       <Suspense fallback={null}>
         <TodayReads />
       </Suspense>
@@ -73,23 +65,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
             <TodayChecklists attentionOnly />
           </Suspense>
         )}
-        <div className="grid gap-8 lg:grid-cols-2 lg:gap-6 [&:empty]:hidden">
-          {on.inventory && (
-            <Suspense fallback={null}>
-              <TodayOrders />
-            </Suspense>
-          )}
-          {on.inventory && (
-            <Suspense fallback={null}>
-              <TodayLowStock />
-            </Suspense>
-          )}
-          {user.can.viewPlaybook && on.upkeep && (
-            <Suspense fallback={null}>
-              <TodayUpkeep />
-            </Suspense>
-          )}
-        </div>
+        {user.can.editRecipes && (
+          <Suspense fallback={null}>
+            <TodayTrendNudge />
+          </Suspense>
+        )}
       </div>
     </>
   );

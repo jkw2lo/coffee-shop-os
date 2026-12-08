@@ -30,7 +30,8 @@ export function SectionLayout({
           {title}
           {help && <InfoTip id={help} />}
         </h1>
-        <p className="mt-1 text-stone-600">{description}</p>
+        {/* On phones the (i) explains the section, so the description makes room for content. */}
+        <p className="mt-1 hidden text-stone-600 sm:block">{description}</p>
       </div>
       <Suspense fallback={<StaticSectionTabs label={title} tabs={tabs} soon={soon} />}>
         <ActiveSectionTabs label={title} tabs={tabs} soon={soon} />

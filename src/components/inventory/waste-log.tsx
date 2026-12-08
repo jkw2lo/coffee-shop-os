@@ -3,6 +3,7 @@
 import { ShopDate } from "@/components/local-date";
 import { Tr } from "@/components/tr";
 import { useT } from "@/i18n/client";
+import { SearchPick } from "@/components/search-pick";
 import { InfoTip } from "@/components/info-tip";
 import { Trash2 } from "lucide-react";
 import { useMemo, useState, useTransition } from "react";
@@ -116,7 +117,7 @@ export function WasteLog({
   }, [entries, weekStart]);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-6">
         {canLog && (
         <Card className="p-5">
@@ -149,27 +150,17 @@ export function WasteLog({
               </div>
             )}
             <Field label={t("What")}>
-              <select
-                className={inputClass}
+              <SearchPick
+                label={t("What")}
+                placeholder={t("Search items and recipes…")}
+                options={options}
+                groups={["Ingredients", "Packaging", "Recipes"]}
                 value={ref}
-                onChange={(e) => {
-                  setRef(e.target.value);
-                  setUnit(options.find((o) => o.value === e.target.value)?.units[0] ?? "");
+                onChange={(v) => {
+                  setRef(v);
+                  setUnit(options.find((o) => o.value === v)?.units[0] ?? "");
                 }}
-              >
-                <option value="">{t("Choose an item or recipe…")}</option>
-                {(["Ingredients", "Packaging", "Recipes"] as const).map((g) => (
-                  <optgroup key={g} label={t(g)}>
-                    {options
-                      .filter((o) => o.group === g)
-                      .map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
-              </select>
+              />
             </Field>
             <div className="flex flex-wrap gap-3">
               <Field label={t("How much")}>

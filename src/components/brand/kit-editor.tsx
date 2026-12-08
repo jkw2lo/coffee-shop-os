@@ -82,7 +82,7 @@ export function KitEditor({ initial, saved, owner }: { initial: BrandKit; saved:
   const ctx = { tagline: kit.tagline, owner, ...kit.contact };
 
   return (
-    <div className="grid gap-6 pb-24 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-1 gap-6 pb-24 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-5">
         <p className="flex items-center gap-1.5 text-sm text-stone-600"><Tr text={"Set these once and every cup, bag, card and sign uses them."} />{" "}<InfoTip id="brand.kit" />
         </p>

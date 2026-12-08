@@ -118,7 +118,7 @@ export function CountSheet({
         ))}
       </div>
 
-      <div className="sticky bottom-16 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/95 p-4 ring-1 ring-stone-200 backdrop-blur lg:bottom-4">
+      <div className="sticky bottom-16 mt-4 flex items-center justify-between gap-3 rounded-xl bg-white/95 p-2.5 shadow-sm ring-1 ring-stone-200 backdrop-blur sm:p-4 lg:bottom-4">
         {finished ? (
           <>
             <p className="text-sm text-stone-600"><Tr text={"On-hand quantities now start from this count."} /></p>
@@ -131,6 +131,8 @@ export function CountSheet({
             <Button
               variant="ghost"
               disabled={pending}
+              aria-label={t("Discard")}
+              title={t("Discard")}
               onClick={() => {
                 if (confirm("Discard this count? Entered quantities will be lost.")) {
                   startTransition(async () => {
@@ -141,12 +143,13 @@ export function CountSheet({
                 }
               }}
             >
-              <Trash2 className="size-4" />{" "}<Tr text={"Discard"} /></Button>
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-stone-600">
-                {count.sheet.length - countedN > 0
-                  ? t("{n} not counted (they keep their last count)", { n: count.sheet.length - countedN })
-                  : <Tr text={"Everything counted"} />}
+              <Trash2 className="size-4" /><span className="hidden sm:inline">{" "}<Tr text={"Discard"} /></span></Button>
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="min-w-0 text-sm text-stone-600">
+                <span className="font-semibold whitespace-nowrap text-stone-900 tabular-nums">{t("{counted} of {total} counted", { counted: countedN, total: count.sheet.length })}</span>
+                {count.sheet.length - countedN > 0 && (
+                  <span className="hidden md:inline"> · {t("the rest keep their last count")}</span>
+                )}
               </span>
               <Button
                 variant="primary"
@@ -204,7 +207,7 @@ function CountRow({
         <p className="font-medium text-stone-900">{row.name}</p>
         <p className="text-xs text-stone-500">
           {previous ? (
-            <span className="font-medium text-stone-700"><Tr text={"Last count {quantity} {countUnit}"} vars={{ quantity: formatNumber(previous.quantity), countUnit: row.countUnit }} /><span className="font-normal text-stone-500"> (<ShopDate date={previous.date} />)</span>
+            <span className="font-medium text-stone-700"><Tr text={"Last {quantity} {countUnit}"} vars={{ quantity: formatNumber(previous.quantity), countUnit: row.countUnit }} /><span className="hidden font-normal text-stone-500 sm:inline"> (<ShopDate date={previous.date} />)</span>
             </span>
           ) : (
             <Tr text={"Not counted before"} />
@@ -218,8 +221,9 @@ function CountRow({
           <button
             type="button"
             onClick={() => onSave(previous.quantity)}
-            className="mr-1 h-11 rounded-lg px-2.5 text-sm font-medium text-brand-700 hover:bg-brand-50"
-          ><Tr text={"Same as last"} /></button>
+            title={t("Same as last")}
+            className="mr-1 h-11 rounded-lg px-2.5 text-sm font-medium whitespace-nowrap text-brand-700 hover:bg-brand-50"
+          ><span className="sm:hidden"><Tr text={"Same"} /></span><span className="hidden sm:inline"><Tr text={"Same as last"} /></span></button>
         )}
         <button
           type="button"
