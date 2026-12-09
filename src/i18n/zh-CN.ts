@@ -3,6 +3,10 @@
  * A test checks that every string the app translates has an entry here.
  */
 export const zhCN: Record<string, string> = {
+  "Time for a backup": "该备份了",
+  "You haven't downloaded a backup yet.": "你还没有下载过备份。",
+  "Your last backup was {n} days ago.": "上次备份是 {n} 天前。",
+  "Everything is saved only on this device, so keep a copy somewhere else in case it's lost or the browser is cleared.": "所有数据只保存在这台设备上，请另存一份副本，以防设备丢失或浏览器数据被清除。",
   "Studio": "设计工作室",
   "Brand kit": "品牌套件",
   "Files": "文件",
@@ -2605,4 +2609,27 @@ export const zhCN: Record<string, string> = {
   "That isn't a Shop OS shop file.": "这不是 Shop OS 的店铺文件。",
   "That shop file was made by a newer version of the app. Update the app, then try again.": "这个店铺文件是由更新版本的应用生成的。请先更新应用，再试一次。",
   "That shop file is damaged or incomplete.": "这个店铺文件已损坏或不完整。",
+  // Restoring a backup
+  "Restore a backup": "恢复备份",
+  "Replaces everything in this shop with a backup: recipes, procedures, stock, sales, team and photos.": "用备份替换这家店的全部内容：配方、流程、库存、销售、团队和照片。",
+  "Moving from another device?": "从另一台设备搬过来？",
+  "Start a new shop instead": "改为新建店铺",
+  "Bring your shop over from another device or from the full version.": "把你的店从另一台设备或完整版搬过来。",
+  "Choose the backup file first.": "请先选择备份文件。",
+  "Replace everything in this shop with the backup? What's here now will be gone.": "用备份替换这家店的全部内容吗？现在的内容会被清除。",
+  "Backup file": "备份文件",
+  "The zip from Data → Download backup, from the full or the offline version.": "在「数据 → 下载备份」中得到的压缩包，完整版或离线版的都可以。",
+  "Choose a file…": "选择文件…",
+  "New owner password": "店主新密码",
+  "New owner PIN": "店主新 PIN 码",
+  "4–6 digits": "4–6 位数字",
+  "Backups don't include passwords or PINs. Choose new ones for the owner; everyone else gets a new PIN from Settings → Team.": "备份不包含密码和 PIN 码。请为店主设置新的；其他人可在「设置 → 团队」中重新设置 PIN 码。",
+  "Restoring…": "正在恢复…",
+  "Restore backup": "恢复备份",
+  "Only the owner can restore a backup.": "只有店主可以恢复备份。",
+  "That backup has no owner account to restore.": "这个备份里没有可恢复的店主账号。",
+  "Bad photo name": "照片名称无效",
+  "That zip has no shop file in it. Use a backup from Data → Download backup.": "这个压缩包里没有店铺文件。请使用「数据 → 下载备份」得到的备份。",
+  "That backup couldn't be opened. Try downloading it again.": "无法打开这个备份。请重新下载后再试。",
+  "That isn't a Shop OS backup. Use the zip from Data → Download backup.": "这不是 Shop OS 的备份。请使用「数据 → 下载备份」得到的压缩包。",
 };

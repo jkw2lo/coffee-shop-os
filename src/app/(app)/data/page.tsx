@@ -1,4 +1,4 @@
-import { Archive, BookOpen, ClipboardList, Download, FileText, Table2 } from "lucide-react";
+import { Archive, BookOpen, ClipboardList, Download, FileText, Table2, Upload } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -130,6 +130,12 @@ export default async function DataPage() {
             >
               <Download className="size-4" /> {t("Download backup")}
             </a>
+            <Link
+              href="/data/restore"
+              className="inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50"
+            >
+              <Upload className="size-4" /> {t("Restore")}
+            </Link>
           </Card>
         </section>
       )}

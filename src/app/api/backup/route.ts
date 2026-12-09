@@ -9,6 +9,7 @@ import { DATASETS } from "@/lib/data/datasets";
 import { makeZip } from "@/lib/data/zip";
 import { getMainLocation } from "@/lib/shop";
 import { listUploads, readUpload } from "@/lib/uploads/store";
+import { noteBackupDownloaded } from "@/lib/data/backup-log";
 import { makeShopFile, SHOP_FILE_EXCLUDED, SHOP_FILE_NAME, SHOP_FILE_PHOTOS, SHOP_FILE_VERSION } from "@/core/shop-file";
 import pkg from "../../../../package.json";
 
@@ -53,7 +54,7 @@ export async function GET() {
 
   const shopFile = makeShopFile({
     exportedAt: new Date().toISOString(),
-    exportedBy: { edition: "full", appVersion: pkg.version },
+    exportedBy: { edition: process.env.SHOP_OS_EDITION === "offline" ? "offline" : "full", appVersion: pkg.version },
     shop: { name: shop.name, timezone: shop.timezone, currency: shop.currency },
     tables,
     photos,
@@ -75,6 +76,7 @@ export async function GET() {
     ),
   });
 
+  await noteBackupDownloaded();
   const date = new Intl.DateTimeFormat("sv-SE", { timeZone: shop.timezone }).format(new Date());
   return new Response(new Uint8Array(makeZip(files)), {
     headers: {

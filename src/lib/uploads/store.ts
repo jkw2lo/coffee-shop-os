@@ -28,6 +28,13 @@ export async function saveUpload(bytes: Buffer, type: string): Promise<string> {
   return name;
 }
 
+/** Stores a photo under a given name (restoring a backup keeps the names). */
+export async function putUpload(name: string, bytes: Uint8Array) {
+  if (!isUploadName(name)) throw new Error("Bad photo name");
+  await mkdir(UPLOAD_DIR, { recursive: true });
+  await writeFile(path.join(/* turbopackIgnore: true */ UPLOAD_DIR, name), bytes);
+}
+
 export async function readUpload(name: string): Promise<{ bytes: Buffer; type: string } | null> {
   if (!isUploadName(name)) return null;
   try {

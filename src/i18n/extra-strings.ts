@@ -3,6 +3,10 @@
  * shown, which the translation test can't find on its own.
  */
 export const extraStrings: string[] = [
+  // Restoring a backup: messages returned by readBackup()
+  "That zip has no shop file in it. Use a backup from Data → Download backup.",
+  "That backup couldn't be opened. Try downloading it again.",
+  "That isn't a Shop OS backup. Use the zip from Data → Download backup.",
   // Sales importer: field help and channel names to tap
   "When it sold. A date-and-time column works too.",
   "The drink or food name, e.g. Latte.",

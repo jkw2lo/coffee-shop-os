@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { TodayChecklists } from "@/components/playbook/today-checklists";
 import { TodayReads } from "@/components/training/today-reads";
 import { SetupBanner } from "@/components/setup/setup-banner";
+import { BackupReminder } from "@/components/data/backup-reminder";
 import { GradualCard } from "@/components/setup/gradual-card";
 import { ClockCard } from "@/components/timeclock/clock-card";
 import { TodayMascot } from "@/components/mascot/today-mascot";
@@ -44,6 +45,12 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
       <Suspense fallback={null}>
         <ClockCard />
       </Suspense>
+
+      {user.can.manageSettings && (
+        <Suspense fallback={null}>
+          <BackupReminder />
+        </Suspense>
+      )}
 
       {user.can.manageSettings && (
         <Suspense fallback={null}>

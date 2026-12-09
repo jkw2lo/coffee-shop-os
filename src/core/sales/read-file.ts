@@ -39,7 +39,8 @@ export function guessDelimiter(text: string): string {
 
 // ── Zip ────────────────────────────────────────────────────────────────────
 
-async function unzip(buf: Uint8Array): Promise<Map<string, () => Promise<Uint8Array>>> {
+/** The files in a zip, each read on demand. */
+export async function unzip(buf: Uint8Array): Promise<Map<string, () => Promise<Uint8Array>>> {
   const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   let eocd = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 66_000); i--) {
