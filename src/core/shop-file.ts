@@ -19,7 +19,16 @@ export const SHOP_FILE_PHOTOS = "photos/";
 export const SHOP_FILE_EXCLUDED = {
   tables: ["sessions"],
   columns: ["passwordHash", "pinHash", "pinLength", "failedAttempts", "lockedUntil"],
+  /** Secrets inside app_settings values: setting key → fields left out (the AI helper's API key). */
+  settings: { ai: ["apiKey"] },
 } as const;
+
+/** An app_settings row with any secret fields of its value left out. */
+function withoutSettingSecrets(row: Record<string, unknown>): Record<string, unknown> {
+  const secret = (SHOP_FILE_EXCLUDED.settings as Record<string, readonly string[]>)[String(row.key)];
+  if (!secret || !row.value || typeof row.value !== "object") return row;
+  return { ...row, value: Object.fromEntries(Object.entries(row.value).filter(([k]) => !secret.includes(k))) };
+}
 
 export type ShopFileValue = string | number | boolean | null | ShopFileValue[] | { [key: string]: ShopFileValue };
 export type ShopFileRow = Record<string, ShopFileValue>;
@@ -60,7 +69,11 @@ export function makeShopFile(input: Omit<ShopFile, "format" | "version" | "table
     exportedAt: input.exportedAt,
     exportedBy: input.exportedBy,
     shop: input.shop,
-    tables: Object.fromEntries(Object.entries(input.tables).filter(([name]) => !skip.includes(name)).map(([name, rows]) => [name, rows.map(toShopFileRow)])),
+    tables: Object.fromEntries(
+      Object.entries(input.tables)
+        .filter(([name]) => !skip.includes(name))
+        .map(([name, rows]) => [name, rows.map((r) => toShopFileRow(name === "app_settings" ? withoutSettingSecrets(r) : r))]),
+    ),
     photos: input.photos,
   };
 }
