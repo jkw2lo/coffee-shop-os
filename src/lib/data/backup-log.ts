@@ -17,3 +17,18 @@ export async function noteBackupDownloaded(at = new Date()) {
     .values({ key: KEY, value })
     .onConflictDoUpdate({ target: appSettings.key, set: { value } });
 }
+
+const AUTO_KEY = "backup.auto";
+
+/** Whether Today downloads the weekly backup by itself (offline edition). */
+export async function getAutoBackup(): Promise<boolean> {
+  const row = await db.query.appSettings.findFirst({ where: eq(appSettings.key, AUTO_KEY) });
+  return row?.value === true;
+}
+
+export async function writeAutoBackup(on: boolean) {
+  await db
+    .insert(appSettings)
+    .values({ key: AUTO_KEY, value: on })
+    .onConflictDoUpdate({ target: appSettings.key, set: { value: on } });
+}

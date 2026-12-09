@@ -1,7 +1,5 @@
 "use server";
 
-import { eq, getTableColumns, getTableName, is, sql } from "drizzle-orm";
-import { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { z } from "zod";
@@ -12,7 +10,8 @@ import { capabilitiesFor } from "@/lib/auth/permissions";
 import { createSession, getSessionUser } from "@/lib/auth/session";
 import { setCurrency } from "@/core/currency";
 import { unzip } from "@/core/sales/read-file";
-import { readShopFile, SHOP_FILE_NAME, SHOP_FILE_PHOTOS, type ShopFile, type ShopFileRow } from "@/core/shop-file";
+import { readShopFile, SHOP_FILE_NAME, SHOP_FILE_PHOTOS, type ShopFile } from "@/core/shop-file";
+import { replaceShop } from "@/lib/data/replace-shop";
 import { LOCATIONS_TAG } from "@/lib/tags";
 import { isUploadName, putUpload } from "@/lib/uploads/store";
 
@@ -22,19 +21,6 @@ const credentials = z.object({
   password: z.string().min(10, "Use at least 10 characters").max(200),
   pin: z.string().regex(/^\d{4,6}$/, "PIN must be 4 to 6 digits"),
 });
-
-const tables = (Object.values(schema) as unknown[]).filter((v): v is SQLiteTable => is(v, SQLiteTable));
-
-/** A shop file row as the table's insert values: dates back to Date, unknown columns dropped. */
-function toInsert(table: SQLiteTable, row: ShopFileRow): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [key, column] of Object.entries(getTableColumns(table))) {
-    if (!(key in row)) continue;
-    const value = row[key];
-    out[key] = column.columnType === "SQLiteTimestamp" && typeof value === "number" ? new Date(value) : value;
-  }
-  return out;
-}
 
 async function readBackup(file: File): Promise<{ shop: ShopFile; photos: Map<string, () => Promise<Uint8Array>> } | string> {
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -92,23 +78,7 @@ export async function restoreBackup(form: FormData): Promise<ActionResult> {
   const passwordHash = await hashSecret(creds.data.password);
   const pinHash = await hashSecret(creds.data.pin);
 
-  // Rows go in whatever order the file lists them, so links between tables are
-  // checked once, when the transaction commits (and it rolls back if any are broken).
-  await db.transaction(async (tx) => {
-    await tx.run(sql`PRAGMA defer_foreign_keys = ON`);
-    for (const table of tables) await tx.delete(table);
-    for (const table of tables) {
-      const rows = shop.tables[getTableName(table)] ?? [];
-      for (let i = 0; i < rows.length; i += 100) {
-        const chunk = rows.slice(i, i + 100).map((r) => toInsert(table, r));
-        if (chunk.length) await tx.insert(table).values(chunk as never);
-      }
-    }
-    await tx
-      .update(schema.users)
-      .set({ passwordHash, pinHash, pinLength: creds.data.pin.length })
-      .where(eq(schema.users.id, owner.id as string));
-  });
+  await replaceShop(shop, [{ userId: owner.id, passwordHash, pinHash, pinLength: creds.data.pin.length }]);
 
   for (const [name, read] of photos) {
     if (isUploadName(name) && shop.photos.includes(name)) await putUpload(name, await read());

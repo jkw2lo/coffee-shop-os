@@ -3,6 +3,22 @@
  * A test checks that every string the app translates has an entry here.
  */
 export const zhCN: Record<string, string> = {
+  "Just looking around?": "只是想先看看？",
+  "Try it with sample data": "用示例数据试用",
+  "Setting up the sample shop…": "正在设置示例门店…",
+  "This device already has a shop.": "这台设备上已经有门店了。",
+  "This is a sample shop": "这是一个示例门店",
+  "Look around and change anything. To see other roles, sign out and pick someone:": "随便看看、随便改。想看其他角色的界面，请退出登录后选择一个人：",
+  "Password for email sign-in: {password}": "邮箱登录密码：{password}",
+  "Start my real shop": "开始设置我的门店",
+  "This deletes the sample shop from this device and starts setup. Continue?": "这会从这台设备上删除示例门店，并开始设置你的门店。继续吗？",
+  "Only the owner can do this.": "只有老板可以这样做。",
+  "This isn't the sample shop.": "这不是示例门店。",
+  "Download a backup automatically every week": "每周自动下载备份",
+  "Downloading this week's backup": "正在下载本周的备份",
+  "Something not working?": "遇到问题了？",
+  "Send a problem report": "发送问题报告",
+  "This device": "本设备",
   "Time for a backup": "该备份了",
   "You haven't downloaded a backup yet.": "你还没有下载过备份。",
   "Your last backup was {n} days ago.": "上次备份是 {n} 天前。",

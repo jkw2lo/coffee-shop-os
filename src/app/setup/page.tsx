@@ -7,6 +7,7 @@ import { SetupForm } from "@/components/auth/setup-form";
 import { hasAnyUsers } from "@/lib/auth/queries";
 import Link from "next/link";
 import { Tr } from "@/components/tr";
+import { TrySampleButton } from "@/components/data/sample-shop";
 
 export const metadata: Metadata = { title: "Set up your shop" };
 
@@ -22,6 +23,11 @@ export default function SetupPage() {
           <Tr text={"Restore a backup"} />
         </Link>
       </p>
+      {process.env.SHOP_OS_EDITION === "offline" && (
+        <p className="mt-2 text-center text-sm text-stone-600">
+          <Tr text={"Just looking around?"} /> <TrySampleButton />
+        </p>
+      )}
     </AuthFrame>
   );
 }

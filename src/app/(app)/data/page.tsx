@@ -9,12 +9,16 @@ import { allowedDatasets } from "@/lib/data/access";
 import { DATA_GROUPS } from "@/lib/data/datasets";
 import { shopToday } from "@/core/data/dates";
 import { getMainLocation } from "@/lib/shop";
+import { AutoBackupToggle } from "@/components/data/auto-backup";
+import { getAutoBackup } from "@/lib/data/backup-log";
 
 export const metadata: Metadata = { title: "Data & exports" };
 
 export default async function DataPage() {
   await connection();
   const [{ datasets, can, features }, t, shop] = await Promise.all([allowedDatasets(), getT(), getMainLocation()]);
+  // The automatic weekly backup is the offline edition's: there the shop lives on one device.
+  const autoBackup = process.env.SHOP_OS_EDITION === "offline" && can?.manageSettings ? await getAutoBackup() : null;
   const today = shopToday(shop.timezone);
   const monthAgo = shopToday(shop.timezone, -30);
   const prints = [
@@ -136,8 +140,18 @@ export default async function DataPage() {
             >
               <Upload className="size-4" /> {t("Restore")}
             </Link>
+            {autoBackup !== null && <AutoBackupToggle on={autoBackup} />}
           </Card>
         </section>
+      )}
+
+      {process.env.SHOP_OS_EDITION === "offline" && (
+        <p className="text-sm text-stone-500">
+          {t("Something not working?")}{" "}
+          <a href="/problem-report" className="font-medium text-brand-700 underline underline-offset-2">
+            {t("Send a problem report")}
+          </a>
+        </p>
       )}
     </>
   );

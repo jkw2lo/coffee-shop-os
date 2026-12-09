@@ -4,7 +4,10 @@ import { connection } from "next/server";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { getT } from "@/i18n/server";
-import { getLastBackupAt } from "@/lib/data/backup-log";
+import { nowMs } from "@/core/timeclock/hours";
+import { getAutoBackup, getLastBackupAt } from "@/lib/data/backup-log";
+import { isSampleShop } from "@/lib/data/sample-state";
+import { AutoBackupStarter } from "./auto-backup";
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Ask for a backup once the last one is this old. */
@@ -19,12 +22,14 @@ const GRACE_DAYS = 3;
 export async function BackupReminder() {
   if (process.env.SHOP_OS_EDITION !== "offline") return null;
   await connection();
-  const [last, [{ since }], t] = await Promise.all([
+  if (await isSampleShop()) return null; // nothing worth keeping yet
+  const [last, auto, [{ since }], t] = await Promise.all([
     getLastBackupAt(),
+    getAutoBackup(),
     db.select({ since: min(users.createdAt) }).from(users),
     getT(),
   ]);
-  const now = Date.now();
+  const now = nowMs();
   if (last && now - last.getTime() < BACKUP_EVERY_DAYS * DAY) return null;
   if (!last && (!since || now - since.getTime() < GRACE_DAYS * DAY)) return null;
   const days = last ? Math.floor((now - last.getTime()) / DAY) : null;
@@ -36,7 +41,7 @@ export async function BackupReminder() {
           <Archive className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold text-stone-900">{t("Time for a backup")}</h2>
+          <h2 className="font-semibold text-stone-900">{auto ? t("Downloading this week's backup") : t("Time for a backup")}</h2>
           <p className="text-sm text-stone-700">
             {days === null
               ? t("You haven't downloaded a backup yet.")
@@ -51,6 +56,7 @@ export async function BackupReminder() {
           <Download className="size-4" /> {t("Download backup")}
         </a>
       </div>
+      {auto && <AutoBackupStarter />}
     </section>
   );
 }

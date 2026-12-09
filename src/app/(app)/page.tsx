@@ -6,6 +6,7 @@ import { TodayChecklists } from "@/components/playbook/today-checklists";
 import { TodayReads } from "@/components/training/today-reads";
 import { SetupBanner } from "@/components/setup/setup-banner";
 import { BackupReminder } from "@/components/data/backup-reminder";
+import { SampleBanner } from "@/components/data/sample-banner";
 import { GradualCard } from "@/components/setup/gradual-card";
 import { ClockCard } from "@/components/timeclock/clock-card";
 import { TodayMascot } from "@/components/mascot/today-mascot";
@@ -35,6 +36,12 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
       <Suspense fallback={null}>
         <DeniedNotice searchParams={searchParams} />
       </Suspense>
+
+      {process.env.SHOP_OS_EDITION === "offline" && (
+        <Suspense fallback={null}>
+          <SampleBanner />
+        </Suspense>
+      )}
 
       {user.can.editRecipes && (
         <Suspense fallback={null}>
